@@ -97,6 +97,7 @@ class _RenewalFlowPageState extends State<RenewalFlowPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      category: widget.item.category,
       appBar: KeepRemindAppBar(
         title: AppStrings.renewPayTitle.trSafe(),
         subtitle: widget.item.title,

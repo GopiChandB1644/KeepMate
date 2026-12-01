@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
@@ -284,6 +285,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
         final doses = state.todayDoses;
 
         return AppScaffold(
+          category: ItemCategory.medicineCare,
           appBar: KeepRemindAppBar(
             title: _selectedTab == 0
                 ? (isToday
@@ -330,9 +332,27 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
             children: [
               _buildTopPillToggle(context, state),
               Expanded(
-                child: _selectedTab == 0
-                    ? _buildDailyDosesView(context, state, isToday, doses)
-                    : _buildAllPrescriptionsView(context, state),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 240),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.04),
+                        end: Offset.zero,
+                      ).animate(anim),
+                      child: child,
+                    ),
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey('sched_tab_$_selectedTab'),
+                    child: _selectedTab == 0
+                        ? _buildDailyDosesView(context, state, isToday, doses)
+                        : _buildAllPrescriptionsView(context, state),
+                  ),
+                ),
               ),
             ],
           ),
@@ -350,69 +370,93 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: context.cardBorderColor),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: () => setState(() => _selectedTab = 0),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                decoration: BoxDecoration(
-                  color: _selectedTab == 0
-                      ? AppColors.medicineCareColor
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  AppStrings.dailyDoses.trSafe(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: _selectedTab == 0
-                        ? Colors.white
-                        : context.textSecondaryColor,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final slotWidth = constraints.maxWidth / 2;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                left: _selectedTab * slotWidth,
+                top: 0,
+                bottom: 0,
+                width: slotWidth,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.medicineCareColor,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            AppColors.medicineCareColor.withValues(alpha: 0.28),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: InkWell(
-              onTap: () => setState(() => _selectedTab = 1),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                decoration: BoxDecoration(
-                  color: _selectedTab == 1
-                      ? AppColors.medicineCareColor
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  AppStrings.allPrescriptionsCount
-                      .trSafe({'count': '${state.medicines.length}'}),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: _selectedTab == 1
-                        ? Colors.white
-                        : context.textSecondaryColor,
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedTab = 0),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 8),
+                        child: AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: _selectedTab == 0
+                                ? Colors.white
+                                : context.textSecondaryColor,
+                          ),
+                          child: Text(
+                            AppStrings.dailyDoses.trSafe(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedTab = 1),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 8),
+                        child: AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: _selectedTab == 1
+                                ? Colors.white
+                                : context.textSecondaryColor,
+                          ),
+                          child: Text(
+                            AppStrings.allPrescriptionsCount
+                                .trSafe({'count': '${state.medicines.length}'}),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

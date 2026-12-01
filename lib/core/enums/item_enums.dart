@@ -40,6 +40,21 @@ enum ItemSubcategory {
   String get localizedName => displayName.trSafe();
   String get localizedDescription => description.trSafe();
 
+  ItemCategory get category {
+    switch (this) {
+      case ItemSubcategory.bill:
+      case ItemSubcategory.warranty:
+      case ItemSubcategory.insurance:
+      case ItemSubcategory.subscription:
+      case ItemSubcategory.purchase:
+        return ItemCategory.lifePocket;
+      case ItemSubcategory.grocery:
+        return ItemCategory.freshCheck;
+      case ItemSubcategory.document:
+        return ItemCategory.docAlert;
+    }
+  }
+
   static ItemSubcategory fromCode(String code) {
     return ItemSubcategory.values.firstWhere(
       (e) => e.code == code,

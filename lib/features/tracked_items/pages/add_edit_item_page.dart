@@ -866,6 +866,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     final isEditing = widget.existingItem != null;
 
     return AppScaffold(
+      category: _selectedSubcategory.category,
       appBar: KeepRemindAppBar(
         title: _appBarTitle,
         subtitle: _appBarSubtitle,

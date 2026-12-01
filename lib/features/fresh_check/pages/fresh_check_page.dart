@@ -23,6 +23,7 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      category: ItemCategory.freshCheck,
       appBar: KeepRemindAppBar(
         title: AppStrings.freshCheck.trSafe(),
         subtitle: AppStrings.freshCheckSub.trSafe(),

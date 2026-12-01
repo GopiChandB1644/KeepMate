@@ -23,6 +23,7 @@ class _LifePocketPageState extends State<LifePocketPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      category: ItemCategory.lifePocket,
       appBar: KeepRemindAppBar(
         title: AppStrings.lifePocket.trSafe(),
         subtitle: AppStrings.lifePocketSub.trSafe(),

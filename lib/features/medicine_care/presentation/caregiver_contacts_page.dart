@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
@@ -257,6 +258,7 @@ class CaregiverContactsPage extends StatelessWidget {
             .toList();
 
         return AppScaffold(
+          category: ItemCategory.medicineCare,
           appBar: KeepRemindAppBar(
             title: AppStrings.familyCaregiverSupport.trSafe(),
             subtitle: AppStrings.familyCaregiverSub.trSafe(),

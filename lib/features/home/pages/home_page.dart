@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
@@ -52,16 +53,33 @@ class _HomePageState extends State<HomePage> {
                 tabItems.where((e) => e.status == ItemStatus.active).length;
 
             final fabConfig = _getFabConfig();
+            final hasShellScope = CategoryGradientScope.read(context) != null;
 
-            return Scaffold(
+            final scaffold = Scaffold(
               backgroundColor: Colors.transparent,
               appBar: KeepRemindAppBar(
-                leading: Container(
-                  width: 36,
-                  height: 36,
+                leading: AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(10),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        fabConfig.color,
+                        AppColors.secondary,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(11),
+                    boxShadow: [
+                      BoxShadow(
+                        color: fabConfig.color.withValues(alpha: 0.28),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
                   child: const Icon(
                     Icons.bookmark_added_rounded,
@@ -81,73 +99,128 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-              floatingActionButton: FloatingActionButton.extended(
-                heroTag: 'home_fab',
-                onPressed: fabConfig.onTap,
-                backgroundColor: fabConfig.color,
-                icon: const Icon(Icons.add_rounded, color: Colors.white),
-                label: Text(
-                  fabConfig.label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
+              floatingActionButton: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: fabConfig.color),
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                builder: (context, animatedColor, _) {
+                  return FloatingActionButton.extended(
+                    heroTag: 'home_fab',
+                    onPressed: fabConfig.onTap,
+                    backgroundColor: animatedColor ?? fabConfig.color,
+                    elevation: 4,
+                    icon: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      transitionBuilder: (child, anim) => RotationTransition(
+                        turns: Tween(begin: 0.85, end: 1.0).animate(anim),
+                        child: ScaleTransition(scale: anim, child: child),
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        key: ValueKey(_selectedCategory),
+                        color: Colors.white,
+                      ),
+                    ),
+                    label: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      transitionBuilder: (child, anim) => FadeTransition(
+                        opacity: anim,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.25),
+                            end: Offset.zero,
+                          ).animate(anim),
+                          child: child,
+                        ),
+                      ),
+                      child: Text(
+                        fabConfig.label,
+                        key: ValueKey(fabConfig.label),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               body: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                 children: [
-                  // 1. Category Switcher (Calm, pill segmented tabs)
+                  // 1. Category Switcher (Animated sliding pill segmented tabs)
                   _buildCategorySegmentedControl(state, medState),
 
                   const SizedBox(height: 14),
 
-                  // 2. Status Metric Counters
-                  if (_selectedCategory == ItemCategory.medicineCare)
-                    Row(
-                      children: [
-                        _statusCounterCard(
-                          label: AppStrings.taken.trSafe(),
-                          count: medState.takenCount,
-                          color: AppColors.safeGreen,
-                        ),
-                        const SizedBox(width: 8),
-                        _statusCounterCard(
-                          label: AppStrings.pending.trSafe(),
-                          count: medState.pendingCount,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        _statusCounterCard(
-                          label: AppStrings.unconfirmed.trSafe(),
-                          count: medState.unconfirmedCount,
-                          color: AppColors.dangerRed,
-                        ),
-                      ],
-                    )
-                  else
-                    Row(
-                      children: [
-                        _statusCounterCard(
-                          label: AppStrings.dueToday.trSafe(),
-                          count: tabDueToday,
-                          color: AppColors.dangerRed,
-                        ),
-                        const SizedBox(width: 8),
-                        _statusCounterCard(
-                          label: AppStrings.dueSoon.trSafe(),
-                          count: tabUpcoming,
-                          color: AppColors.warningOrange,
-                        ),
-                        const SizedBox(width: 8),
-                        _statusCounterCard(
-                          label: AppStrings.active.trSafe(),
-                          count: tabActive,
-                          color: AppColors.safeGreen,
-                        ),
-                      ],
+                  // 2. Status Metric Counters (Animated transitions on switch)
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 240),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.08),
+                          end: Offset.zero,
+                        ).animate(anim),
+                        child: child,
+                      ),
                     ),
+                    child: _selectedCategory == ItemCategory.medicineCare
+                        ? Row(
+                            key: const ValueKey('counters_med'),
+                            children: [
+                              _statusCounterCard(
+                                label: AppStrings.taken.trSafe(),
+                                count: medState.takenCount,
+                                color: AppColors.safeGreen,
+                                icon: Icons.check_circle_outline_rounded,
+                              ),
+                              const SizedBox(width: 8),
+                              _statusCounterCard(
+                                label: AppStrings.pending.trSafe(),
+                                count: medState.pendingCount,
+                                color: AppColors.primary,
+                                icon: Icons.schedule_rounded,
+                              ),
+                              const SizedBox(width: 8),
+                              _statusCounterCard(
+                                label: AppStrings.unconfirmed.trSafe(),
+                                count: medState.unconfirmedCount,
+                                color: AppColors.dangerRed,
+                                icon: Icons.notifications_active_outlined,
+                              ),
+                            ],
+                          )
+                        : Row(
+                            key: ValueKey('counters_${_selectedCategory.name}'),
+                            children: [
+                              _statusCounterCard(
+                                label: AppStrings.dueToday.trSafe(),
+                                count: tabDueToday,
+                                color: AppColors.dangerRed,
+                                icon: Icons.today_rounded,
+                              ),
+                              const SizedBox(width: 8),
+                              _statusCounterCard(
+                                label: AppStrings.dueSoon.trSafe(),
+                                count: tabUpcoming,
+                                color: AppColors.warningOrange,
+                                icon: Icons.upcoming_rounded,
+                              ),
+                              const SizedBox(width: 8),
+                              _statusCounterCard(
+                                label: AppStrings.active.trSafe(),
+                                count: tabActive,
+                                color: AppColors.safeGreen,
+                                icon: Icons.verified_outlined,
+                              ),
+                            ],
+                          ),
+                  ),
 
                   const SizedBox(height: 18),
 
@@ -161,10 +234,15 @@ class _HomePageState extends State<HomePage> {
 
                   const SizedBox(height: 20),
 
-                  // 5. Category-Specific Body
-                  if (_selectedCategory == ItemCategory.medicineCare) ...[
-                    _buildMedicineCareHomeSection(context, medState),
-                  ] else ...[
+                  // 5. Category-Specific Body (Lazy ListView items with smooth entrance)
+                  if (_selectedCategory == ItemCategory.medicineCare)
+                    _buildMedicineCareHomeSection(context, medState)
+                        .animate(
+                          key: ValueKey('med_body_${_selectedCategory.name}'),
+                        )
+                        .fadeIn(duration: 220.ms)
+                        .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic)
+                  else ...[
                     // Urgent / Action Required Items
                     if (urgentTabItems.isNotEmpty) ...[
                       Row(
@@ -185,10 +263,16 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),
                         ],
-                      ),
+                      )
+                          .animate(
+                            key: ValueKey('urgent_hdr_${_selectedCategory.name}'),
+                          )
+                          .fadeIn(duration: 200.ms),
                       const SizedBox(height: 10),
                       ...urgentTabItems.map((item) {
                         return ItemSummaryCard(
+                          key: ValueKey(
+                              'urgent_${_selectedCategory.name}_${item.id}'),
                           item: item,
                           onTap: () =>
                               context.push(AppRoutes.itemDetail, extra: item),
@@ -204,7 +288,14 @@ class _HomePageState extends State<HomePage> {
                                   : item.subcategory == ItemSubcategory.grocery
                                       ? () => cubit.markConsumed(item.id)
                                       : null,
-                        );
+                        )
+                            .animate(
+                              key: ValueKey(
+                                  'anim_urgent_${_selectedCategory.name}_${item.id}'),
+                            )
+                            .fadeIn(duration: 220.ms)
+                            .slideY(
+                                begin: 0.04, end: 0, curve: Curves.easeOutCubic);
                       }),
                       const SizedBox(height: 16),
                     ],
@@ -244,6 +335,8 @@ class _HomePageState extends State<HomePage> {
                     else
                       ...tabItems.map((item) {
                         return ItemSummaryCard(
+                          key: ValueKey(
+                              'all_${_selectedCategory.name}_${item.id}'),
                           item: item,
                           onTap: () =>
                               context.push(AppRoutes.itemDetail, extra: item),
@@ -263,11 +356,32 @@ class _HomePageState extends State<HomePage> {
                                       item.status != ItemStatus.consumed
                                   ? () => cubit.markConsumed(item.id)
                                   : null,
-                        );
+                        )
+                            .animate(
+                              key: ValueKey(
+                                  'anim_all_${_selectedCategory.name}_${item.id}'),
+                            )
+                            .fadeIn(duration: 220.ms)
+                            .slideY(
+                                begin: 0.04, end: 0, curve: Curves.easeOutCubic);
                       }),
                   ],
                 ],
               ),
+            );
+
+            if (hasShellScope) return scaffold;
+
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              decoration: BoxDecoration(
+                gradient: AppColors.scaffoldGradientForCategory(
+                  context,
+                  _selectedCategory,
+                ),
+              ),
+              child: scaffold,
             );
           },
         );
@@ -275,60 +389,106 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Segmented Control with calm, accessible pills
+  /// Segmented Control with animated sliding highlight capsule
   Widget _buildCategorySegmentedControl(
       ItemsState state, MedicineState medState) {
+    final categories = [
+      (
+        category: ItemCategory.lifePocket,
+        label: AppStrings.lifePocket.trSafe(),
+        icon: Icons.account_balance_wallet_outlined,
+        activeIcon: Icons.account_balance_wallet_rounded,
+        color: AppColors.lifePocketColor,
+        count: state.items
+            .where((e) => e.category == ItemCategory.lifePocket)
+            .length,
+      ),
+      (
+        category: ItemCategory.freshCheck,
+        label: AppStrings.freshCheck.trSafe(),
+        icon: Icons.apple_outlined,
+        activeIcon: Icons.apple_rounded,
+        color: AppColors.freshCheckColor,
+        count: state.items
+            .where((e) => e.category == ItemCategory.freshCheck)
+            .length,
+      ),
+      (
+        category: ItemCategory.docAlert,
+        label: AppStrings.docAlert.trSafe(),
+        icon: Icons.shield_outlined,
+        activeIcon: Icons.shield_rounded,
+        color: AppColors.docAlertColor,
+        count:
+            state.items.where((e) => e.category == ItemCategory.docAlert).length,
+      ),
+      (
+        category: ItemCategory.medicineCare,
+        label: AppStrings.medicineCare.trSafe(),
+        icon: Icons.medication_outlined,
+        activeIcon: Icons.medication_rounded,
+        color: AppColors.medicineCareColor,
+        count: medState.medicines.length,
+      ),
+    ];
+
+    final activeIdx =
+        categories.indexWhere((c) => c.category == _selectedCategory).clamp(0, 3);
+    final activeColor = categories[activeIdx].color;
+
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: context.surfaceColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: context.cardBorderColor),
-      ),
-      child: Row(
-        children: [
-          _categoryTabPill(
-            category: ItemCategory.lifePocket,
-            label: AppStrings.lifePocket.trSafe(),
-            icon: Icons.account_balance_wallet_outlined,
-            activeIcon: Icons.account_balance_wallet_rounded,
-            activeColor: AppColors.lifePocketColor,
-            count: state.items
-                .where((e) => e.category == ItemCategory.lifePocket)
-                .length,
-          ),
-          const SizedBox(width: 4),
-          _categoryTabPill(
-            category: ItemCategory.freshCheck,
-            label: AppStrings.freshCheck.trSafe(),
-            icon: Icons.apple_outlined,
-            activeIcon: Icons.apple_rounded,
-            activeColor: AppColors.freshCheckColor,
-            count: state.items
-                .where((e) => e.category == ItemCategory.freshCheck)
-                .length,
-          ),
-          const SizedBox(width: 4),
-          _categoryTabPill(
-            category: ItemCategory.docAlert,
-            label: AppStrings.docAlert.trSafe(),
-            icon: Icons.shield_outlined,
-            activeIcon: Icons.shield_rounded,
-            activeColor: AppColors.docAlertColor,
-            count: state.items
-                .where((e) => e.category == ItemCategory.docAlert)
-                .length,
-          ),
-          const SizedBox(width: 4),
-          _categoryTabPill(
-            category: ItemCategory.medicineCare,
-            label: AppStrings.medicineCare.trSafe(),
-            icon: Icons.medication_outlined,
-            activeIcon: Icons.medication_rounded,
-            activeColor: AppColors.medicineCareColor,
-            count: medState.medicines.length,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: context.isDark ? 0.16 : 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final slotWidth = constraints.maxWidth / categories.length;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                left: activeIdx * slotWidth,
+                top: 0,
+                bottom: 0,
+                width: slotWidth,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  decoration: BoxDecoration(
+                    color: activeColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: activeColor.withValues(alpha: 0.65),
+                      width: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: categories.map((tab) {
+                  return _categoryTabPill(
+                    category: tab.category,
+                    label: tab.label,
+                    icon: tab.icon,
+                    activeIcon: tab.activeIcon,
+                    activeColor: tab.color,
+                    count: tab.count,
+                  );
+                }).toList(),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -342,45 +502,51 @@ class _HomePageState extends State<HomePage> {
     required int count,
   }) {
     final isSelected = _selectedCategory == category;
+    final color = isSelected ? activeColor : AppColors.textSecondary;
+
     return Expanded(
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => setState(() => _selectedCategory = category),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? activeColor.withValues(alpha: 0.12)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isSelected
-                    ? activeColor.withValues(alpha: 0.7)
-                    : Colors.transparent,
-                width: 1,
-              ),
-            ),
+          borderRadius: BorderRadius.circular(13),
+          onTap: () {
+            setState(() => _selectedCategory = category);
+            CategoryGradientScope.read(context)?.value = category;
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  isSelected ? activeIcon : icon,
-                  size: 19,
-                  color: isSelected ? activeColor : AppColors.textSecondary,
+                AnimatedScale(
+                  scale: isSelected ? 1.15 : 1.0,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutBack,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    transitionBuilder: (child, anim) =>
+                        ScaleTransition(scale: anim, child: child),
+                    child: Icon(
+                      isSelected ? activeIcon : icon,
+                      key: ValueKey('${category.name}_$isSelected'),
+                      size: 19,
+                      color: color,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
+                const SizedBox(height: 3),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? activeColor : AppColors.textSecondary,
+                    color: color,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -393,67 +559,131 @@ class _HomePageState extends State<HomePage> {
   Widget _buildCategoryHeader() {
     final String title;
     final String subtitle;
+    final Color accentColor;
     switch (_selectedCategory) {
       case ItemCategory.lifePocket:
         title = AppStrings.lifePocket.trSafe();
         subtitle = AppStrings.lifePocketHeaderSub.trSafe();
+        accentColor = AppColors.lifePocketColor;
         break;
       case ItemCategory.freshCheck:
         title = AppStrings.freshCheck.trSafe();
         subtitle = AppStrings.freshCheckHeaderSub.trSafe();
+        accentColor = AppColors.freshCheckColor;
         break;
       case ItemCategory.docAlert:
         title = AppStrings.docAlert.trSafe();
         subtitle = AppStrings.docAlertHeaderSub.trSafe();
+        accentColor = AppColors.docAlertColor;
         break;
       case ItemCategory.medicineCare:
         title = AppStrings.medicineCare.trSafe();
         subtitle = AppStrings.medicineCareHeaderSub.trSafe();
+        accentColor = AppColors.medicineCareColor;
         break;
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: AppText.h3.copyWith(fontSize: 18),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      transitionBuilder: (child, anim) => FadeTransition(
+        opacity: anim,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(-0.04, 0),
+            end: Offset.zero,
+          ).animate(anim),
+          child: child,
         ),
-        const SizedBox(height: 2),
-        Text(
-          subtitle,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textMuted,
-            letterSpacing: 0.6,
+      ),
+      child: Row(
+        key: ValueKey('header_${_selectedCategory.name}'),
+        children: [
+          Container(
+            width: 4,
+            height: 30,
+            decoration: BoxDecoration(
+              color: accentColor,
+              borderRadius: BorderRadius.circular(99),
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppText.h3.copyWith(fontSize: 18),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: accentColor.withValues(alpha: 0.85),
+                    letterSpacing: 0.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildFeatureCardsGrid() {
     final List<HomeFeatureItem> cards = _getFeatureItemsForTab();
 
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(child: HomeFeatureCard(item: cards[0])),
-            const SizedBox(width: 10),
-            Expanded(child: HomeFeatureCard(item: cards[1])),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: HomeFeatureCard(item: cards[2])),
-            const SizedBox(width: 10),
-            Expanded(child: HomeFeatureCard(item: cards[3])),
-          ],
-        ),
-      ],
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      child: Column(
+        key: ValueKey('grid_${_selectedCategory.name}'),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: HomeFeatureCard(item: cards[0])
+                    .animate()
+                    .fadeIn(duration: 200.ms)
+                    .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: HomeFeatureCard(item: cards[1])
+                    .animate(delay: 40.ms)
+                    .fadeIn(duration: 200.ms)
+                    .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: HomeFeatureCard(item: cards[2])
+                    .animate(delay: 80.ms)
+                    .fadeIn(duration: 200.ms)
+                    .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: HomeFeatureCard(item: cards[3])
+                    .animate(delay: 120.ms)
+                    .fadeIn(duration: 200.ms)
+                    .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -1228,30 +1458,66 @@ class _HomePageState extends State<HomePage> {
     required String label,
     required int count,
     required Color color,
+    IconData? icon,
   }) {
+    final isHighlighted = count > 0;
     return Expanded(
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
-          color: context.surfaceColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: context.cardBorderColor),
+          color: isHighlighted
+              ? Color.lerp(
+                  context.surfaceColor,
+                  color,
+                  context.isDark ? 0.14 : 0.05,
+                )
+              : context.surfaceColor,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: isHighlighted
+                ? color.withValues(alpha: context.isDark ? 0.45 : 0.28)
+                : context.cardBorderColor,
+            width: isHighlighted ? 1.2 : 1.0,
+          ),
         ),
         child: Column(
           children: [
-            Text(
-              '$count',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: 14,
+                    color: color.withValues(alpha: 0.85),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                TweenAnimationBuilder<int>(
+                  tween: IntTween(begin: 0, end: count),
+                  duration: const Duration(milliseconds: 340),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, animatedCount, _) {
+                    return Text(
+                      '$animatedCount',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: color,
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: 2),
             Text(
               label,
               style: AppText.bodySmall.copyWith(
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 fontSize: 11,
               ),
               maxLines: 1,

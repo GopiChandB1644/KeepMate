@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
@@ -36,6 +37,7 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      category: ItemCategory.medicineCare,
       appBar: KeepRemindAppBar(
         title: AppStrings.medicineHistoryTitle.trSafe(),
         subtitle: AppStrings.medicineHistorySub.trSafe(),

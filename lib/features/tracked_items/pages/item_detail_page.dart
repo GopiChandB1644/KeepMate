@@ -86,6 +86,7 @@ class ItemDetailPage extends StatelessWidget {
     final sub = item.subcategory;
 
     return AppScaffold(
+      category: item.category,
       appBar: KeepRemindAppBar(
         title: item.title,
         subtitle: AppStrings.typeDetailsSub.trSafe({'type': sub.localizedName}),

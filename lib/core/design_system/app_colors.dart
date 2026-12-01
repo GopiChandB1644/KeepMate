@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../enums/item_enums.dart';
 
 class AppColors {
   AppColors._();
@@ -133,32 +134,196 @@ class AppColors {
           ? const Color(0xFF78350F).withValues(alpha: 0.3)
           : const Color(0xFFFFFBEB);
 
-  /// Seamless atmospheric ambient scaffold gradient (Soft brand glow fading to solid background)
+  /// Primary brand color associated with each [ItemCategory].
+  static Color categoryColor(ItemCategory category) {
+    switch (category) {
+      case ItemCategory.lifePocket:
+        return lifePocketColor;
+      case ItemCategory.freshCheck:
+        return freshCheckColor;
+      case ItemCategory.docAlert:
+        return docAlertColor;
+      case ItemCategory.medicineCare:
+        return medicineCareColor;
+    }
+  }
+
+  /// Soft gradient pair used for the active dock capsule & highlight accents.
+  static List<Color> categoryCapsuleColors(ItemCategory category) {
+    switch (category) {
+      case ItemCategory.lifePocket:
+        return const [Color(0xFF4F46E5), Color(0xFF2563EB), Color(0xFF0D9488)];
+      case ItemCategory.freshCheck:
+        return const [Color(0xFF059669), Color(0xFF10B981), Color(0xFF0D9488)];
+      case ItemCategory.docAlert:
+        return const [Color(0xFFD97706), Color(0xFFF59E0B), Color(0xFFEA580C)];
+      case ItemCategory.medicineCare:
+        return const [Color(0xFFE11D48), Color(0xFFF43F5E), Color(0xFFDB2777)];
+    }
+  }
+
+  /// Seamless atmospheric diagonal scaffold linear gradient matching
+  /// KeepRemind's royal-blue to emerald-teal palette across light and dark themes.
   static LinearGradient scaffoldGradient(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (isDark) {
       return const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: [0.0, 0.35, 1.0],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: [0.0, 0.36, 0.72, 1.0],
         colors: [
-          Color(0xFF131D33), // Deep midnight navy ambient tint
-          Color(0xFF101826), // Smooth transitional dark slate
-          Color(0xFF0F172A), // Base deep slate scaffold background
+          Color(0xFF172554), // Deep royal indigo atmospheric glow
+          Color(0xFF0F172A), // Rich midnight slate core
+          Color(0xFF0D1B2E), // Deep oceanic navy transition
+          Color(0xFF0B2933), // Subtle deep emerald-teal bottom wash
         ],
       );
     } else {
       return const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: [0.0, 0.35, 1.0],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: [0.0, 0.36, 0.72, 1.0],
         colors: [
-          Color(0xFFEEF4FF), // Soft airy blue-indigo glow (4% brand saturation)
-          Color(0xFFF5F8FC), // Gentle transition
-          Color(0xFFF8FAFC), // Base calm light background
+          Color(0xFFDFECFF), // Luminous periwinkle-blue mist
+          Color(0xFFF3F8FF), // Airy cloud porcelain midpoint
+          Color(0xFFEAF8F6), // Fresh mint-aqua veil
+          Color(0xFFD5F1EE), // Serene teal horizon wash
         ],
       );
     }
+  }
+
+  /// Atmospheric diagonal gradient tailored to an active [ItemCategory].
+  static LinearGradient scaffoldGradientForCategory(
+    BuildContext context,
+    ItemCategory? category,
+  ) {
+    if (category == null) return scaffoldGradient(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    switch (category) {
+      case ItemCategory.lifePocket:
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: const [0.0, 0.36, 0.72, 1.0],
+          colors: isDark
+              ? const [
+                  Color(0xFF1E1B4B), // Deep royal indigo
+                  Color(0xFF0F172A),
+                  Color(0xFF131B36),
+                  Color(0xFF172554),
+                ]
+              : const [
+                  Color(0xFFE0E7FF), // Crisp indigo mist
+                  Color(0xFFF3F6FF),
+                  Color(0xFFEEF2FF),
+                  Color(0xFFDCE6FF),
+                ],
+        );
+      case ItemCategory.freshCheck:
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: const [0.0, 0.36, 0.72, 1.0],
+          colors: isDark
+              ? const [
+                  Color(0xFF064E3B), // Deep botanical emerald
+                  Color(0xFF0F172A),
+                  Color(0xFF0B2222),
+                  Color(0xFF0F2E28),
+                ]
+              : const [
+                  Color(0xFFD1FAE5), // Fresh mint mist
+                  Color(0xFFF0FDF8),
+                  Color(0xFFEBFDF6),
+                  Color(0xFFCCFBF1),
+                ],
+        );
+      case ItemCategory.docAlert:
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: const [0.0, 0.36, 0.72, 1.0],
+          colors: isDark
+              ? const [
+                  Color(0xFF451A03), // Deep warm amber-slate
+                  Color(0xFF0F172A),
+                  Color(0xFF1E1915),
+                  Color(0xFF2C1D11),
+                ]
+              : const [
+                  Color(0xFFFEF3C7), // Warm sunlit amber mist
+                  Color(0xFFFFFDF5),
+                  Color(0xFFFFFBEB),
+                  Color(0xFFFDE8C8),
+                ],
+        );
+      case ItemCategory.medicineCare:
+        return LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: const [0.0, 0.36, 0.72, 1.0],
+          colors: isDark
+              ? const [
+                  Color(0xFF4C0519), // Deep rose-slate
+                  Color(0xFF0F172A),
+                  Color(0xFF1F1221),
+                  Color(0xFF311022),
+                ]
+              : const [
+                  Color(0xFFFFE4E6), // Soft rose blush mist
+                  Color(0xFFFFF6F7),
+                  Color(0xFFFFF1F3),
+                  Color(0xFFFCE7F3),
+                ],
+        );
+    }
+  }
+
+  /// Atmospheric diagonal gradient for Document Vault screens.
+  static LinearGradient vaultScaffoldGradient(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      stops: const [0.0, 0.36, 0.72, 1.0],
+      colors: isDark
+          ? const [
+              Color(0xFF2E1065), // Deep twilight violet
+              Color(0xFF0F172A),
+              Color(0xFF1A1433),
+              Color(0xFF231542),
+            ]
+          : const [
+              Color(0xFFEDE9FE), // Airy lavender mist
+              Color(0xFFF9F7FF),
+              Color(0xFFF5F3FF),
+              Color(0xFFE4DCFE),
+            ],
+    );
+  }
+}
+
+/// Coordinates the active home category so outer shells like [MainShell] can
+/// smoothly morph the full-screen background gradient across categories.
+class CategoryGradientScope extends InheritedNotifier<ValueNotifier<ItemCategory>> {
+  const CategoryGradientScope({
+    super.key,
+    required ValueNotifier<ItemCategory> super.notifier,
+    required super.child,
+  });
+
+  static ValueNotifier<ItemCategory>? of(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<CategoryGradientScope>()
+        ?.notifier;
+  }
+
+  /// Reads the notifier without registering a rebuild dependency (safe in callbacks).
+  static ValueNotifier<ItemCategory>? read(BuildContext context) {
+    return context
+        .getInheritedWidgetOfExactType<CategoryGradientScope>()
+        ?.notifier;
   }
 }
 

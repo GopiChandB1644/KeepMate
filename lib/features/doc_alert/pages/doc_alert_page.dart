@@ -24,6 +24,7 @@ class _DocAlertPageState extends State<DocAlertPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      category: ItemCategory.docAlert,
       appBar: KeepRemindAppBar(
         title: AppStrings.docAlert.trSafe(),
         subtitle: AppStrings.docAlertSub.trSafe(),
