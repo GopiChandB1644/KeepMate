@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepremind/core/design_system/app_colors.dart';
+import 'package:keepremind/core/design_system/app_theme.dart';
 import 'package:keepremind/shared/widgets/widgets.dart';
 
 void main() {
@@ -70,6 +72,50 @@ void main() {
       expect(find.text('Document details extracted successfully!'),
           findsOneWidget);
       expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    });
+
+    testWidgets(
+        'AppScaffold wraps AppBar and body in theme gradient in both light and dark modes',
+        (tester) async {
+      for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const AppScaffold(
+              appBar: KeepRemindAppBar(
+                title: 'Add Official Document',
+                subtitle: 'Save IDs & get renewal alerts',
+              ),
+              body: Center(child: Text('Form Body')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final scaffoldFinder = find.byType(Scaffold);
+        expect(scaffoldFinder, findsOneWidget);
+
+        // The themed gradient Container wraps the entire Scaffold (including AppBar)
+        final gradientContainer = tester.widget<Container>(
+          find
+              .ancestor(
+                of: scaffoldFinder,
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        final decoration = gradientContainer.decoration as BoxDecoration;
+        expect(decoration.gradient, isA<LinearGradient>());
+
+        final isDark = theme.brightness == Brightness.dark;
+        final titleText =
+            tester.widget<Text>(find.text('Add Official Document'));
+        expect(
+          titleText.style?.color,
+          isDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A),
+        );
+        expect(AppColors.scaffoldGradient, isNotNull);
+      }
     });
   });
 }

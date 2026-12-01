@@ -229,7 +229,7 @@ void main() {
 
       // Floating action button provides tab-aware add action
       expect(find.byType(FloatingActionButton), findsOneWidget);
-      expect(find.text('+ Add Bill / Warranty'), findsOneWidget);
+      expect(find.text('Add Bill / Warranty'), findsOneWidget);
 
       // Embedded search TextField in body should be removed
       expect(find.byType(TextField), findsNothing);

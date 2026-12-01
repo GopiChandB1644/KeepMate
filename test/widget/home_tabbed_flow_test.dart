@@ -231,7 +231,7 @@ void main() {
       expect(find.text('Upcoming dues'), findsOneWidget);
 
       // Dynamic FAB for LifePocket
-      expect(find.text('+ Add Bill / Warranty'), findsOneWidget);
+      expect(find.text('Add Bill / Warranty'), findsOneWidget);
 
       // Only LifePocket items listed
       await tester.scrollUntilVisible(find.text('Electricity Bill'), 100);
@@ -264,7 +264,7 @@ void main() {
       expect(find.text('Tablets & syrups'), findsOneWidget);
 
       // Dynamic FAB for FreshCheck
-      expect(find.text('+ Add Food / Grocery'), findsOneWidget);
+      expect(find.text('Add Food / Grocery'), findsOneWidget);
 
       // Only FreshCheck items listed
       await tester.scrollUntilVisible(find.text('Fresh Almond Milk'), 100);
@@ -298,7 +298,7 @@ void main() {
       expect(find.text('Aadhaar, PAN & certificates'), findsOneWidget);
 
       // Dynamic FAB for DocAlert
-      expect(find.text('+ Add Document'), findsOneWidget);
+      expect(find.text('Add Document'), findsOneWidget);
 
       // Only DocAlert items listed
       await tester.scrollUntilVisible(

@@ -118,6 +118,17 @@ class MedicineRepositoryImpl implements MedicineRepository {
   }
 
   @override
+  Future<void> setMedicineActive(String id, bool isActive) async {
+    final now = DateTime.now().toIso8601String();
+    await (db.update(db.medicines)..where((t) => t.id.equals(id))).write(
+      MedicinesCompanion(
+        isActive: Value(isActive),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  @override
   Future<void> deleteMedicine(String id) async {
     final now = DateTime.now().toIso8601String();
     await (db.update(db.medicines)..where((t) => t.id.equals(id))).write(

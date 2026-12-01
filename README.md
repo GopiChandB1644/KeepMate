@@ -80,7 +80,7 @@ keepremind/
 - **Urgency Banner**: Highlights items expiring today or in the next 7 days in color-coded cards (Red = Due Today / Overdue, Orange = Due Soon, Green = Safe).
 - **Status Badges**: Real-time counter of Due Today, Due Soon, and Total Active items.
 - **1-Tap Quick Actions**: "Mark as Paid" for bills, "Used Up" for groceries, and "Renew" for vehicle insurance/licence.
-- **Floating "+ Add Item" Button**: Accessible instantly from anywhere in the app.
+- **Floating "Add Item" Button**: Accessible instantly from anywhere in the app.
 
 ### 2. LifePocket (Personal & Financial Items)
 - Manages utility bills, warranties, insurances, subscriptions, and purchases.

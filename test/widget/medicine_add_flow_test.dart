@@ -69,9 +69,12 @@ void main() {
       expect(find.text('🍲 After Food'), findsOneWidget);
       expect(find.text('🍽️ Before Food'), findsOneWidget);
 
-      // Default schedules
-      expect(find.text('8:00 AM'), findsOneWidget);
-      expect(find.text('8:00 PM'), findsOneWidget);
+      // No predefined default schedules; user chooses their own times
+      expect(find.text('8:00 AM'), findsNothing);
+      expect(find.text('8:00 PM'), findsNothing);
+      expect(find.text('No reminder times added yet. Tap to pick a time.'),
+          findsOneWidget);
+      expect(find.text('Add Time'), findsOneWidget);
 
       // Save button
       expect(find.text('Save Medicine Schedule'), findsOneWidget);

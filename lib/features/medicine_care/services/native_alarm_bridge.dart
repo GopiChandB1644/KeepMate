@@ -22,6 +22,10 @@ class NativeAlarmBridge {
     int maxDurationMinutes = 10,
     bool vibrationEnabled = true,
     String? soundUri,
+    String? startDate,
+    String? endDate,
+    String daysOfWeek = '1,2,3,4,5,6,7',
+    bool isOneShot = false,
   }) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       debugPrint(
@@ -42,6 +46,10 @@ class NativeAlarmBridge {
         'maxDurationMinutes': maxDurationMinutes,
         'vibrationEnabled': vibrationEnabled,
         'soundUri': soundUri,
+        'startDate': startDate,
+        'endDate': endDate,
+        'daysOfWeek': daysOfWeek,
+        'isOneShot': isOneShot,
       });
       debugPrint(
           '[NativeAlarmBridge] scheduleAlarm ID $id ($medicineName at $doseTime, $triggerDateTime) returned: $success');
@@ -97,11 +105,14 @@ class NativeAlarmBridge {
     }
   }
 
-  /// Stop any currently ringing foreground alarm
-  Future<bool> stopActiveAlarm() async {
+  /// Stop any currently ringing foreground alarm (optionally scoped to a medicineId)
+  Future<bool> stopActiveAlarm({String? medicineId}) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
     try {
-      final success = await _channel.invokeMethod<bool>('stopActiveAlarm');
+      final success = await _channel.invokeMethod<bool>(
+        'stopActiveAlarm',
+        medicineId != null ? {'medicineId': medicineId} : null,
+      );
       return success ?? false;
     } catch (e) {
       debugPrint('[NativeAlarmBridge] stopActiveAlarm error: $e');

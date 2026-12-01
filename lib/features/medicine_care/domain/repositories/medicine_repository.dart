@@ -11,6 +11,7 @@ abstract class MedicineRepository {
     required MedicinesCompanion medicine,
     required List<MedicineSchedulesCompanion> schedules,
   });
+  Future<void> setMedicineActive(String id, bool isActive);
   Future<void> deleteMedicine(String id);
 
   Stream<List<DoseLogEntity>> watchDosesForDate(DateTime date);

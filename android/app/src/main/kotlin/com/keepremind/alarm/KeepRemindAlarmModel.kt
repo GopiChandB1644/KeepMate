@@ -14,7 +14,11 @@ data class KeepRemindAlarmModel(
     val maxDurationMinutes: Int = 10,
     val vibrationEnabled: Boolean = true,
     val soundUri: String? = null,
-    val isSnooze: Boolean = false
+    val isSnooze: Boolean = false,
+    val startDate: String? = null,
+    val endDate: String? = null,
+    val daysOfWeek: String = "1,2,3,4,5,6,7",
+    val isOneShot: Boolean = false
 ) {
     fun toJson(): JSONObject {
         val json = JSONObject()
@@ -30,6 +34,10 @@ data class KeepRemindAlarmModel(
         json.put("vibrationEnabled", vibrationEnabled)
         json.put("soundUri", soundUri ?: "")
         json.put("isSnooze", isSnooze)
+        json.put("startDate", startDate ?: "")
+        json.put("endDate", endDate ?: "")
+        json.put("daysOfWeek", daysOfWeek)
+        json.put("isOneShot", isOneShot)
         return json
     }
 
@@ -47,7 +55,11 @@ data class KeepRemindAlarmModel(
                 maxDurationMinutes = json.optInt("maxDurationMinutes", 10),
                 vibrationEnabled = json.optBoolean("vibrationEnabled", true),
                 soundUri = json.optString("soundUri").takeIf { it.isNotEmpty() },
-                isSnooze = json.optBoolean("isSnooze", false)
+                isSnooze = json.optBoolean("isSnooze", false),
+                startDate = json.optString("startDate").takeIf { it.isNotEmpty() },
+                endDate = json.optString("endDate").takeIf { it.isNotEmpty() },
+                daysOfWeek = json.optString("daysOfWeek").takeIf { it.isNotEmpty() } ?: "1,2,3,4,5,6,7",
+                isOneShot = json.optBoolean("isOneShot", false)
             )
         }
     }

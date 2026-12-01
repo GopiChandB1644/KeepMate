@@ -67,9 +67,15 @@ class KeepRemindAlarmActionReceiver : BroadcastReceiver() {
     }
 
     private fun stopAlarmService(context: Context) {
+        if (!KeepRemindAlarmService.isRunning) return
         val stopIntent = Intent(context, KeepRemindAlarmService::class.java).apply {
             action = KeepRemindAlarmService.ACTION_STOP_ALARM
         }
-        context.startService(stopIntent)
+        try {
+            context.startService(stopIntent)
+        } catch (e: Exception) {
+            Log.w(TAG, "startService for stop failed, calling stopService", e)
+            context.stopService(Intent(context, KeepRemindAlarmService::class.java))
+        }
     }
 }

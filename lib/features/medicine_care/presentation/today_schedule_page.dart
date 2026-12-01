@@ -170,6 +170,20 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
       onSelected: (val) async {
         if (val == 'edit') {
           await context.push(AppRoutes.medicineAdd, extra: medicine);
+        } else if (val == 'toggle_active') {
+          final nextActive = !medicine.isActive;
+          await context
+              .read<MedicineCubit>()
+              .setMedicineActive(medicine.id, nextActive);
+          if (context.mounted) {
+            showToast(
+              context,
+              nextActive
+                  ? '${medicine.name} resumed and alarms scheduled'
+                  : '${medicine.name} stopped and alarms cancelled',
+              type: ToastType.info,
+            );
+          }
         } else if (val == 'delete') {
           await _confirmDeleteMedicine(context, medicine);
         } else if (val == 'skip' && dose != null) {
@@ -184,6 +198,26 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
               const SizedBox(width: 10),
               const Text('Edit Schedule'),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'toggle_active',
+          child: Row(
+            children: [
+              Icon(
+                medicine.isActive
+                    ? Icons.pause_circle_outline_rounded
+                    : Icons.play_circle_outline_rounded,
+                size: 18,
+                color: medicine.isActive
+                    ? AppColors.warningOrange
+                    : AppColors.safeGreen,
+              ),
+              const SizedBox(width: 10),
+              Text(medicine.isActive
+                  ? 'Stop / Pause Reminder'
+                  : 'Resume Reminder'),
             ],
           ),
         ),
@@ -358,7 +392,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
         description: isToday
             ? 'No active medicine doses for today. Tap "+ Add Medicine" to set up your prescription schedule.'
             : 'No scheduled doses for this date.',
-        actionLabel: '+ Add Medicine',
+        actionLabel: 'Add Medicine',
         onAction: () => context.push(AppRoutes.medicineAdd),
       );
     }
@@ -401,7 +435,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
         title: 'No medicines added yet',
         description:
             'Add your prescribed medicines with dosage, daily timings, and alarm modes.',
-        actionLabel: '+ Add Medicine',
+        actionLabel: 'Add Medicine',
         onAction: () => context.push(AppRoutes.medicineAdd),
       );
     }
@@ -540,6 +574,23 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                   ),
                 ),
               ),
+              if (!med.isActive)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.warningOrange.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Paused / Stopped',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.warningOrange,
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +9,9 @@ import '../core/design_system/app_colors.dart';
 import '../core/design_system/app_theme.dart';
 import '../core/notifications/notification_service.dart';
 import '../core/services/lost_data_service.dart';
+import '../features/medicine_care/cubit/medicine_cubit.dart';
+import '../features/medicine_care/data/repositories/medicine_repository_impl.dart';
+import '../features/medicine_care/services/medicine_notification_service.dart';
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/settings/cubit/settings_state.dart';
 import '../shared/widgets/app_toast.dart';
@@ -30,15 +34,48 @@ class KeepRemindApp extends StatefulWidget {
   State<KeepRemindApp> createState() => _KeepRemindAppState();
 }
 
-class _KeepRemindAppState extends State<KeepRemindApp> {
+class _KeepRemindAppState extends State<KeepRemindApp>
+    with WidgetsBindingObserver {
   late final GoRouter _router = widget.router ?? createRouter();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkRecoveredMedia();
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_reconcileMedicineStateOnResume());
+    }
+  }
+
+  Future<void> _reconcileMedicineStateOnResume() async {
+    try {
+      final repo = MedicineRepositoryImpl(db: widget.database);
+      final notifService = MedicineNotificationService(
+        notificationService: widget.notificationService,
+      );
+      final allMeds = await repo.getAllMedicines();
+      await notifService.reconcileMedicines(allMeds);
+
+      final navContext = rootNavigatorKey.currentContext;
+      if (navContext != null && navContext.mounted) {
+        try {
+          await navContext.read<MedicineCubit>().syncPendingNativeActions();
+        } catch (_) {}
+      }
+    } catch (_) {}
   }
 
   Future<void> _checkRecoveredMedia() async {

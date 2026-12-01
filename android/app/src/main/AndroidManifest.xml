@@ -19,6 +19,8 @@
         android:label="KeepRemind"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
         android:enableOnBackInvokedCallback="true">

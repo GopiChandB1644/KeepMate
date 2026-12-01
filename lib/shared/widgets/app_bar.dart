@@ -173,6 +173,7 @@ class KeepRemindAppBar extends StatelessWidget implements PreferredSizeWidget {
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.3,
+                            color: context.textPrimaryColor,
                           ),
                         ),
                       if (subtitle != null) ...[
@@ -183,7 +184,7 @@ class KeepRemindAppBar extends StatelessWidget implements PreferredSizeWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.bodySmall.copyWith(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: context.textSecondaryColor,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

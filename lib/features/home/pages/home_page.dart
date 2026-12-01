@@ -701,7 +701,7 @@ class _HomePageState extends State<HomePage> {
     switch (_selectedCategory) {
       case ItemCategory.lifePocket:
         return _FabConfig(
-          label: '+ Add Bill / Warranty',
+          label: 'Add Bill / Warranty',
           color: AppColors.lifePocketColor,
           onTap: () => context.push(
             AppRoutes.addItem,
@@ -710,7 +710,7 @@ class _HomePageState extends State<HomePage> {
         );
       case ItemCategory.freshCheck:
         return _FabConfig(
-          label: '+ Add Food / Grocery',
+          label: 'Add Food / Grocery',
           color: AppColors.freshCheckColor,
           onTap: () => context.push(
             AppRoutes.addItem,
@@ -719,7 +719,7 @@ class _HomePageState extends State<HomePage> {
         );
       case ItemCategory.docAlert:
         return _FabConfig(
-          label: '+ Add Document',
+          label: 'Add Document',
           color: AppColors.docAlertColor,
           onTap: () => context.push(
             AppRoutes.addItem,
@@ -728,7 +728,7 @@ class _HomePageState extends State<HomePage> {
         );
       case ItemCategory.medicineCare:
         return _FabConfig(
-          label: '+ Add Medicine',
+          label: 'Add Medicine',
           color: AppColors.medicineCareColor,
           onTap: () => context.push(AppRoutes.medicineAdd),
         );
@@ -1058,6 +1058,15 @@ class _HomePageState extends State<HomePage> {
                       if (val == 'edit') {
                         await context.push(AppRoutes.medicineAdd,
                             extra: dose.medicine);
+                      } else if (val == 'toggle_active') {
+                        await cubit.setMedicineActive(dose.medicine.id, false);
+                        if (context.mounted) {
+                          showToast(
+                            context,
+                            '${dose.medicine.name} stopped and alarms cancelled',
+                            type: ToastType.info,
+                          );
+                        }
                       } else if (val == 'delete') {
                         await _confirmDeleteMedicine(context, dose.medicine);
                       } else if (val == 'skip') {
@@ -1073,6 +1082,17 @@ class _HomePageState extends State<HomePage> {
                                 size: 18, color: AppColors.primary),
                             const SizedBox(width: 8),
                             const Text('Edit Schedule'),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'toggle_active',
+                        child: Row(
+                          children: [
+                            Icon(Icons.pause_circle_outline_rounded,
+                                size: 18, color: AppColors.warningOrange),
+                            const SizedBox(width: 8),
+                            const Text('Stop / Pause Course'),
                           ],
                         ),
                       ),

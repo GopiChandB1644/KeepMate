@@ -74,7 +74,7 @@ class KeepRemindAlarmStorage(context: Context) {
         for (alarm in alarms) {
             jsonArray.put(alarm.toJson())
         }
-        prefs.edit().putString(KEY_ALARMS, jsonArray.toString()).apply()
+        prefs.edit().putString(KEY_ALARMS, jsonArray.toString()).commit()
     }
 
     // Pending Actions Queue for synchronization with Flutter/SQLite
@@ -125,7 +125,7 @@ class KeepRemindAlarmStorage(context: Context) {
 
     @Synchronized
     fun clearPendingActions() {
-        prefs.edit().remove(KEY_PENDING_ACTIONS).apply()
+        prefs.edit().remove(KEY_PENDING_ACTIONS).commit()
     }
 
     private fun saveAllActions(actions: List<Map<String, Any>>) {
@@ -134,6 +134,6 @@ class KeepRemindAlarmStorage(context: Context) {
             val obj = JSONObject(action)
             jsonArray.put(obj)
         }
-        prefs.edit().putString(KEY_PENDING_ACTIONS, jsonArray.toString()).apply()
+        prefs.edit().putString(KEY_PENDING_ACTIONS, jsonArray.toString()).commit()
     }
 }

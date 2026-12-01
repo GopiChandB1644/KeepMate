@@ -5,11 +5,21 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
 import android.os.Build
 import android.util.Log
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 object KeepRemindAlarmScheduler {
     private const val TAG = "KeepRemindAlarmScheduler"
+
+    fun computeSnoozeAlarmId(alarmId: Int): Int {
+        return (alarmId.hashCode() + 77777).let { if (it < 0) -it else it }
+    }
 
     fun scheduleAlarm(
         context: Context,
@@ -44,7 +54,7 @@ object KeepRemindAlarmScheduler {
         snoozeMinutes: Int
     ): Boolean {
         return try {
-            val snoozeAlarmId = (alarmId.hashCode() + 77777).let { if (it < 0) -it else it }
+            val snoozeAlarmId = computeSnoozeAlarmId(alarmId)
             val triggerTimestamp = System.currentTimeMillis() + (snoozeMinutes * 60 * 1000L)
 
             val snoozeAlarm = KeepRemindAlarmModel(
@@ -56,7 +66,8 @@ object KeepRemindAlarmScheduler {
                 doseTime = doseTime,
                 triggerTimestamp = triggerTimestamp,
                 snoozeMinutes = snoozeMinutes,
-                isSnooze = true
+                isSnooze = true,
+                isOneShot = true
             )
 
             scheduleAlarm(context, snoozeAlarm)
@@ -110,6 +121,13 @@ object KeepRemindAlarmScheduler {
     }
 
     fun cancelAlarm(context: Context, id: Int) {
+        cancelSinglePendingIntent(context, id)
+        if (id != computeSnoozeAlarmId(id)) {
+            cancelSinglePendingIntent(context, computeSnoozeAlarmId(id))
+        }
+    }
+
+    private fun cancelSinglePendingIntent(context: Context, id: Int) {
         try {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
             val intent = Intent(context, KeepRemindAlarmReceiver::class.java).apply {
@@ -149,6 +167,188 @@ object KeepRemindAlarmScheduler {
             cancelAlarm(context, alarm.id)
         }
         Log.d(TAG, "Cancelled all active alarms from system")
+    }
+
+    /**
+     * Validates an alarm against both SQLite (source of truth) and its own date/day bounds.
+     * Returns an updated model synced with SQLite bounds if valid, or null if the medicine
+     * was deleted, deactivated, completed (past endDate), or the schedule was removed/disabled.
+     */
+    fun validateAlarmForTriggerOrRecovery(
+        context: Context,
+        alarm: KeepRemindAlarmModel,
+        checkDateMillis: Long
+    ): KeepRemindAlarmModel? {
+        if (alarm.isOneShot) {
+            return alarm
+        }
+
+        var syncedAlarm = syncAlarmBoundsFromDatabase(context, alarm) ?: return null
+
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val checkDateStr = dateFormat.format(Date(checkDateMillis))
+
+        val endDate = syncedAlarm.endDate
+        if (!endDate.isNullOrEmpty() && checkDateStr > endDate) {
+            Log.d(TAG, "Alarm ID ${alarm.id} past endDate ($endDate vs $checkDateStr)")
+            return null
+        }
+
+        val startDate = syncedAlarm.startDate
+        if (!startDate.isNullOrEmpty() && checkDateStr < startDate) {
+            Log.d(TAG, "Alarm ID ${alarm.id} before startDate ($startDate vs $checkDateStr)")
+            return null
+        }
+
+        if (!syncedAlarm.isSnooze) {
+            val allowedDays = parseAllowedDays(syncedAlarm.daysOfWeek)
+            val cal = Calendar.getInstance().apply { timeInMillis = checkDateMillis }
+            val isoDay = calendarDayToIsoWeekday(cal.get(Calendar.DAY_OF_WEEK))
+            if (isoDay !in allowedDays) {
+                Log.d(TAG, "Alarm ID ${alarm.id} not scheduled for ISO weekday $isoDay (allowed: $allowedDays)")
+                return null
+            }
+        }
+
+        return syncedAlarm
+    }
+
+    /**
+     * Syncs active/deleted/date bounds from keepremind.sqlite if available.
+     * Returns null only when SQLite explicitly confirms the medicine or schedule is inactive/deleted/missing.
+     */
+    fun syncAlarmBoundsFromDatabase(
+        context: Context,
+        alarm: KeepRemindAlarmModel
+    ): KeepRemindAlarmModel? {
+        if (alarm.isOneShot) return alarm
+
+        val dbFile = findDatabaseFile(context) ?: return alarm
+        var db: SQLiteDatabase? = null
+        try {
+            db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY)
+            db.rawQuery(
+                "SELECT is_active, deleted_at, start_date, end_date FROM medicines WHERE id = ?",
+                arrayOf(alarm.medicineId)
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) {
+                    Log.w(TAG, "Medicine ${alarm.medicineId} not found in SQLite. Invalidating alarm ${alarm.id}.")
+                    return null
+                }
+                val isActive = cursor.getInt(0) == 1
+                val deletedAt = if (cursor.isNull(1)) null else cursor.getString(1)
+                val dbStartDate = if (cursor.isNull(2)) null else cursor.getString(2)?.takeIf { it.isNotEmpty() }
+                val dbEndDate = if (cursor.isNull(3)) null else cursor.getString(3)?.takeIf { it.isNotEmpty() }
+
+                if (!isActive || !deletedAt.isNullOrEmpty()) {
+                    Log.w(TAG, "Medicine ${alarm.medicineId} is inactive/deleted (isActive=$isActive, deletedAt=$deletedAt). Invalidating alarm ${alarm.id}.")
+                    return null
+                }
+
+                var updatedDays = alarm.daysOfWeek
+                if (!alarm.isSnooze) {
+                    db.rawQuery(
+                        "SELECT reminder_enabled, days_of_week FROM medicine_schedules WHERE medicine_id = ? AND dose_time = ?",
+                        arrayOf(alarm.medicineId, alarm.doseTime)
+                    ).use { schedCursor ->
+                        if (!schedCursor.moveToFirst()) {
+                            Log.w(TAG, "Schedule ${alarm.doseTime} for ${alarm.medicineId} not found in SQLite. Invalidating alarm ${alarm.id}.")
+                            return null
+                        }
+                        val reminderEnabled = schedCursor.getInt(0) == 1
+                        if (!reminderEnabled) {
+                            Log.w(TAG, "Schedule ${alarm.doseTime} for ${alarm.medicineId} is disabled. Invalidating alarm ${alarm.id}.")
+                            return null
+                        }
+                        if (!schedCursor.isNull(1)) {
+                            updatedDays = schedCursor.getString(1)?.takeIf { it.isNotEmpty() } ?: updatedDays
+                        }
+                    }
+                }
+
+                return alarm.copy(
+                    startDate = dbStartDate ?: alarm.startDate,
+                    endDate = dbEndDate,
+                    daysOfWeek = updatedDays
+                )
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not inspect SQLite for alarm ${alarm.id}, falling back to stored bounds: ${e.message}")
+            return alarm
+        } finally {
+            try {
+                db?.close()
+            } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * Computes the next valid trigger timestamp strictly after [afterMillis], respecting
+     * startDate, endDate, and daysOfWeek. Returns null if no future occurrence exists.
+     */
+    fun computeNextValidTriggerTimestamp(
+        alarm: KeepRemindAlarmModel,
+        afterMillis: Long
+    ): Long? {
+        if (alarm.isSnooze || alarm.isOneShot) return null
+
+        val parts = alarm.doseTime.split(":")
+        if (parts.size != 2) return null
+        val hour = parts[0].toIntOrNull() ?: return null
+        val minute = parts[1].toIntOrNull() ?: return null
+
+        val allowedDays = parseAllowedDays(alarm.daysOfWeek)
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = afterMillis
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (cal.timeInMillis <= afterMillis) {
+            cal.add(Calendar.DAY_OF_YEAR, 1)
+        }
+
+        for (i in 0 until 366) {
+            val dateStr = dateFormat.format(Date(cal.timeInMillis))
+            val endDate = alarm.endDate
+            if (!endDate.isNullOrEmpty() && dateStr > endDate) {
+                return null
+            }
+
+            val startDate = alarm.startDate
+            val afterStart = startDate.isNullOrEmpty() || dateStr >= startDate
+            val isoDay = calendarDayToIsoWeekday(cal.get(Calendar.DAY_OF_WEEK))
+            if (afterStart && isoDay in allowedDays) {
+                return cal.timeInMillis
+            }
+            cal.add(Calendar.DAY_OF_YEAR, 1)
+        }
+
+        return null
+    }
+
+    private fun parseAllowedDays(daysCsv: String): Set<Int> {
+        val parsed = daysCsv.split(",")
+            .mapNotNull { it.trim().toIntOrNull() }
+            .filter { it in 1..7 }
+            .toSet()
+        return if (parsed.isEmpty()) setOf(1, 2, 3, 4, 5, 6, 7) else parsed
+    }
+
+    private fun calendarDayToIsoWeekday(calendarDay: Int): Int {
+        return if (calendarDay == Calendar.SUNDAY) 7 else calendarDay - 1
+    }
+
+    private fun findDatabaseFile(context: Context): File? {
+        val candidates = listOf(
+            File(context.applicationInfo.dataDir, "app_flutter/keepremind.sqlite"),
+            File(context.filesDir.parentFile, "app_flutter/keepremind.sqlite"),
+            context.getDatabasePath("keepremind.sqlite")
+        )
+        return candidates.firstOrNull { it.exists() && it.isFile }
     }
 
     fun canScheduleExactAlarms(context: Context): Boolean {

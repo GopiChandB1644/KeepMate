@@ -73,6 +73,10 @@ class MainActivity : FlutterActivity() {
                         val maxDurationMinutes = call.argument<Int>("maxDurationMinutes") ?: 10
                         val vibrationEnabled = call.argument<Boolean>("vibrationEnabled") ?: true
                         val soundUri = call.argument<String>("soundUri")
+                        val startDate = call.argument<String>("startDate")
+                        val endDate = call.argument<String>("endDate")
+                        val daysOfWeek = call.argument<String>("daysOfWeek") ?: "1,2,3,4,5,6,7"
+                        val isOneShot = call.argument<Boolean>("isOneShot") ?: false
 
                         val model = KeepRemindAlarmModel(
                             id = id,
@@ -85,7 +89,11 @@ class MainActivity : FlutterActivity() {
                             snoozeMinutes = snoozeMinutes,
                             maxDurationMinutes = maxDurationMinutes,
                             vibrationEnabled = vibrationEnabled,
-                            soundUri = soundUri
+                            soundUri = soundUri,
+                            startDate = startDate,
+                            endDate = endDate,
+                            daysOfWeek = daysOfWeek,
+                            isOneShot = isOneShot
                         )
                         val success = KeepRemindAlarmScheduler.scheduleAlarm(this, model)
                         result.success(success)
@@ -109,10 +117,22 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "stopActiveAlarm" -> {
-                    val stopIntent = Intent(this, KeepRemindAlarmService::class.java).apply {
-                        action = KeepRemindAlarmService.ACTION_STOP_ALARM
+                    val medicineId = call.argument<String>("medicineId")
+                    if (KeepRemindAlarmService.isRunning) {
+                        val stopIntent = Intent(this, KeepRemindAlarmService::class.java).apply {
+                            action = KeepRemindAlarmService.ACTION_STOP_ALARM
+                            if (!medicineId.isNullOrEmpty()) {
+                                putExtra(KeepRemindAlarmService.EXTRA_MEDICINE_ID, medicineId)
+                            }
+                        }
+                        try {
+                            startService(stopIntent)
+                        } catch (_: Exception) {
+                            if (medicineId.isNullOrEmpty()) {
+                                stopService(Intent(this, KeepRemindAlarmService::class.java))
+                            }
+                        }
                     }
-                    startService(stopIntent)
                     result.success(true)
                 }
                 "canScheduleExactAlarms" -> {

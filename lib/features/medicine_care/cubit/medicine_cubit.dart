@@ -186,13 +186,36 @@ class MedicineCubit extends Cubit<MedicineState> {
     await _refreshDoses();
   }
 
+  Future<void> setMedicineActive(String id, bool isActive) async {
+    await repository.setMedicineActive(id, isActive);
+    final med = await repository.getMedicineById(id);
+    if (notificationService != null && med != null) {
+      if (isActive) {
+        await notificationService!.scheduleMedicineSchedules(med);
+      } else {
+        await notificationService!
+            .cancelMedicineSchedules(med.id, med.schedules);
+      }
+    } else if (!isActive) {
+      await NativeAlarmBridge().stopActiveAlarm(medicineId: id);
+      await NativeAlarmBridge().cancelMedicineAlarms(id);
+    }
+    await _refreshDoses();
+  }
+
   Future<void> deleteMedicine(String id) async {
     if (notificationService != null) {
       final med = await repository.getMedicineById(id);
       if (med != null) {
         await notificationService!
             .cancelMedicineSchedules(med.id, med.schedules);
+      } else {
+        await NativeAlarmBridge().stopActiveAlarm(medicineId: id);
+        await NativeAlarmBridge().cancelMedicineAlarms(id);
       }
+    } else {
+      await NativeAlarmBridge().stopActiveAlarm(medicineId: id);
+      await NativeAlarmBridge().cancelMedicineAlarms(id);
     }
     await repository.deleteMedicine(id);
     await _refreshDoses();

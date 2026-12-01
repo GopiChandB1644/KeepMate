@@ -37,13 +37,14 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
   int _snoozeDurationMinutes = 5;
   int _maximumRingingDurationMinutes = 10;
   bool _vibrationEnabled = true;
+  bool _isActive = true;
   String? _alarmSound;
   DateTime _startDate = DateTime.now();
   DateTime? _endDate;
   String? _prescriptionPath;
 
-  // Schedule times in "HH:mm" 24h format
-  final List<String> _doseTimes = ['08:00', '20:00'];
+  // Schedule times in "HH:mm" 24h format (user-defined, no predefined defaults)
+  final List<String> _doseTimes = [];
 
   @override
   void initState() {
@@ -60,6 +61,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
       _snoozeDurationMinutes = m.snoozeDurationMinutes;
       _maximumRingingDurationMinutes = m.maximumRingingDurationMinutes;
       _vibrationEnabled = m.vibrationEnabled;
+      _isActive = m.isActive;
       _alarmSound = m.alarmSound;
       _prescriptionPath = m.prescriptionPath;
       _startDate = DateTime.tryParse(m.startDate) ?? DateTime.now();
@@ -68,9 +70,6 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
       _doseTimes.clear();
       for (final s in m.schedules) {
         _doseTimes.add(s.doseTime);
-      }
-      if (_doseTimes.isEmpty) {
-        _doseTimes.add('08:00');
       }
     }
   }
@@ -127,7 +126,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
   Future<void> _addNewDoseTime() async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: const TimeOfDay(hour: 14, minute: 0),
+      initialTime: TimeOfDay.now(),
     );
     if (picked != null) {
       final formatted =
@@ -239,7 +238,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
       notes: drift.Value(_notesController.text.trim().isEmpty
           ? null
           : _notesController.text.trim()),
-      isActive: const drift.Value(true),
+      isActive: drift.Value(_isActive),
       reminderMode: drift.Value(_reminderMode.code),
       vibrationEnabled: drift.Value(_vibrationEnabled),
       snoozeDurationMinutes: drift.Value(_snoozeDurationMinutes),
@@ -525,6 +524,37 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                 ),
                 const SizedBox(height: 8),
 
+                if (_doseTimes.isEmpty)
+                  InkWell(
+                    onTap: _addNewDoseTime,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: context.surfaceRaisedColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: context.cardBorderColor),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add_alarm_rounded,
+                              color: AppColors.medicineCareColor, size: 20),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'No reminder times added yet. Tap to pick a time.',
+                              style: AppText.bodySmall.copyWith(
+                                color: context.textSecondaryColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
                 ..._doseTimes.asMap().entries.map((entry) {
                   final index = entry.key;
                   final timeStr = entry.value;
@@ -553,14 +583,13 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                           tooltip: 'Change Time',
                           onPressed: () => _pickTime(index),
                         ),
-                        if (_doseTimes.length > 1)
-                          IconButton(
-                            icon: const Icon(Icons.close_rounded,
-                                size: 20, color: AppColors.dangerRed),
-                            tooltip: 'Remove',
-                            onPressed: () =>
-                                setState(() => _doseTimes.removeAt(index)),
-                          ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded,
+                              size: 20, color: AppColors.dangerRed),
+                          tooltip: 'Remove',
+                          onPressed: () =>
+                              setState(() => _doseTimes.removeAt(index)),
+                        ),
                       ],
                     ),
                   );
@@ -984,6 +1013,26 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                           }).toList(),
                         ),
                       ],
+                    ),
+                  ),
+                ],
+                if (isEdit) ...[
+                  const SizedBox(height: 12),
+                  Material(
+                    color: Colors.transparent,
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Active Course Reminders',
+                        style: TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: const Text(
+                        'Turn off to stop all alarms without deleting history',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      value: _isActive,
+                      onChanged: (val) => setState(() => _isActive = val),
                     ),
                   ),
                 ],

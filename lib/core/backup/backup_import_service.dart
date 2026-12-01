@@ -5,6 +5,7 @@ import '../database/app_database.dart';
 import '../errors/app_exceptions.dart';
 import '../notifications/reminder_recovery_service.dart';
 import '../storage/file_path_resolver.dart';
+import '../../features/medicine_care/services/native_alarm_bridge.dart';
 import 'archive_service.dart';
 import 'backup_constants.dart';
 import 'backup_manifest.dart';
@@ -307,7 +308,9 @@ class BackupImportService {
       }
     });
 
-    // 3. Reconcile and replenish local notifications from restored SQLite data
+    // 3. Cancel stale medicine alarms and reconcile restored tracked item notifications
+    await NativeAlarmBridge().stopActiveAlarm();
+    await NativeAlarmBridge().cancelAllAlarms();
     await recoveryService.reconcileAll();
   }
 }

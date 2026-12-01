@@ -72,7 +72,12 @@ class KeepRemindAlarmService : Service() {
         Log.d(TAG, "onStartCommand received action: $action")
 
         if (action == ACTION_STOP_ALARM) {
-            stopAlarm()
+            val filterMedicineId = intent.getStringExtra(EXTRA_MEDICINE_ID)
+            if (filterMedicineId.isNullOrEmpty() || filterMedicineId == currentMedicineId) {
+                stopAlarm()
+            } else {
+                Log.d(TAG, "Ignored stop for medicine $filterMedicineId; currently ringing $currentMedicineId")
+            }
             return START_NOT_STICKY
         }
 

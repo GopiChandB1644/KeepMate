@@ -375,6 +375,7 @@ class SettingsPage extends StatelessWidget {
                             snoozeMinutes: 5,
                             maxDurationMinutes: 10,
                             vibrationEnabled: true,
+                            isOneShot: true,
                           );
                           if (context.mounted) {
                             showToast(

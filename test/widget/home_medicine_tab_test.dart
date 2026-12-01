@@ -175,7 +175,7 @@ void main() {
       expect(find.text('Unconfirmed'), findsOneWidget);
 
       // Dynamic FAB updates to '+ Add Medicine'
-      expect(find.text('+ Add Medicine'), findsOneWidget);
+      expect(find.text('Add Medicine'), findsOneWidget);
     });
 
     testWidgets(

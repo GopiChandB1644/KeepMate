@@ -88,12 +88,8 @@ Future<void> main() async {
       }
     }
 
-    final activeMeds = await medicineRepo.getAllMedicines();
-    for (final med in activeMeds) {
-      if (med.isActive) {
-        await medicineNotificationService.scheduleMedicineSchedules(med);
-      }
-    }
+    final allMeds = await medicineRepo.getAllMedicines();
+    await medicineNotificationService.reconcileMedicines(allMeds);
   } catch (e) {
     debugPrint('[KeepRemind] Medicine notification recovery note: $e');
   }
