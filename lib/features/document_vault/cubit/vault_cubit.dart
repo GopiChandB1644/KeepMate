@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/storage/local_file_storage.dart';
 import 'vault_state.dart';
 
@@ -75,7 +76,9 @@ class VaultCubit extends Cubit<VaultState> {
             ..where((t) => t.id.equals(id)))
           .getSingleOrNull();
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Failed to upload document: $e'));
+      emit(state.copyWith(
+        errorMessage: AppStrings.uploadDocumentError.trSafe({'error': '$e'}),
+      ));
       return null;
     }
   }
@@ -96,7 +99,9 @@ class VaultCubit extends Cubit<VaultState> {
         await fileStorage.deleteFile(doc.relativePath);
       }
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Failed to delete: $e'));
+      emit(state.copyWith(
+        errorMessage: AppStrings.deleteError.trSafe({'error': '$e'}),
+      ));
     }
   }
 

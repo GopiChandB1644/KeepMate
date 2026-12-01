@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import '../errors/app_exceptions.dart';
+import '../localization/app_strings.dart';
 
 class ArchiveService {
   const ArchiveService();
@@ -31,7 +32,8 @@ class ArchiveService {
             path.startsWith('/') ||
             path.startsWith('\\')) {
           throw BackupException(
-              'Dangerous path traversal detected in archive: $path');
+            AppStrings.dangerousPathTraversalError.trSafe({'path': path}),
+          );
         }
 
         extracted[path] = Uint8List.fromList(file.content as List<int>);

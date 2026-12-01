@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/app_toast.dart';
@@ -90,7 +91,9 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
           TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
       final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
       final minute = time.minute.toString().padLeft(2, '0');
-      final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+      final period = time.period == DayPeriod.am
+          ? AppStrings.amLabel.trSafe()
+          : AppStrings.pmLabel.trSafe();
       return '$hour:$minute $period';
     } catch (_) {
       return hhmm;
@@ -111,7 +114,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
       if (_doseTimes.contains(formatted) &&
           _doseTimes.indexOf(formatted) != index) {
         if (mounted) {
-          showToast(context, 'This dose time is already scheduled',
+          showToast(context, AppStrings.doseTimeExistsToast.trSafe(),
               type: ToastType.warning);
         }
         return;
@@ -133,7 +136,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
       if (_doseTimes.contains(formatted)) {
         if (mounted) {
-          showToast(context, 'This dose time is already scheduled',
+          showToast(context, AppStrings.doseTimeExistsToast.trSafe(),
               type: ToastType.warning);
         }
         return;
@@ -161,7 +164,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
               ListTile(
                 leading: const Icon(Icons.camera_alt_rounded,
                     color: AppColors.primary),
-                title: const Text('Take Photo of Prescription'),
+                title: Text(AppStrings.takePhotoPrescription.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final picker = ImagePicker();
@@ -175,7 +178,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
               ListTile(
                 leading: const Icon(Icons.photo_library_rounded,
                     color: AppColors.safeGreen),
-                title: const Text('Choose from Gallery'),
+                title: Text(AppStrings.choosePhotoGalleryShort.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final picker = ImagePicker();
@@ -189,7 +192,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
               ListTile(
                 leading: const Icon(Icons.picture_as_pdf_rounded,
                     color: AppColors.dangerRed),
-                title: const Text('Select Prescription PDF'),
+                title: Text(AppStrings.selectPrescriptionPdf.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final result = await FilePicker.platform.pickFiles(
@@ -212,7 +215,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_doseTimes.isEmpty) {
-      showToast(context, 'Please add at least one dose timing',
+      showToast(context, AppStrings.addAtLeastOneTiming.trSafe(),
           type: ToastType.warning);
       return;
     }
@@ -287,8 +290,8 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
       showToast(
         context,
         widget.existingMedicine == null
-            ? 'Medicine schedule added!'
-            : 'Medicine updated!',
+            ? AppStrings.medicineAddedToast.trSafe()
+            : AppStrings.medicineUpdatedToast.trSafe(),
         type: ToastType.success,
         icon: Icons.check_circle_rounded,
       );
@@ -303,17 +306,15 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Medicine?'),
+        title: Text(AppStrings.deleteMedicineTitle.trSafe()),
         content: Text(
-          'Are you sure you want to delete "${med.name}"?\n\n'
-          '• All upcoming alarms and reminder notifications will be cancelled immediately.\n'
-          '• Your past adherence and dose history will be safely preserved.',
+          AppStrings.deleteMedicineConfirm.trSafe({'name': med.name}),
           style: AppText.bodyMedium,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Medicine'),
+            child: Text(AppStrings.keepMedicine.trSafe()),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -321,7 +322,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete Medicine'),
+            child: Text(AppStrings.deleteMedicine.trSafe()),
           ),
         ],
       ),
@@ -332,7 +333,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
       if (mounted) {
         showToast(
           context,
-          '${med.name} deleted and alarms cancelled',
+          AppStrings.medicineDeletedToast.trSafe({'name': med.name}),
           type: ToastType.info,
           icon: Icons.delete_rounded,
         );
@@ -347,15 +348,17 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
 
     return AppScaffold(
       appBar: KeepRemindAppBar(
-        title: isEdit ? 'Edit Medicine' : 'Add Medicine',
-        subtitle: 'Prescribed timings & reminder setup',
+        title: isEdit
+            ? AppStrings.editMedicine.trSafe()
+            : AppStrings.addMedicine.trSafe(),
+        subtitle: AppStrings.medicineSubtitle.trSafe(),
         showBack: true,
         actions: isEdit
             ? [
                 CircleIconButton(
                   icon: Icons.delete_outline_rounded,
                   iconColor: AppColors.dangerRed,
-                  tooltip: 'Delete Medicine',
+                  tooltip: AppStrings.deleteMedicine.trSafe(),
                   size: 38,
                   onTap: _confirmDelete,
                 ),
@@ -388,7 +391,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Please follow your doctor\'s prescription. KeepRemind records your schedule and does not recommend dosages.',
+                      AppStrings.medicineDisclaimer.trSafe(),
                       style: AppText.bodySmall.copyWith(
                         color: AppColors.textPrimary,
                         height: 1.35,
@@ -404,12 +407,12 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
             // Card 1: Core Medicine Information
             _sectionCard(
               children: [
-                Text('Medicine Name *', style: AppText.h3),
+                Text(AppStrings.medicineNameReq.trSafe(), style: AppText.h3),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Paracetamol, Metformin, Shelcal',
+                    hintText: AppStrings.medicineNameHint.trSafe(),
                     prefixIcon: const Icon(
                       Icons.medication_rounded,
                       color: AppColors.medicineCareColor,
@@ -419,11 +422,11 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                     ),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Please enter medicine name'
+                      ? AppStrings.enterMedicineNameError.trSafe()
                       : null,
                 ),
                 const SizedBox(height: 16),
-                Text('Medicine Type', style: AppText.h3),
+                Text(AppStrings.medicineType.trSafe(), style: AppText.h3),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -432,7 +435,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                     final isSel = _selectedType == type;
                     return ChoiceChip(
                       showCheckmark: false,
-                      label: Text('${type.icon} ${type.label}'),
+                      label: Text('${type.icon} ${type.localizedLabel}'),
                       selected: isSel,
                       selectedColor:
                           AppColors.medicineCareColor.withValues(alpha: 0.15),
@@ -456,12 +459,12 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                Text('Prescribed Dosage *', style: AppText.h3),
+                Text(AppStrings.prescribedDosageReq.trSafe(), style: AppText.h3),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _dosageController,
                   decoration: InputDecoration(
-                    hintText: 'e.g. 500 mg, 1 tablet, 5 ml, 2 drops',
+                    hintText: AppStrings.prescribedDosageHint.trSafe(),
                     prefixIcon: Icon(
                       Icons.straighten_rounded,
                       color: AppColors.textMuted,
@@ -471,11 +474,11 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                     ),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Please enter prescribed dosage'
+                      ? AppStrings.enterDosageError.trSafe()
                       : null,
                 ),
                 const SizedBox(height: 16),
-                Text('Meal Instructions', style: AppText.h3),
+                Text(AppStrings.mealInstructions.trSafe(), style: AppText.h3),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -484,7 +487,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                     final isSel = _mealInstruction == inst;
                     return ChoiceChip(
                       showCheckmark: false,
-                      label: Text('${inst.icon} ${inst.label}'),
+                      label: Text('${inst.icon} ${inst.localizedLabel}'),
                       selected: isSel,
                       selectedColor: AppColors.primary.withValues(alpha: 0.15),
                       backgroundColor: context.surfaceColor,
@@ -514,11 +517,18 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Daily Reminder Schedule', style: AppText.h3),
+                    Expanded(
+                      child: Text(
+                        AppStrings.dailyReminderSchedule.trSafe(),
+                        style: AppText.h3,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                     TextButton.icon(
                       onPressed: _addNewDoseTime,
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Add Time'),
+                      label: Text(AppStrings.addTime.trSafe()),
                     ),
                   ],
                 ),
@@ -544,7 +554,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'No reminder times added yet. Tap to pick a time.',
+                              AppStrings.noReminderTimesPrompt.trSafe(),
                               style: AppText.bodySmall.copyWith(
                                 color: context.textSecondaryColor,
                               ),
@@ -580,13 +590,13 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.edit_outlined, size: 20),
-                          tooltip: 'Change Time',
+                          tooltip: AppStrings.changeTime.trSafe(),
                           onPressed: () => _pickTime(index),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close_rounded,
                               size: 20, color: AppColors.dangerRed),
-                          tooltip: 'Remove',
+                          tooltip: AppStrings.remove.trSafe(),
                           onPressed: () =>
                               setState(() => _doseTimes.removeAt(index)),
                         ),
@@ -604,7 +614,12 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Start Date', style: AppText.label),
+                          Text(
+                            AppStrings.startDate.trSafe(),
+                            style: AppText.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           const SizedBox(height: 6),
                           InkWell(
                             onTap: () async {
@@ -632,10 +647,14 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                                   const Icon(Icons.calendar_today_rounded,
                                       size: 16, color: AppColors.primary),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    DateFormat('dd MMM yyyy')
-                                        .format(_startDate),
-                                    style: AppText.bodyMedium,
+                                  Expanded(
+                                    child: Text(
+                                      DateFormat('dd MMM yyyy')
+                                          .format(_startDate),
+                                      style: AppText.bodyMedium,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -649,7 +668,12 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('End Date (Optional)', style: AppText.label),
+                          Text(
+                            AppStrings.endDateOptional.trSafe(),
+                            style: AppText.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           const SizedBox(height: 6),
                           InkWell(
                             onTap: () async {
@@ -683,7 +707,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                                       _endDate != null
                                           ? DateFormat('dd MMM yyyy')
                                               .format(_endDate!)
-                                          : 'Ongoing',
+                                          : AppStrings.ongoing.trSafe(),
                                       style: AppText.bodyMedium,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -712,12 +736,12 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
             // Card 3: Doctor & Prescription
             _sectionCard(
               children: [
-                Text('Prescribed By (Doctor)', style: AppText.h3),
+                Text(AppStrings.prescribedByDoctor.trSafe(), style: AppText.h3),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _doctorController,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Dr. Ramesh Kumar, Cardiologist',
+                    hintText: AppStrings.doctorHint.trSafe(),
                     prefixIcon: Icon(Icons.person_pin_rounded,
                         color: AppColors.textMuted),
                     border: OutlineInputBorder(
@@ -725,7 +749,8 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('Prescription Copy (Optional)', style: AppText.h3),
+                Text(AppStrings.prescriptionCopyOptional.trSafe(),
+                    style: AppText.h3),
                 const SizedBox(height: 8),
                 InkWell(
                   onTap: _pickPrescriptionFile,
@@ -755,8 +780,12 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                         Expanded(
                           child: Text(
                             _prescriptionPath != null
-                                ? 'Attached: ${_prescriptionPath!.split(Platform.pathSeparator).last}'
-                                : 'Upload Prescription (Camera, Gallery, or PDF)',
+                                ? AppStrings.attachedFile.trSafe({
+                                    'filename': _prescriptionPath!
+                                        .split(Platform.pathSeparator)
+                                        .last,
+                                  })
+                                : AppStrings.uploadPrescriptionPrompt.trSafe(),
                             style: TextStyle(
                               color: _prescriptionPath != null
                                   ? AppColors.safeGreen
@@ -787,7 +816,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
             // Card 4: Reminder Mode (Notification vs Alarm)
             _sectionCard(
               children: [
-                Text('Reminder Type', style: AppText.h3),
+                Text(AppStrings.reminderType.trSafe(), style: AppText.h3),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -837,7 +866,9 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Notification',
+                                AppStrings.modeNotification.trSafe(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 14,
@@ -849,7 +880,9 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Normal alert & sound',
+                                AppStrings.normalAlertSound.trSafe(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: AppColors.textSecondary,
@@ -906,7 +939,9 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Alarm Mode',
+                                AppStrings.modeAlarm.trSafe(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 14,
@@ -918,7 +953,9 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Continuous ring & full-screen',
+                                AppStrings.continuousRingFullScreen.trSafe(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: AppColors.textSecondary,
@@ -953,7 +990,7 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Alarm Mode rings continuously on lock-screen with Stop, Snooze & Taken controls.',
+                                AppStrings.alarmModeInfo.trSafe(),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
@@ -966,17 +1003,19 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                         const Divider(height: 20),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Vibrate during alarm',
-                              style: TextStyle(
+                          title: Text(AppStrings.vibrateDuringAlarm.trSafe(),
+                              style: const TextStyle(
                                   fontSize: 14, fontWeight: FontWeight.w700)),
-                          subtitle: const Text('Rhythmic vibration pattern',
-                              style: TextStyle(fontSize: 12)),
+                          subtitle: Text(
+                              AppStrings.rhythmicVibrationPattern.trSafe(),
+                              style: const TextStyle(fontSize: 12)),
                           value: _vibrationEnabled,
                           onChanged: (val) =>
                               setState(() => _vibrationEnabled = val),
                         ),
                         const Divider(height: 20),
-                        Text('Snooze Duration', style: AppText.label),
+                        Text(AppStrings.snoozeDuration.trSafe(),
+                            style: AppText.label),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -984,7 +1023,8 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                             final isSel = _snoozeDurationMinutes == mins;
                             return ChoiceChip(
                               showCheckmark: false,
-                              label: Text('$mins mins'),
+                              label: Text(AppStrings.minsLabel
+                                  .trSafe({'mins': '$mins'})),
                               selected: isSel,
                               selectedColor: AppColors.medicineCareColor
                                   .withValues(alpha: 0.15),
@@ -994,7 +1034,8 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                           }).toList(),
                         ),
                         const SizedBox(height: 12),
-                        Text('Maximum Ringing Duration', style: AppText.label),
+                        Text(AppStrings.maxRingingDuration.trSafe(),
+                            style: AppText.label),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -1003,7 +1044,8 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                                 _maximumRingingDurationMinutes == mins;
                             return ChoiceChip(
                               showCheckmark: false,
-                              label: Text('$mins mins'),
+                              label: Text(AppStrings.minsLabel
+                                  .trSafe({'mins': '$mins'})),
                               selected: isSel,
                               selectedColor: AppColors.medicineCareColor
                                   .withValues(alpha: 0.15),
@@ -1022,14 +1064,14 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                     color: Colors.transparent,
                     child: SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Active Course Reminders',
-                        style: TextStyle(
+                      title: Text(
+                        AppStrings.activeCourseReminders.trSafe(),
+                        style: const TextStyle(
                             fontSize: 14, fontWeight: FontWeight.w700),
                       ),
-                      subtitle: const Text(
-                        'Turn off to stop all alarms without deleting history',
-                        style: TextStyle(fontSize: 12),
+                      subtitle: Text(
+                        AppStrings.activeCourseSub.trSafe(),
+                        style: const TextStyle(fontSize: 12),
                       ),
                       value: _isActive,
                       onChanged: (val) => setState(() => _isActive = val),
@@ -1055,7 +1097,11 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                 ),
                 icon: const Icon(Icons.check_rounded, color: Colors.white),
                 label: Text(
-                  isEdit ? 'Update Medicine' : 'Save Medicine Schedule',
+                  isEdit
+                      ? AppStrings.updateMedicine.trSafe()
+                      : AppStrings.saveMedicineSchedule.trSafe(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
@@ -1081,9 +1127,11 @@ class _AddEditMedicinePageState extends State<AddEditMedicinePage> {
                   ),
                   icon: const Icon(Icons.delete_outline_rounded,
                       color: AppColors.dangerRed),
-                  label: const Text(
-                    'Delete / Discontinue Medicine',
-                    style: TextStyle(
+                  label: Text(
+                    AppStrings.deleteDiscontinueMedicine.trSafe(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),

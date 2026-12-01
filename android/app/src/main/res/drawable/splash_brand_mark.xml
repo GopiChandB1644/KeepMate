@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="116dp"
+    android:height="116dp"
+    android:viewportWidth="116"
+    android:viewportHeight="116">
+
+    <!-- Soft drop glow under squircle -->
+    <path
+        android:fillColor="#222563EB"
+        android:pathData="M28,12 H88 A20,20 0 0 1 108,32 V92 A20,20 0 0 1 88,112 H28 A20,20 0 0 1 8,92 V32 A20,20 0 0 1 28,12 Z" />
+
+    <!-- Primary frosted squircle card -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#DDEAF8"
+        android:strokeWidth="1.5"
+        android:pathData="M26,6 H86 A20,20 0 0 1 106,26 V86 A20,20 0 0 1 86,106 H26 A20,20 0 0 1 6,86 V26 A20,20 0 0 1 26,6 Z" />
+
+    <!-- Soft bottom wave accent matching app icon -->
+    <path
+        android:fillColor="#4099F6E4"
+        android:pathData="M6,82 Q44,72 106,84 V86 A20,20 0 0 1 86,106 H26 A20,20 0 0 1 6,86 Z" />
+
+    <!-- Royal-blue K vertical spine -->
+    <path
+        android:strokeColor="#2563EB"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"
+        android:pathData="M34,30 L34,82" />
+
+    <!-- Royal-blue K lower diagonal leg -->
+    <path
+        android:strokeColor="#2563EB"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"
+        android:pathData="M53,58 L77,82" />
+
+    <!-- Golden-amber Checkmark upper arm -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="11.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M38,53 L52,65 L82,34" />
+
+    <!-- Three amber spark rays -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M85,22 L84,13 M90,26 L98,19 M92,32 L100,32" />
+</vector>

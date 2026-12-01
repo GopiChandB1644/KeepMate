@@ -1,4 +1,5 @@
 import '../../../../core/database/app_database.dart';
+import '../../../../core/localization/app_strings.dart';
 import 'medicine_entity.dart';
 
 enum DoseStatus {
@@ -13,6 +14,23 @@ enum DoseStatus {
   final String label;
   final int colorValue;
   const DoseStatus(this.code, this.label, this.colorValue);
+
+  String get localizedLabel {
+    switch (this) {
+      case DoseStatus.taken:
+        return AppStrings.taken.trSafe();
+      case DoseStatus.skipped:
+        return AppStrings.skipped.trSafe();
+      case DoseStatus.snoozed:
+        return AppStrings.snoozed.trSafe();
+      case DoseStatus.missed:
+        return AppStrings.doseStatusMissed.trSafe();
+      case DoseStatus.pending:
+        return AppStrings.pending.trSafe();
+      case DoseStatus.unconfirmed:
+        return AppStrings.unconfirmed.trSafe();
+    }
+  }
 
   static DoseStatus fromCode(String code) {
     return DoseStatus.values.firstWhere(

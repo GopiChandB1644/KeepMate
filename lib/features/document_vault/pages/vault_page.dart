@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/storage/file_path_resolver.dart';
 import '../../../../core/utils/image_compressor.dart';
 import '../../../../shared/widgets/widgets.dart';
@@ -32,7 +33,7 @@ class VaultPage extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text('Add File to Vault', style: AppText.h3),
+                child: Text(AppStrings.addFileToVault.trSafe(), style: AppText.h3),
               ),
               const SizedBox(height: 12),
               ListTile(
@@ -49,11 +50,11 @@ class VaultPage extends StatelessWidget {
                     size: 20,
                   ),
                 ),
-                title: const Text(
-                  'Take a Photo',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                title: Text(
+                  AppStrings.takeAPhoto.trSafe(),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('Capture document with camera'),
+                subtitle: Text(AppStrings.captureWithCamera.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final picker = ImagePicker();
@@ -88,11 +89,11 @@ class VaultPage extends StatelessWidget {
                     size: 20,
                   ),
                 ),
-                title: const Text(
-                  'Choose Photo from Gallery',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                title: Text(
+                  AppStrings.chooseFromGallery.trSafe(),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('Pick existing image from device'),
+                subtitle: Text(AppStrings.pickFromDevice.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final picker = ImagePicker();
@@ -127,11 +128,11 @@ class VaultPage extends StatelessWidget {
                     size: 20,
                   ),
                 ),
-                title: const Text(
-                  'Select PDF Document',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                title: Text(
+                  AppStrings.selectPdfDoc.trSafe(),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('Upload PDF document'),
+                subtitle: Text(AppStrings.uploadPdfDoc.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final result = await FilePicker.platform.pickFiles(
@@ -167,7 +168,7 @@ class VaultPage extends StatelessWidget {
             context.read<VaultCubit>().deleteDocument(doc);
             showToast(
               context,
-              'Document removed from vault',
+              AppStrings.docRemovedVault.trSafe(),
               icon: Icons.delete_outline_rounded,
               type: ToastType.info,
             );
@@ -177,7 +178,7 @@ class VaultPage extends StatelessWidget {
         if (!context.mounted) return;
         showToast(
           context,
-          'File not found on local storage',
+          AppStrings.fileNotFoundStorage.trSafe(),
           icon: Icons.error_outline_rounded,
           type: ToastType.error,
         );
@@ -186,7 +187,7 @@ class VaultPage extends StatelessWidget {
       if (!context.mounted) return;
       showToast(
         context,
-        'Failed to open file: $e',
+        AppStrings.failedOpenFile.trSafe({'error': '$e'}),
         icon: Icons.error_outline_rounded,
         type: ToastType.error,
       );
@@ -197,18 +198,19 @@ class VaultPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const KeepRemindAppBar(
-        title: 'Document Vault',
-        subtitle: 'Secure local storage',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.documentVault.trSafe(),
+        subtitle: AppStrings.secureLocalStorage.trSafe(),
         showBack: true,
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'vault_fab',
         onPressed: () => _pickAndUpload(context),
         backgroundColor: AppColors.vaultColor,
         icon: const Icon(Icons.upload_file_rounded, color: Colors.white),
-        label: const Text(
-          'Add Document',
-          style: TextStyle(
+        label: Text(
+          AppStrings.addDocument.trSafe(),
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 14,
@@ -226,7 +228,7 @@ class VaultPage extends StatelessWidget {
                 child: TextField(
                   onChanged: (val) => context.read<VaultCubit>().search(val),
                   decoration: InputDecoration(
-                    hintText: 'Search files in vault...',
+                    hintText: AppStrings.searchFilesVault.trSafe(),
                     prefixIcon: const Icon(Icons.search_rounded, size: 20),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -252,30 +254,43 @@ class VaultPage extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${docs.length} stored documents',
-                        style: AppText.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                      Expanded(
+                        child: Text(
+                          AppStrings.countStoredDocs
+                              .trSafe({'count': '${docs.length}'}),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.lock_outline_rounded,
-                            size: 13,
-                            color: AppColors.safeGreen,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Encrypted On-Device',
-                            style: AppText.bodySmall.copyWith(
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 13,
                               color: AppColors.safeGreen,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 11,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                AppStrings.encryptedOnDevice.trSafe(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.bodySmall.copyWith(
+                                  color: AppColors.safeGreen,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -284,10 +299,9 @@ class VaultPage extends StatelessWidget {
                 child: docs.isEmpty
                     ? EmptyStateView(
                         icon: Icons.folder_zip_outlined,
-                        title: 'Vault is empty',
-                        description:
-                            'Store insurance policies, receipts, IDs and bills securely on your device.',
-                        actionLabel: 'Upload First Document',
+                        title: AppStrings.vaultEmpty.trSafe(),
+                        description: AppStrings.vaultEmptyDesc.trSafe(),
+                        actionLabel: AppStrings.uploadFirstDoc.trSafe(),
                         onAction: () => _pickAndUpload(context),
                       )
                     : ListView.builder(
@@ -351,7 +365,10 @@ class VaultPage extends StatelessWidget {
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
-                                              '${(doc.fileSize / 1024).toStringAsFixed(1)} KB • Stored Locally',
+                                              AppStrings.kbStoredLocally.trSafe({
+                                                'kb': (doc.fileSize / 1024)
+                                                    .toStringAsFixed(1),
+                                              }),
                                               style: AppText.bodySmall,
                                             ),
                                           ],
@@ -362,7 +379,7 @@ class VaultPage extends StatelessWidget {
                                           Icons.visibility_outlined,
                                           size: 20,
                                         ),
-                                        tooltip: 'View Document',
+                                        tooltip: AppStrings.viewDocument.trSafe(),
                                         onPressed: () =>
                                             _previewDocument(context, doc),
                                       ),

@@ -58,7 +58,12 @@ class EmptyStateView extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: onAction,
                 icon: Icon(actionIcon ?? Icons.add_rounded, size: 18),
-                label: Text(actionLabel!),
+                label: Text(
+                  actionLabel!,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(180, 48),
                   padding:

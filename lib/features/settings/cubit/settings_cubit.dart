@@ -66,6 +66,7 @@ class SettingsCubit extends Cubit<SettingsState> with WidgetsBindingObserver {
 
       AppColors.updateTheme(themeMode);
 
+      if (isClosed) return;
       emit(state.copyWith(
         themeMode: themeMode,
         notificationsEnabled: notifEnabled,
@@ -77,7 +78,9 @@ class SettingsCubit extends Cubit<SettingsState> with WidgetsBindingObserver {
         isLoading: false,
       ));
     } catch (_) {
-      emit(state.copyWith(isLoading: false));
+      if (!isClosed) {
+        emit(state.copyWith(isLoading: false));
+      }
     }
   }
 

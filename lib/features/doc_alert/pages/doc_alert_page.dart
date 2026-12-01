@@ -5,6 +5,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -23,21 +24,22 @@ class _DocAlertPageState extends State<DocAlertPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: const KeepRemindAppBar(
-        title: 'DocAlert',
-        subtitle: 'Licences, passports & vehicle documents',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.docAlert.trSafe(),
+        subtitle: AppStrings.docAlertSub.trSafe(),
         showBack: true,
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'doc_alert_fab',
         onPressed: () => context.push(
           AppRoutes.addItem,
           extra: ItemSubcategory.document,
         ),
         backgroundColor: AppColors.docAlertColor,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text(
-          'Add Document',
-          style: TextStyle(
+        label: Text(
+          AppStrings.addDocument.trSafe(),
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 14,
@@ -96,13 +98,14 @@ class _DocAlertPageState extends State<DocAlertPage> {
                 child: Row(
                   children: [
                     _filterChip(
-                      label: 'All (${allDocItems.length})',
+                      label: AppStrings.allCount
+                          .trSafe({'count': '${allDocItems.length}'}),
                       selected: _selectedFilter == null,
                       onSelected: () => setState(() => _selectedFilter = null),
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Licences & Vehicle',
+                      label: AppStrings.licencesAndVehicle.trSafe(),
                       icon: Icons.directions_car_outlined,
                       selected: _selectedFilter == 'dl_vehicle',
                       onSelected: () =>
@@ -110,7 +113,7 @@ class _DocAlertPageState extends State<DocAlertPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Passports & IDs',
+                      label: AppStrings.passportsAndIds.trSafe(),
                       icon: Icons.badge_outlined,
                       selected: _selectedFilter == 'passport_id',
                       onSelected: () =>
@@ -118,7 +121,7 @@ class _DocAlertPageState extends State<DocAlertPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Insurance',
+                      label: AppStrings.insurance.trSafe(),
                       icon: Icons.health_and_safety_outlined,
                       selected: _selectedFilter == 'insurance',
                       onSelected: () =>
@@ -136,18 +139,26 @@ class _DocAlertPageState extends State<DocAlertPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${displayed.length} documents',
-                        style: AppText.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                      Flexible(
+                        child: Text(
+                          AppStrings.countDocuments
+                              .trSafe({'count': '${displayed.length}'}),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           if (urgentCount > 0) ...[
                             Text(
-                              '$urgentCount expiring soon',
+                              AppStrings.countExpiringSoon
+                                  .trSafe({'count': '$urgentCount'}),
                               style: AppText.bodySmall.copyWith(
                                 color: AppColors.dangerRed,
                                 fontWeight: FontWeight.w700,
@@ -156,7 +167,8 @@ class _DocAlertPageState extends State<DocAlertPage> {
                             const SizedBox(width: 8),
                           ],
                           Text(
-                            '$activeCount active',
+                            AppStrings.countActive
+                                .trSafe({'count': '$activeCount'}),
                             style: AppText.bodySmall.copyWith(
                               color: AppColors.safeGreen,
                               fontWeight: FontWeight.w600,
@@ -173,12 +185,12 @@ class _DocAlertPageState extends State<DocAlertPage> {
                     ? EmptyStateView(
                         icon: Icons.badge_outlined,
                         title: allDocItems.isEmpty
-                            ? 'No vehicle or identity documents yet'
-                            : 'No matching documents',
+                            ? AppStrings.noDocsYetTitle.trSafe()
+                            : AppStrings.noMatchingDocsTitle.trSafe(),
                         description: allDocItems.isEmpty
-                            ? 'Save your driving licence, car insurance, PUC, RC book, and passport to avoid sudden penalties.'
-                            : 'Try selecting another document filter above.',
-                        actionLabel: 'Add Document Now',
+                            ? AppStrings.noDocsYetDesc.trSafe()
+                            : AppStrings.noMatchingDocsDesc.trSafe(),
+                        actionLabel: AppStrings.addDocumentNow.trSafe(),
                         onAction: () => context.push(
                           AppRoutes.addItem,
                           extra: ItemSubcategory.document,
@@ -193,7 +205,7 @@ class _DocAlertPageState extends State<DocAlertPage> {
                             item: item,
                             onTap: () =>
                                 context.push(AppRoutes.itemDetail, extra: item),
-                            quickActionLabel: 'Renew',
+                            quickActionLabel: AppStrings.renew.trSafe(),
                             onQuickAction: () =>
                                 context.push(AppRoutes.renewal, extra: item),
                           );

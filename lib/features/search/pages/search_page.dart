@@ -5,6 +5,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -30,9 +31,9 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: const KeepRemindAppBar(
-        title: 'Search',
-        subtitle: 'Find bills, warranties, groceries & docs',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.search.trSafe(),
+        subtitle: AppStrings.searchSubtitle.trSafe(),
         showBack: true,
       ),
       body: BlocBuilder<ItemsCubit, ItemsState>(
@@ -59,10 +60,13 @@ class _SearchPageState extends State<SearchPage> {
               final titleMatch = item.title.toLowerCase().contains(query);
               final descMatch =
                   item.description?.toLowerCase().contains(query) ?? false;
-              final subMatch =
-                  item.subcategory.displayName.toLowerCase().contains(query);
+              final subMatch = item.subcategory.displayName
+                      .toLowerCase()
+                      .contains(query) ||
+                  item.subcategory.localizedName.toLowerCase().contains(query);
               final catMatch =
-                  item.category.displayName.toLowerCase().contains(query);
+                  item.category.displayName.toLowerCase().contains(query) ||
+                      item.category.localizedName.toLowerCase().contains(query);
               final docNumMatch =
                   item.documentNumber?.toLowerCase().contains(query) ?? false;
               final providerMatch =
@@ -93,8 +97,7 @@ class _SearchPageState extends State<SearchPage> {
                   autofocus: true,
                   onChanged: (val) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText:
-                        'Search by item name, provider, or DL/doc number...',
+                    hintText: AppStrings.searchHint.trSafe(),
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
@@ -127,7 +130,7 @@ class _SearchPageState extends State<SearchPage> {
                 child: Row(
                   children: [
                     _filterChip(
-                      label: 'All Items',
+                      label: AppStrings.allItems.trSafe(),
                       isSelected: _selectedCategory == null && !_showUrgentOnly,
                       onTap: () {
                         setState(() {
@@ -138,7 +141,7 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'LifePocket',
+                      label: AppStrings.lifePocket.trSafe(),
                       icon: Icons.account_balance_wallet_rounded,
                       color: AppColors.lifePocketColor,
                       isSelected: _selectedCategory == ItemCategory.lifePocket,
@@ -153,7 +156,7 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'FreshCheck',
+                      label: AppStrings.freshCheck.trSafe(),
                       icon: Icons.apple_rounded,
                       color: AppColors.freshCheckColor,
                       isSelected: _selectedCategory == ItemCategory.freshCheck,
@@ -168,7 +171,7 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'DocAlert',
+                      label: AppStrings.docAlert.trSafe(),
                       icon: Icons.shield_rounded,
                       color: AppColors.docAlertColor,
                       isSelected: _selectedCategory == ItemCategory.docAlert,
@@ -183,7 +186,7 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Due Soon / Urgent',
+                      label: AppStrings.dueSoonUrgent.trSafe(),
                       icon: Icons.priority_high_rounded,
                       color: AppColors.dangerRed,
                       isSelected: _showUrgentOnly,
@@ -203,9 +206,22 @@ class _SearchPageState extends State<SearchPage> {
                 child: Text(
                   query.isEmpty
                       ? (_selectedCategory != null || _showUrgentOnly
-                          ? '${filtered.length} filtered ${filtered.length == 1 ? 'item' : 'items'}'
-                          : 'All Tracked Items (${filtered.length})')
-                      : '${filtered.length} ${filtered.length == 1 ? 'result' : 'results'} for "$query"',
+                          ? (filtered.length == 1
+                              ? AppStrings.filteredItemSingle
+                                  .trSafe({'count': '${filtered.length}'})
+                              : AppStrings.filteredItemsCount
+                                  .trSafe({'count': '${filtered.length}'}))
+                          : AppStrings.allTrackedItemsCount
+                              .trSafe({'count': '${filtered.length}'}))
+                      : (filtered.length == 1
+                          ? AppStrings.resultSingleForQuery.trSafe({
+                              'count': '${filtered.length}',
+                              'query': query,
+                            })
+                          : AppStrings.resultsForQuery.trSafe({
+                              'count': '${filtered.length}',
+                              'query': query,
+                            })),
                   style: AppText.bodyMedium.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textMuted,
@@ -221,10 +237,10 @@ class _SearchPageState extends State<SearchPage> {
                     ? (query.isNotEmpty
                         ? EmptyStateView(
                             icon: Icons.search_off_rounded,
-                            title: 'No matches found',
-                            description:
-                                'We couldn\'t find anything matching "$query". Try adjusting your search query or filters.',
-                            actionLabel: 'Clear Search',
+                            title: AppStrings.noMatchesFound.trSafe(),
+                            description: AppStrings.noMatchesDesc
+                                .trSafe({'query': query}),
+                            actionLabel: AppStrings.clearSearch.trSafe(),
                             actionIcon: Icons.clear_rounded,
                             onAction: () {
                               _searchController.clear();
@@ -236,10 +252,9 @@ class _SearchPageState extends State<SearchPage> {
                           )
                         : EmptyStateView(
                             icon: Icons.inventory_2_outlined,
-                            title: 'No items in this filter',
-                            description:
-                                'No tracked records match the current filter selection.',
-                            actionLabel: 'Reset Filters',
+                            title: AppStrings.noItemsFilter.trSafe(),
+                            description: AppStrings.noItemsFilterDesc.trSafe(),
+                            actionLabel: AppStrings.resetFilters.trSafe(),
                             actionIcon: Icons.filter_alt_off_rounded,
                             onAction: () {
                               setState(() {

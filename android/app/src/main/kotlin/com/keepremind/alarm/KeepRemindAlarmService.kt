@@ -42,6 +42,37 @@ class KeepRemindAlarmService : Service() {
 
         var isRunning = false
             private set
+
+        fun syncNotificationChannel(context: Context) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val storage = KeepRemindAlarmStorage(context)
+                val channelName = storage.getAlarmString("channelName", CHANNEL_NAME)
+                val channelDesc = storage.getAlarmString(
+                    "channelDesc",
+                    "High-priority alarm notifications that play continuously"
+                )
+                val alarmSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                val audioAttributes = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    channelName,
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = channelDesc
+                    setSound(alarmSoundUri, audioAttributes)
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 800, 400, 800, 400, 800, 1000)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    setBypassDnd(true)
+                }
+                val manager = context.getSystemService(NotificationManager::class.java)
+                manager?.createNotificationChannel(channel)
+            }
+        }
     }
 
     private var audioPlayer: KeepRemindAlarmAudioPlayer? = null
@@ -82,9 +113,11 @@ class KeepRemindAlarmService : Service() {
         }
 
         if (action == ACTION_START_ALARM) {
+            val storage = KeepRemindAlarmStorage(this)
+            val fallbackMed = storage.getAlarmString("defaultMedicine", "Medicine")
             currentAlarmId = intent.getIntExtra(EXTRA_ALARM_ID, 0)
             currentMedicineId = intent.getStringExtra(EXTRA_MEDICINE_ID) ?: ""
-            currentMedicineName = intent.getStringExtra(EXTRA_MEDICINE_NAME) ?: "Medicine"
+            currentMedicineName = intent.getStringExtra(EXTRA_MEDICINE_NAME) ?: fallbackMed
             currentDosage = intent.getStringExtra(EXTRA_DOSAGE) ?: ""
             currentMealInstruction = intent.getStringExtra(EXTRA_MEAL_INSTRUCTION) ?: ""
             currentDoseTime = intent.getStringExtra(EXTRA_DOSE_TIME) ?: ""
@@ -227,10 +260,25 @@ class KeepRemindAlarmService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val storage = KeepRemindAlarmStorage(this)
+        val notifTitle = storage.getAlarmString("notifTitle", "⏰ Alarm: {name}")
+            .replace("{name}", currentMedicineName)
+        val notifBody = if (currentDosage.isNotEmpty()) {
+            storage.getAlarmString("notifText", "{dosage} • {instruction} (Tap to open)")
+                .replace("{dosage}", currentDosage)
+                .replace("{instruction}", currentMealInstruction)
+        } else {
+            storage.getAlarmString("notifTextNoDosage", "{instruction} (Tap to open)")
+                .replace("{instruction}", currentMealInstruction)
+        }
+        val actionTakenLabel = storage.getAlarmString("notifActionTaken", "✓ TAKEN")
+        val actionSnoozeLabel = storage.getAlarmString("notifActionSnooze", "⏰ SNOOZE")
+        val actionStopLabel = storage.getAlarmString("notifActionStop", "✕ STOP")
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("⏰ Alarm: $currentMedicineName")
-            .setContentText("$currentDosage • $currentMealInstruction (Tap to open)")
+            .setContentTitle(notifTitle)
+            .setContentText(notifBody)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -238,35 +286,14 @@ class KeepRemindAlarmService : Service() {
             .setAutoCancel(false)
             .setContentIntent(fullScreenPendingIntent)
             .setFullScreenIntent(fullScreenPendingIntent, true)
-            .addAction(0, "✓ TAKEN", takenPendingIntent)
-            .addAction(0, "⏰ SNOOZE", snoozePendingIntent)
-            .addAction(0, "✕ STOP", stopPendingIntent)
+            .addAction(0, actionTakenLabel, takenPendingIntent)
+            .addAction(0, actionSnoozeLabel, snoozePendingIntent)
+            .addAction(0, actionStopLabel, stopPendingIntent)
             .build()
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val alarmSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            val audioAttributes = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "High-priority alarm notifications that play continuously"
-                setSound(alarmSoundUri, audioAttributes)
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0, 800, 400, 800, 400, 800, 1000)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                setBypassDnd(true)
-            }
-            val manager = getSystemService(NotificationManager::class.java)
-            manager?.createNotificationChannel(channel)
-        }
+        syncNotificationChannel(this)
     }
 
     private fun releaseWakeLock() {

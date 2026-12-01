@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../domain/entities/medicine_entity.dart';
 import 'native_alarm_bridge.dart';
@@ -31,10 +32,10 @@ class MedicineNotificationService {
     required String dosage,
     required String mealInstruction,
   }) {
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       channelId,
-      channelName,
-      channelDescription: channelDescription,
+      AppStrings.medicineChannelName.trSafe(),
+      channelDescription: AppStrings.medicineChannelDescription.trSafe(),
       importance: Importance.max,
       priority: Priority.high,
       icon: '@mipmap/ic_launcher',
@@ -44,19 +45,19 @@ class MedicineNotificationService {
       actions: <AndroidNotificationAction>[
         AndroidNotificationAction(
           'action_taken',
-          '✓ Taken',
+          AppStrings.takenTick.trSafe(),
           showsUserInterface: false,
           cancelNotification: true,
         ),
         AndroidNotificationAction(
           'action_snooze',
-          '⏰ Snooze 15m',
+          AppStrings.notifActionSnooze15m.trSafe(),
           showsUserInterface: false,
           cancelNotification: true,
         ),
         AndroidNotificationAction(
           'action_skip',
-          '✕ Skip',
+          AppStrings.notifActionSkip.trSafe(),
           showsUserInterface: true,
           cancelNotification: true,
         ),
@@ -70,8 +71,7 @@ class MedicineNotificationService {
       categoryIdentifier: 'MEDICINE_ACTIONS',
     );
 
-    return const NotificationDetails(
-        android: androidDetails, iOS: darwinDetails);
+    return NotificationDetails(android: androidDetails, iOS: darwinDetails);
   }
 
   static const int _boundedHorizonDays = 30;
@@ -205,15 +205,17 @@ class MedicineNotificationService {
       if (medicine.reminderMode == MedicineReminderMode.alarm) {
         // ALARM MODE: Use native Android AlarmManager for continuous ringing & full-screen UI
         // Ensure no duplicate standard notification is scheduled
+        await _nativeAlarmBridge.syncAlarmStrings();
         await _cancelNotificationInstancesForSchedule(
             medicine.id, schedule.doseTime);
 
+        final localizedMeal = medicine.instructions.localizedLabel;
         final success = await _nativeAlarmBridge.scheduleAlarm(
           id: notifId,
           medicineId: medicine.id,
           medicineName: medicine.name,
           dosage: medicine.dosage,
-          mealInstruction: medicine.instructions.label,
+          mealInstruction: localizedMeal,
           doseTime: schedule.doseTime,
           triggerDateTime: scheduledDate,
           snoozeMinutes: medicine.snoozeDurationMinutes,
@@ -244,11 +246,18 @@ class MedicineNotificationService {
           'scheduleId': schedule.id,
         });
 
+        final localizedMeal = medicine.instructions.localizedLabel;
         final details = _medicineNotificationDetails(
           medicineName: medicine.name,
           dosage: medicine.dosage,
-          mealInstruction: medicine.instructions.label,
+          mealInstruction: localizedMeal,
         );
+        final notifTitle =
+            AppStrings.medicineNotifTitle.trSafe({'name': medicine.name});
+        final notifBody = AppStrings.medicineNotifBody.trSafe({
+          'dosage': medicine.dosage,
+          'instruction': localizedMeal,
+        });
 
         final isUnboundedDaily =
             medicine.endDate == null && schedule.daysOfWeek.length >= 7;
@@ -256,9 +265,8 @@ class MedicineNotificationService {
         if (isUnboundedDaily) {
           final success = await _notificationService.scheduleZonedNotification(
             id: notifId,
-            title: 'Time for medicine: ${medicine.name}',
-            body:
-                '${medicine.dosage} • ${medicine.instructions.label}. Please take according to your prescription.',
+            title: notifTitle,
+            body: notifBody,
             scheduledDate: scheduledDate,
             notificationDetails: details,
             matchDateTimeComponents: DateTimeComponents.time,
@@ -300,9 +308,8 @@ class MedicineNotificationService {
               final success =
                   await _notificationService.scheduleZonedNotification(
                 id: occId,
-                title: 'Time for medicine: ${medicine.name}',
-                body:
-                    '${medicine.dosage} • ${medicine.instructions.label}. Please take according to your prescription.',
+                title: notifTitle,
+                body: notifBody,
                 scheduledDate: cursor,
                 notificationDetails: details,
                 payload: payload,
@@ -398,8 +405,12 @@ class MedicineNotificationService {
 
     final success = await _notificationService.scheduleZonedNotification(
       id: notifId,
-      title: 'Reminder: $medicineName',
-      body: '$dosage • $mealInstruction (Snoozed $minutes mins ago)',
+      title: AppStrings.medicineSnoozeTitle.trSafe({'name': medicineName}),
+      body: AppStrings.medicineSnoozeBody.trSafe({
+        'dosage': dosage,
+        'instruction': mealInstruction,
+        'mins': '$minutes',
+      }),
       scheduledDate: scheduledDate,
       notificationDetails: details,
       payload: payload,

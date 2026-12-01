@@ -5,6 +5,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -22,21 +23,22 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: const KeepRemindAppBar(
-        title: 'FreshCheck',
-        subtitle: 'Pantry, fridge & food expiry',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.freshCheck.trSafe(),
+        subtitle: AppStrings.freshCheckSub.trSafe(),
         showBack: true,
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fresh_check_fab',
         onPressed: () => context.push(
           AppRoutes.addItem,
           extra: ItemSubcategory.grocery,
         ),
         backgroundColor: AppColors.freshCheckColor,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text(
-          'Add Grocery / Food',
-          style: TextStyle(
+        label: Text(
+          AppStrings.addGroceryFood.trSafe(),
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 14,
@@ -74,7 +76,8 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
                 child: Row(
                   children: [
                     _filterChip(
-                      label: 'All Places (${freshItems.length})',
+                      label: AppStrings.allPlacesCount
+                          .trSafe({'count': '${freshItems.length}'}),
                       selected: _selectedStorage == null,
                       onSelected: () => setState(() => _selectedStorage = null),
                     ),
@@ -83,7 +86,7 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: _filterChip(
-                          label: loc.label,
+                          label: loc.localizedLabel,
                           selected: _selectedStorage == loc,
                           onSelected: () =>
                               setState(() => _selectedStorage = loc),
@@ -102,18 +105,26 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${displayed.length} grocery items',
-                        style: AppText.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                      Flexible(
+                        child: Text(
+                          AppStrings.countGroceryItems
+                              .trSafe({'count': '${displayed.length}'}),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           if (urgentCount > 0) ...[
                             Text(
-                              '$urgentCount expiring today',
+                              AppStrings.countExpiringToday
+                                  .trSafe({'count': '$urgentCount'}),
                               style: AppText.bodySmall.copyWith(
                                 color: AppColors.dangerRed,
                                 fontWeight: FontWeight.w700,
@@ -122,7 +133,8 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
                             const SizedBox(width: 8),
                           ],
                           Text(
-                            '$activeCount active',
+                            AppStrings.countActive
+                                .trSafe({'count': '$activeCount'}),
                             style: AppText.bodySmall.copyWith(
                               color: AppColors.safeGreen,
                               fontWeight: FontWeight.w600,
@@ -138,10 +150,9 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
                 child: displayed.isEmpty
                     ? EmptyStateView(
                         icon: Icons.kitchen_outlined,
-                        title: 'No groceries or products added',
-                        description:
-                            'Track milk, vegetables, medicines & food batches before they expire.',
-                        actionLabel: 'Add Grocery Item',
+                        title: AppStrings.noGroceriesTitle.trSafe(),
+                        description: AppStrings.noGroceriesDesc.trSafe(),
+                        actionLabel: AppStrings.addGroceryItem.trSafe(),
                         onAction: () => context.push(
                           AppRoutes.addItem,
                           extra: ItemSubcategory.grocery,
@@ -157,7 +168,7 @@ class _FreshCheckPageState extends State<FreshCheckPage> {
                             onTap: () =>
                                 context.push(AppRoutes.itemDetail, extra: item),
                             quickActionLabel: item.status != ItemStatus.consumed
-                                ? 'Used Up'
+                                ? AppStrings.usedUp.trSafe()
                                 : null,
                             onQuickAction: item.status != ItemStatus.consumed
                                 ? () => context

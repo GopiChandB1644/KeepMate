@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:io';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'app/keepremind_app.dart';
 import 'core/database/app_database.dart';
+import 'core/localization/app_languages.dart';
 import 'core/notifications/firebase_notification_service.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/notifications/reminder_recovery_service.dart';
@@ -18,6 +21,7 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
 
   // 1. Initialize Local Notifications first (Independent of Firebase & Network)
   final notificationService = NotificationService();
@@ -110,9 +114,15 @@ Future<void> main() async {
   }
 
   runApp(
-    KeepRemindApp(
-      database: database,
-      notificationService: notificationService,
+    EasyLocalization(
+      supportedLocales: AppLanguages.supportedLocales,
+      path: 'assets/translations',
+      fallbackLocale: const Locale('en'),
+      useOnlyLangCode: true,
+      child: KeepRemindApp(
+        database: database,
+        notificationService: notificationService,
+      ),
     ),
   );
 }

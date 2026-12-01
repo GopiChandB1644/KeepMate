@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/design_system/app_colors.dart';
+import '../../core/localization/app_strings.dart';
 
 class MainShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -9,6 +11,8 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe to EasyLocalization locale changes across GoRouter shell branches.
+    EasyLocalization.of(context)?.locale;
     return PopScope(
       key: const ValueKey('main_shell_pop_scope'),
       canPop: navigationShell.currentIndex == 0,
@@ -48,25 +52,25 @@ class MainShell extends StatelessWidget {
           child: SafeArea(
             top: false,
             child: SizedBox(
-              height: 64,
+              height: 68,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _navItem(
                     index: 0,
-                    label: 'Home',
+                    label: AppStrings.navHome.trSafe(),
                     icon: Icons.home_outlined,
                     activeIcon: Icons.home_rounded,
                   ),
                   _navItem(
                     index: 1,
-                    label: 'Vault',
+                    label: AppStrings.navVault.trSafe(),
                     icon: Icons.folder_shared_outlined,
                     activeIcon: Icons.folder_shared_rounded,
                   ),
                   _navItem(
                     index: 2,
-                    label: 'Settings',
+                    label: AppStrings.navSettings.trSafe(),
                     icon: Icons.settings_outlined,
                     activeIcon: Icons.settings_rounded,
                   ),
@@ -100,7 +104,7 @@ class MainShell extends StatelessWidget {
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color:
                     isSelected ? AppColors.primarySubtle : Colors.transparent,
@@ -113,14 +117,17 @@ class MainShell extends StatelessWidget {
                   Icon(
                     isSelected ? activeIcon : icon,
                     color: color,
-                    size: 23,
+                    size: 21,
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       color: color,
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
                       letterSpacing: -0.1,

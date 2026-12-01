@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/utils/image_compressor.dart';
 import '../services/ocr_parser_service.dart';
 import 'scanner_state.dart';
@@ -33,7 +34,9 @@ class ScannerCubit extends Cubit<ScannerState> {
           expectedSubcategory: expectedSubcategory);
     } catch (e) {
       emit(state.copyWith(
-          status: ScannerStatus.failure, errorMessage: 'Camera error: $e'));
+        status: ScannerStatus.failure,
+        errorMessage: AppStrings.cameraError.trSafe({'error': '$e'}),
+      ));
     }
   }
 
@@ -56,7 +59,9 @@ class ScannerCubit extends Cubit<ScannerState> {
           expectedSubcategory: expectedSubcategory);
     } catch (e) {
       emit(state.copyWith(
-          status: ScannerStatus.failure, errorMessage: 'Gallery error: $e'));
+        status: ScannerStatus.failure,
+        errorMessage: AppStrings.galleryError.trSafe({'error': '$e'}),
+      ));
     }
   }
 
@@ -93,8 +98,9 @@ class ScannerCubit extends Cubit<ScannerState> {
       ));
     } catch (e) {
       emit(state.copyWith(
-          status: ScannerStatus.failure,
-          errorMessage: 'Text recognition failed: $e'));
+        status: ScannerStatus.failure,
+        errorMessage: AppStrings.textRecognitionError.trSafe({'error': '$e'}),
+      ));
     }
   }
 

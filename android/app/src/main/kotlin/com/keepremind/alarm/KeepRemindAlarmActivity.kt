@@ -78,9 +78,11 @@ class KeepRemindAlarmActivity : Activity() {
 
     private fun extractIntentData(intent: Intent?) {
         if (intent == null) return
+        val storage = KeepRemindAlarmStorage(this)
+        val fallbackMed = storage.getAlarmString("defaultMedicine", "Medicine")
         alarmId = intent.getIntExtra(KeepRemindAlarmService.EXTRA_ALARM_ID, 0)
         medicineId = intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEDICINE_ID) ?: ""
-        medicineName = intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEDICINE_NAME) ?: "Medicine"
+        medicineName = intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEDICINE_NAME) ?: fallbackMed
         dosage = intent.getStringExtra(KeepRemindAlarmService.EXTRA_DOSAGE) ?: ""
         mealInstruction = intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEAL_INSTRUCTION) ?: ""
         doseTime = intent.getStringExtra(KeepRemindAlarmService.EXTRA_DOSE_TIME) ?: ""
@@ -88,18 +90,32 @@ class KeepRemindAlarmActivity : Activity() {
     }
 
     private fun bindViews() {
+        val storage = KeepRemindAlarmStorage(this)
+        val tvHeader = findViewById<TextView>(R.id.tv_alarm_header)
         val tvTime = findViewById<TextView>(R.id.tv_alarm_time)
         val tvMedName = findViewById<TextView>(R.id.tv_medicine_name)
         val tvMedDetails = findViewById<TextView>(R.id.tv_medicine_details)
+        val tvRingingStatus = findViewById<TextView>(R.id.tv_ringing_status)
         val btnTaken = findViewById<Button>(R.id.btn_taken)
         val btnSnooze = findViewById<Button>(R.id.btn_snooze)
         val btnStop = findViewById<Button>(R.id.btn_stop)
 
-        tvTime.text = formatDoseTime(doseTime)
+        tvHeader.text = storage.getAlarmString("headerTitle", "TIME FOR YOUR MEDICINE")
+        tvTime.text = formatDoseTime(doseTime, storage)
         tvMedName.text = medicineName
-        tvMedDetails.text = if (dosage.isNotEmpty()) "$dosage • $mealInstruction" else mealInstruction
+        tvMedDetails.text = if (dosage.isNotEmpty() && mealInstruction.isNotEmpty()) {
+            "$dosage • $mealInstruction"
+        } else if (dosage.isNotEmpty()) {
+            dosage
+        } else {
+            mealInstruction
+        }
+        tvRingingStatus.text = storage.getAlarmString("ringingStatus", "🔔 Alarm is ringing...")
 
-        btnSnooze.text = "⏰ SNOOZE ($snoozeMinutes min)"
+        btnTaken.text = storage.getAlarmString("btnTaken", "✓ MARK AS TAKEN")
+        btnSnooze.text = storage.getAlarmString("btnSnoozeWithMins", "⏰ SNOOZE ({mins} min)")
+            .replace("{mins}", snoozeMinutes.toString())
+        btnStop.text = storage.getAlarmString("btnStop", "SILENCE / STOP")
 
         btnTaken.setOnClickListener {
             handleActionTaken()
@@ -114,7 +130,9 @@ class KeepRemindAlarmActivity : Activity() {
         }
     }
 
-    private fun formatDoseTime(rawTime: String): String {
+    private fun formatDoseTime(rawTime: String, storage: KeepRemindAlarmStorage): String {
+        val amText = storage.getAlarmString("amLabel", "AM")
+        val pmText = storage.getAlarmString("pmLabel", "PM")
         return try {
             val parts = rawTime.split(":")
             if (parts.size == 2) {
@@ -126,7 +144,7 @@ class KeepRemindAlarmActivity : Activity() {
                     hour > 12 -> hour - 12
                     else -> hour
                 }
-                String.format(Locale.getDefault(), "%02d:%02d %s", displayHour, min, if (isPm) "PM" else "AM")
+                String.format(Locale.getDefault(), "%02d:%02d %s", displayHour, min, if (isPm) pmText else amText)
             } else {
                 SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date())
             }

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import '../../../core/localization/app_strings.dart';
 
 class NativeAlarmBridge {
   static const MethodChannel _channel =
@@ -203,6 +204,46 @@ class NativeAlarmBridge {
     } catch (e) {
       debugPrint('[NativeAlarmBridge] getPendingNativeAlarms error: $e');
       return [];
+    }
+  }
+
+  /// Syncs translated alarm UI & notification strings into native Android storage
+  /// so background/killed-app/boot alarms render in the active app language.
+  Future<bool> syncAlarmStrings() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      final strings = <String, String>{
+        'headerTitle': AppStrings.alarmHeaderTitle.trSafe(),
+        'ringingStatus': AppStrings.alarmRingingStatus.trSafe(),
+        'btnTaken': AppStrings.alarmBtnTaken.trSafe(),
+        'btnSnoozeWithMins':
+            AppStrings.alarmBtnSnoozeWithMins.trSafe({'mins': '{mins}'}),
+        'btnStop': AppStrings.alarmBtnStop.trSafe(),
+        'notifTitle': AppStrings.alarmNotifTitle.trSafe({'name': '{name}'}),
+        'notifText': AppStrings.alarmNotifText.trSafe({
+          'dosage': '{dosage}',
+          'instruction': '{instruction}',
+        }),
+        'notifTextNoDosage': AppStrings.alarmNotifTextNoDosage.trSafe({
+          'instruction': '{instruction}',
+        }),
+        'notifActionTaken': AppStrings.alarmNotifActionTaken.trSafe(),
+        'notifActionSnooze': AppStrings.alarmNotifActionSnooze.trSafe(),
+        'notifActionStop': AppStrings.alarmNotifActionStop.trSafe(),
+        'channelName': AppStrings.alarmChannelName.trSafe(),
+        'channelDesc': AppStrings.alarmChannelDescription.trSafe(),
+        'defaultMedicine': AppStrings.alarmDefaultMedicine.trSafe(),
+        'amLabel': AppStrings.amLabel.trSafe(),
+        'pmLabel': AppStrings.pmLabel.trSafe(),
+      };
+      final success = await _channel.invokeMethod<bool>(
+        'syncAlarmStrings',
+        {'strings': strings},
+      );
+      return success ?? false;
+    } catch (e) {
+      debugPrint('[NativeAlarmBridge] syncAlarmStrings error: $e');
+      return false;
     }
   }
 }

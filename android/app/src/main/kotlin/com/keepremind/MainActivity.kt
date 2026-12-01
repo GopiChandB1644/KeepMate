@@ -178,6 +178,18 @@ class MainActivity : FlutterActivity() {
                     val alarms = storage.getAllAlarms().map { it.toJson().toString() }
                     result.success(alarms)
                 }
+                "syncAlarmStrings" -> {
+                    val raw = call.argument<Map<String, Any?>>("strings") ?: emptyMap()
+                    val clean = mutableMapOf<String, String>()
+                    for ((k, v) in raw) {
+                        if (v is String) {
+                            clean[k] = v
+                        }
+                    }
+                    KeepRemindAlarmStorage(this).saveAlarmStrings(clean)
+                    KeepRemindAlarmService.syncNotificationChannel(this)
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }

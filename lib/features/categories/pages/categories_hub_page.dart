@@ -5,6 +5,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -15,9 +16,9 @@ class CategoriesHubPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: const KeepRemindAppBar(
-        title: 'Categories',
-        subtitle: 'All items organized by type',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.categories.trSafe(),
+        subtitle: AppStrings.categoriesSubtitle.trSafe(),
         showBack: true,
       ),
       body: BlocBuilder<ItemsCubit, ItemsState>(
@@ -35,15 +36,16 @@ class CategoriesHubPage extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text('Choose a Category', style: AppText.h2),
+              Text(AppStrings.chooseCategory.trSafe(), style: AppText.h2),
               const SizedBox(height: 6),
-              Text('Organized neatly so you can find anything instantly.',
-                  style: AppText.bodyMedium),
+              Text(
+                AppStrings.categoriesDesc.trSafe(),
+                style: AppText.bodyMedium,
+              ),
               const SizedBox(height: 24),
               _CategoryCard(
-                title: 'LifePocket',
-                subtitle:
-                    'Bills, warranties, gadgets & recurring subscriptions',
+                title: AppStrings.lifePocket.trSafe(),
+                subtitle: AppStrings.lifePocketCardDesc.trSafe(),
                 count: lifePocketCount,
                 color: AppColors.lifePocketColor,
                 icon: Icons.account_balance_wallet_rounded,
@@ -51,9 +53,8 @@ class CategoriesHubPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _CategoryCard(
-                title: 'FreshCheck',
-                subtitle:
-                    'Milk, vegetables, food expiry batches & pantry storage',
+                title: AppStrings.freshCheck.trSafe(),
+                subtitle: AppStrings.freshCheckCardDesc.trSafe(),
                 count: freshCheckCount,
                 color: AppColors.freshCheckColor,
                 icon: Icons.kitchen_rounded,
@@ -61,8 +62,8 @@ class CategoriesHubPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _CategoryCard(
-                title: 'DocAlert',
-                subtitle: 'Driving licence, vehicle insurance, PUC & passport',
+                title: AppStrings.docAlert.trSafe(),
+                subtitle: AppStrings.docAlertCardDesc.trSafe(),
                 count: docAlertCount,
                 color: AppColors.docAlertColor,
                 icon: Icons.shield_rounded,
@@ -124,10 +125,15 @@ class _CategoryCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(title, style: AppText.h2),
+                          Text(
+                            title,
+                            style: AppText.h2,
+                          ),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 4),
@@ -136,7 +142,8 @@ class _CategoryCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              '$count items',
+                              AppStrings.countItemsLabel
+                                  .trSafe({'count': '$count'}),
                               style: TextStyle(
                                   color: color,
                                   fontWeight: FontWeight.bold,

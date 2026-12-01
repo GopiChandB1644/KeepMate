@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/backup/backup_export_service.dart';
 import '../../../../core/backup/backup_import_service.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/localization/app_strings.dart';
 import 'backup_state.dart';
 
 class BackupCubit extends Cubit<BackupState> {
@@ -41,12 +42,12 @@ class BackupCubit extends Cubit<BackupState> {
       emit(state.copyWith(
         status: BackupOperationStatus.exportSuccess,
         exportedFile: file,
-        successMessage: 'Backup created successfully!',
+        successMessage: AppStrings.backupCreatedSuccess.trSafe(),
       ));
     } catch (e) {
       emit(state.copyWith(
         status: BackupOperationStatus.failure,
-        errorMessage: 'Backup failed: $e',
+        errorMessage: AppStrings.backupFailedError.trSafe({'error': '$e'}),
       ));
     }
   }
@@ -69,8 +70,9 @@ class BackupCubit extends Cubit<BackupState> {
     } catch (e) {
       emit(state.copyWith(
         status: BackupOperationStatus.failure,
-        errorMessage:
-            'Cannot open backup: ${e.toString().replaceAll('Exception: ', '')}',
+        errorMessage: AppStrings.cannotOpenBackupError.trSafe({
+          'error': e.toString().replaceAll('Exception: ', ''),
+        }),
       ));
     }
   }
@@ -87,12 +89,12 @@ class BackupCubit extends Cubit<BackupState> {
       emit(state.copyWith(
         status: BackupOperationStatus.restoreSuccess,
         clearPreview: true,
-        successMessage: 'All records and documents restored successfully!',
+        successMessage: AppStrings.backupRestoredSuccess.trSafe(),
       ));
     } catch (e) {
       emit(state.copyWith(
         status: BackupOperationStatus.failure,
-        errorMessage: 'Restore failed: $e',
+        errorMessage: AppStrings.restoreFailedError.trSafe({'error': '$e'}),
       ));
     }
   }
@@ -102,12 +104,14 @@ class BackupCubit extends Cubit<BackupState> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          subject: 'KeepRemind Backup (.kmb)',
-          text: 'KeepRemind password-protected backup file.',
+          subject: AppStrings.backupShareSubject.trSafe(),
+          text: AppStrings.backupShareText.trSafe(),
         ),
       );
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Could not open share menu: $e'));
+      emit(state.copyWith(
+        errorMessage: AppStrings.shareMenuError.trSafe({'error': '$e'}),
+      ));
     }
   }
 

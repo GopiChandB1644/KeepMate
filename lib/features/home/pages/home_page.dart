@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../medicine_care/cubit/medicine_cubit.dart';
 import '../../medicine_care/cubit/medicine_state.dart';
@@ -26,6 +28,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context)?.locale;
     return BlocBuilder<ItemsCubit, ItemsState>(
       builder: (context, state) {
         return BlocBuilder<MedicineCubit, MedicineState>(
@@ -66,19 +69,20 @@ class _HomePageState extends State<HomePage> {
                     size: 20,
                   ),
                 ),
-                title: 'KeepRemind',
-                subtitle: 'Never miss an expiry or bill',
+                title: AppStrings.appName,
+                subtitle: AppStrings.appTagline.trSafe(),
                 showBack: false,
                 actions: [
                   CircleIconButton(
                     icon: Icons.search_rounded,
                     size: 38,
-                    tooltip: 'Search',
+                    tooltip: AppStrings.search.trSafe(),
                     onTap: () => context.push(AppRoutes.search),
                   ),
                 ],
               ),
               floatingActionButton: FloatingActionButton.extended(
+                heroTag: 'home_fab',
                 onPressed: fabConfig.onTap,
                 backgroundColor: fabConfig.color,
                 icon: const Icon(Icons.add_rounded, color: Colors.white),
@@ -104,19 +108,19 @@ class _HomePageState extends State<HomePage> {
                     Row(
                       children: [
                         _statusCounterCard(
-                          label: 'Taken',
+                          label: AppStrings.taken.trSafe(),
                           count: medState.takenCount,
                           color: AppColors.safeGreen,
                         ),
                         const SizedBox(width: 8),
                         _statusCounterCard(
-                          label: 'Pending',
+                          label: AppStrings.pending.trSafe(),
                           count: medState.pendingCount,
                           color: AppColors.primary,
                         ),
                         const SizedBox(width: 8),
                         _statusCounterCard(
-                          label: 'Unconfirmed',
+                          label: AppStrings.unconfirmed.trSafe(),
                           count: medState.unconfirmedCount,
                           color: AppColors.dangerRed,
                         ),
@@ -126,19 +130,19 @@ class _HomePageState extends State<HomePage> {
                     Row(
                       children: [
                         _statusCounterCard(
-                          label: 'Due Today',
+                          label: AppStrings.dueToday.trSafe(),
                           count: tabDueToday,
                           color: AppColors.dangerRed,
                         ),
                         const SizedBox(width: 8),
                         _statusCounterCard(
-                          label: 'Due Soon',
+                          label: AppStrings.dueSoon.trSafe(),
                           count: tabUpcoming,
                           color: AppColors.warningOrange,
                         ),
                         const SizedBox(width: 8),
                         _statusCounterCard(
-                          label: 'Active',
+                          label: AppStrings.active.trSafe(),
                           count: tabActive,
                           color: AppColors.safeGreen,
                         ),
@@ -165,15 +169,20 @@ class _HomePageState extends State<HomePage> {
                     if (urgentTabItems.isNotEmpty) ...[
                       Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.error_outline_rounded,
                             color: AppColors.dangerRed,
                             size: 18,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            'Action Required (${urgentTabItems.length})',
-                            style: AppText.h3.copyWith(fontSize: 16),
+                          Expanded(
+                            child: Text(
+                              AppStrings.actionRequiredCount
+                                  .trSafe({'count': '${urgentTabItems.length}'}),
+                              style: AppText.h3.copyWith(fontSize: 16),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ),
@@ -185,9 +194,9 @@ class _HomePageState extends State<HomePage> {
                               context.push(AppRoutes.itemDetail, extra: item),
                           quickActionLabel:
                               item.subcategory == ItemSubcategory.bill
-                                  ? 'Mark Paid'
+                                  ? AppStrings.markPaid.trSafe()
                                   : item.subcategory == ItemSubcategory.grocery
-                                      ? 'Used Up'
+                                      ? AppStrings.usedUp.trSafe()
                                       : null,
                           onQuickAction:
                               item.subcategory == ItemSubcategory.bill
@@ -204,18 +213,28 @@ class _HomePageState extends State<HomePage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '${_selectedCategory.displayName} Items (${tabItems.length})',
-                          style: AppText.h3.copyWith(fontSize: 16),
+                        Expanded(
+                          child: Text(
+                            AppStrings.categoryItemsCount.trSafe({
+                              'category': _selectedCategory.localizedName,
+                              'count': '${tabItems.length}',
+                            }),
+                            style: AppText.h3.copyWith(fontSize: 16),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        if (tabItems.isNotEmpty)
+                        if (tabItems.isNotEmpty) ...[
+                          const SizedBox(width: 8),
                           Text(
-                            '$tabActive active',
+                            AppStrings.countActive
+                                .trSafe({'count': '$tabActive'}),
                             style: AppText.bodySmall.copyWith(
                               color: AppColors.safeGreen,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -231,10 +250,10 @@ class _HomePageState extends State<HomePage> {
                           quickActionLabel: item.subcategory ==
                                       ItemSubcategory.bill &&
                                   item.status != ItemStatus.completed
-                              ? 'Mark Paid'
+                              ? AppStrings.markPaid.trSafe()
                               : item.subcategory == ItemSubcategory.grocery &&
                                       item.status != ItemStatus.consumed
-                                  ? 'Used Up'
+                                  ? AppStrings.usedUp.trSafe()
                                   : null,
                           onQuickAction: item.subcategory ==
                                       ItemSubcategory.bill &&
@@ -270,7 +289,7 @@ class _HomePageState extends State<HomePage> {
         children: [
           _categoryTabPill(
             category: ItemCategory.lifePocket,
-            label: 'LifePocket',
+            label: AppStrings.lifePocket.trSafe(),
             icon: Icons.account_balance_wallet_outlined,
             activeIcon: Icons.account_balance_wallet_rounded,
             activeColor: AppColors.lifePocketColor,
@@ -281,7 +300,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(width: 4),
           _categoryTabPill(
             category: ItemCategory.freshCheck,
-            label: 'FreshCheck',
+            label: AppStrings.freshCheck.trSafe(),
             icon: Icons.apple_outlined,
             activeIcon: Icons.apple_rounded,
             activeColor: AppColors.freshCheckColor,
@@ -292,7 +311,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(width: 4),
           _categoryTabPill(
             category: ItemCategory.docAlert,
-            label: 'DocAlert',
+            label: AppStrings.docAlert.trSafe(),
             icon: Icons.shield_outlined,
             activeIcon: Icons.shield_rounded,
             activeColor: AppColors.docAlertColor,
@@ -303,7 +322,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(width: 4),
           _categoryTabPill(
             category: ItemCategory.medicineCare,
-            label: 'MedicineCare',
+            label: AppStrings.medicineCare.trSafe(),
             icon: Icons.medication_outlined,
             activeIcon: Icons.medication_rounded,
             activeColor: AppColors.medicineCareColor,
@@ -376,20 +395,20 @@ class _HomePageState extends State<HomePage> {
     final String subtitle;
     switch (_selectedCategory) {
       case ItemCategory.lifePocket:
-        title = 'LifePocket';
-        subtitle = 'YOUR PERSONAL ORGANIZER';
+        title = AppStrings.lifePocket.trSafe();
+        subtitle = AppStrings.lifePocketHeaderSub.trSafe();
         break;
       case ItemCategory.freshCheck:
-        title = 'FreshCheck';
-        subtitle = 'FOOD EXPIRIES & PANTRY ORGANIZER';
+        title = AppStrings.freshCheck.trSafe();
+        subtitle = AppStrings.freshCheckHeaderSub.trSafe();
         break;
       case ItemCategory.docAlert:
-        title = 'DocAlert';
-        subtitle = 'IDENTITY, VEHICLE & OFFICIAL DOCUMENTS';
+        title = AppStrings.docAlert.trSafe();
+        subtitle = AppStrings.docAlertHeaderSub.trSafe();
         break;
       case ItemCategory.medicineCare:
-        title = 'MedicineCare';
-        subtitle = 'MEDICINE SCHEDULES & FAMILY REMINDERS';
+        title = AppStrings.medicineCare.trSafe();
+        subtitle = AppStrings.medicineCareHeaderSub.trSafe();
         break;
     }
 
@@ -443,8 +462,8 @@ class _HomePageState extends State<HomePage> {
       case ItemCategory.lifePocket:
         return [
           HomeFeatureItem(
-            title: 'Bills & Receipts',
-            subtitle: 'Purchase records',
+            title: AppStrings.billsAndReceipts.trSafe(),
+            subtitle: AppStrings.purchaseRecords.trSafe(),
             icon: Icons.receipt_long_rounded,
             iconColor: const Color(0xFF2563EB),
             lightBgColor: const Color(0xFFEFF6FF),
@@ -457,8 +476,8 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           HomeFeatureItem(
-            title: 'Warranties',
-            subtitle: 'Product protection',
+            title: AppStrings.warranties.trSafe(),
+            subtitle: AppStrings.productProtection.trSafe(),
             icon: Icons.verified_user_rounded,
             iconColor: const Color(0xFF16A34A),
             lightBgColor: const Color(0xFFF0FDF4),
@@ -471,8 +490,8 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           HomeFeatureItem(
-            title: 'Subscriptions',
-            subtitle: 'Recurring payments',
+            title: AppStrings.subscriptions.trSafe(),
+            subtitle: AppStrings.recurringPayments.trSafe(),
             icon: Icons.autorenew_rounded,
             iconColor: const Color(0xFFD97706),
             lightBgColor: const Color(0xFFFEFCE8),
@@ -485,8 +504,8 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           HomeFeatureItem(
-            title: 'Payments',
-            subtitle: 'Upcoming dues',
+            title: AppStrings.payments.trSafe(),
+            subtitle: AppStrings.upcomingDues.trSafe(),
             icon: Icons.account_balance_wallet_rounded,
             iconColor: const Color(0xFF9333EA),
             lightBgColor: const Color(0xFFFAF5FF),
@@ -503,8 +522,8 @@ class _HomePageState extends State<HomePage> {
       case ItemCategory.freshCheck:
         return [
           HomeFeatureItem(
-            title: 'Dairy & Fridge',
-            subtitle: 'Milk & perishables',
+            title: AppStrings.dairyAndFridge.trSafe(),
+            subtitle: AppStrings.milkAndPerishables.trSafe(),
             icon: Icons.kitchen_rounded,
             iconColor: const Color(0xFF2563EB),
             lightBgColor: const Color(0xFFEFF6FF),
@@ -516,13 +535,13 @@ class _HomePageState extends State<HomePage> {
               extra: {
                 'subcategory': ItemSubcategory.grocery,
                 'storageLocation': StorageLocation.fridge,
-                'title': 'Milk / Dairy',
+                'title': AppStrings.milkDairyTitle.trSafe(),
               },
             ),
           ),
           HomeFeatureItem(
-            title: 'Pantry & Staples',
-            subtitle: 'Grains & snacks',
+            title: AppStrings.pantryAndStaples.trSafe(),
+            subtitle: AppStrings.grainsAndSnacks.trSafe(),
             icon: Icons.inventory_2_rounded,
             iconColor: const Color(0xFFD97706),
             lightBgColor: const Color(0xFFFEFCE8),
@@ -538,8 +557,8 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           HomeFeatureItem(
-            title: 'Fruits & Veggies',
-            subtitle: 'Fresh farm produce',
+            title: AppStrings.fruitsAndVeggies.trSafe(),
+            subtitle: AppStrings.freshFarmProduce.trSafe(),
             icon: Icons.apple_rounded,
             iconColor: const Color(0xFF16A34A),
             lightBgColor: const Color(0xFFF0FDF4),
@@ -551,13 +570,13 @@ class _HomePageState extends State<HomePage> {
               extra: {
                 'subcategory': ItemSubcategory.grocery,
                 'storageLocation': StorageLocation.fridge,
-                'title': 'Fresh Produce',
+                'title': AppStrings.freshProduceTitle.trSafe(),
               },
             ),
           ),
           HomeFeatureItem(
-            title: 'Medicines & Care',
-            subtitle: 'Tablets & syrups',
+            title: AppStrings.medicinesAndCare.trSafe(),
+            subtitle: AppStrings.tabletsAndSyrups.trSafe(),
             icon: Icons.medication_rounded,
             iconColor: const Color(0xFF9333EA),
             lightBgColor: const Color(0xFFFAF5FF),
@@ -569,7 +588,7 @@ class _HomePageState extends State<HomePage> {
               extra: {
                 'subcategory': ItemSubcategory.grocery,
                 'storageLocation': StorageLocation.medicineBox,
-                'title': 'Medicine / Syrup',
+                'title': AppStrings.medicineSyrupTitle.trSafe(),
               },
             ),
           ),
@@ -578,8 +597,8 @@ class _HomePageState extends State<HomePage> {
       case ItemCategory.docAlert:
         return [
           HomeFeatureItem(
-            title: 'Driving Licence',
-            subtitle: 'DL smart card & info',
+            title: AppStrings.drivingLicence.trSafe(),
+            subtitle: AppStrings.dlSmartCardInfo.trSafe(),
             icon: Icons.badge_rounded,
             iconColor: const Color(0xFF2563EB),
             lightBgColor: const Color(0xFFEFF6FF),
@@ -590,13 +609,13 @@ class _HomePageState extends State<HomePage> {
               AppRoutes.addItem,
               extra: {
                 'subcategory': ItemSubcategory.document,
-                'title': 'Driving Licence',
+                'title': AppStrings.drivingLicence.trSafe(),
               },
             ),
           ),
           HomeFeatureItem(
-            title: 'Vehicle RC & PUC',
-            subtitle: 'Registration & emission',
+            title: AppStrings.vehicleRcAndPuc.trSafe(),
+            subtitle: AppStrings.registrationAndEmission.trSafe(),
             icon: Icons.directions_car_rounded,
             iconColor: const Color(0xFF16A34A),
             lightBgColor: const Color(0xFFF0FDF4),
@@ -607,13 +626,13 @@ class _HomePageState extends State<HomePage> {
               AppRoutes.addItem,
               extra: {
                 'subcategory': ItemSubcategory.document,
-                'title': 'Vehicle RC',
+                'title': AppStrings.vehicleRcTitle.trSafe(),
               },
             ),
           ),
           HomeFeatureItem(
-            title: 'Passport & Visa',
-            subtitle: 'Travel & official IDs',
+            title: AppStrings.passportAndVisa.trSafe(),
+            subtitle: AppStrings.travelAndOfficialIds.trSafe(),
             icon: Icons.flight_takeoff_rounded,
             iconColor: const Color(0xFFD97706),
             lightBgColor: const Color(0xFFFEFCE8),
@@ -624,13 +643,13 @@ class _HomePageState extends State<HomePage> {
               AppRoutes.addItem,
               extra: {
                 'subcategory': ItemSubcategory.document,
-                'title': 'Passport',
+                'title': AppStrings.passportTitle.trSafe(),
               },
             ),
           ),
           HomeFeatureItem(
-            title: 'Identity & Cards',
-            subtitle: 'Aadhaar, PAN & certificates',
+            title: AppStrings.identityAndCards.trSafe(),
+            subtitle: AppStrings.aadhaarPanCertificates.trSafe(),
             icon: Icons.credit_card_rounded,
             iconColor: const Color(0xFF9333EA),
             lightBgColor: const Color(0xFFFAF5FF),
@@ -641,7 +660,7 @@ class _HomePageState extends State<HomePage> {
               AppRoutes.addItem,
               extra: {
                 'subcategory': ItemSubcategory.document,
-                'title': 'Identity Card',
+                'title': AppStrings.identityCardTitle.trSafe(),
               },
             ),
           ),
@@ -650,8 +669,8 @@ class _HomePageState extends State<HomePage> {
       case ItemCategory.medicineCare:
         return [
           HomeFeatureItem(
-            title: "Today's Doses",
-            subtitle: 'Next & pending pills',
+            title: AppStrings.todaysDoses.trSafe(),
+            subtitle: AppStrings.nextAndPendingPills.trSafe(),
             icon: Icons.alarm_rounded,
             iconColor: const Color(0xFF2563EB),
             lightBgColor: const Color(0xFFEFF6FF),
@@ -661,8 +680,8 @@ class _HomePageState extends State<HomePage> {
             onTap: () => context.push(AppRoutes.medicineToday),
           ),
           HomeFeatureItem(
-            title: 'Add Medicine',
-            subtitle: 'Prescription & timings',
+            title: AppStrings.addMedicine.trSafe(),
+            subtitle: AppStrings.prescriptionAndTimings.trSafe(),
             icon: Icons.medication_rounded,
             iconColor: const Color(0xFF16A34A),
             lightBgColor: const Color(0xFFF0FDF4),
@@ -672,8 +691,8 @@ class _HomePageState extends State<HomePage> {
             onTap: () => context.push(AppRoutes.medicineAdd),
           ),
           HomeFeatureItem(
-            title: 'Dose History',
-            subtitle: 'Adherence logs',
+            title: AppStrings.doseHistory.trSafe(),
+            subtitle: AppStrings.adherenceLogs.trSafe(),
             icon: Icons.history_rounded,
             iconColor: const Color(0xFFD97706),
             lightBgColor: const Color(0xFFFEFCE8),
@@ -683,8 +702,8 @@ class _HomePageState extends State<HomePage> {
             onTap: () => context.push(AppRoutes.medicineHistory),
           ),
           HomeFeatureItem(
-            title: 'Family Care',
-            subtitle: 'Caregiver alerts',
+            title: AppStrings.familyCare.trSafe(),
+            subtitle: AppStrings.caregiverAlerts.trSafe(),
             icon: Icons.family_restroom_rounded,
             iconColor: const Color(0xFF9333EA),
             lightBgColor: const Color(0xFFFAF5FF),
@@ -701,7 +720,7 @@ class _HomePageState extends State<HomePage> {
     switch (_selectedCategory) {
       case ItemCategory.lifePocket:
         return _FabConfig(
-          label: 'Add Bill / Warranty',
+          label: AppStrings.addBillWarranty.trSafe(),
           color: AppColors.lifePocketColor,
           onTap: () => context.push(
             AppRoutes.addItem,
@@ -710,7 +729,7 @@ class _HomePageState extends State<HomePage> {
         );
       case ItemCategory.freshCheck:
         return _FabConfig(
-          label: 'Add Food / Grocery',
+          label: AppStrings.addFoodGrocery.trSafe(),
           color: AppColors.freshCheckColor,
           onTap: () => context.push(
             AppRoutes.addItem,
@@ -719,7 +738,7 @@ class _HomePageState extends State<HomePage> {
         );
       case ItemCategory.docAlert:
         return _FabConfig(
-          label: 'Add Document',
+          label: AppStrings.addDocument.trSafe(),
           color: AppColors.docAlertColor,
           onTap: () => context.push(
             AppRoutes.addItem,
@@ -728,7 +747,7 @@ class _HomePageState extends State<HomePage> {
         );
       case ItemCategory.medicineCare:
         return _FabConfig(
-          label: 'Add Medicine',
+          label: AppStrings.addMedicine.trSafe(),
           color: AppColors.medicineCareColor,
           onTap: () => context.push(AppRoutes.medicineAdd),
         );
@@ -742,27 +761,23 @@ class _HomePageState extends State<HomePage> {
 
     switch (_selectedCategory) {
       case ItemCategory.lifePocket:
-        title = 'No LifePocket items yet';
-        description =
-            'Tap "Bills & Receipts" or "Warranties" above to track your first bill, appliance warranty, or subscription.';
+        title = AppStrings.noLifePocketTitle.trSafe();
+        description = AppStrings.noLifePocketDesc.trSafe();
         icon = Icons.receipt_long_rounded;
         break;
       case ItemCategory.freshCheck:
-        title = 'No food items yet';
-        description =
-            'Tap "Dairy & Fridge" or "Pantry & Staples" above to track milk, fresh veggies, or medicine expiries.';
+        title = AppStrings.noFreshCheckTitle.trSafe();
+        description = AppStrings.noFreshCheckDesc.trSafe();
         icon = Icons.kitchen_rounded;
         break;
       case ItemCategory.docAlert:
-        title = 'No documents saved yet';
-        description =
-            'Tap "Driving Licence" or "Vehicle RC" above to store your document and never miss a renewal deadline.';
+        title = AppStrings.noDocAlertTitle.trSafe();
+        description = AppStrings.noDocAlertDesc.trSafe();
         icon = Icons.shield_rounded;
         break;
       case ItemCategory.medicineCare:
-        title = 'No medicines scheduled';
-        description =
-            'Tap "Add Medicine" above or the button below to set up your prescription schedule and daily reminders.';
+        title = AppStrings.noMedicinesTitle.trSafe();
+        description = AppStrings.noMedicinesDesc.trSafe();
         icon = Icons.medication_rounded;
         break;
     }
@@ -771,7 +786,7 @@ class _HomePageState extends State<HomePage> {
       icon: icon,
       title: title,
       description: description,
-      actionLabel: 'Add First Item',
+      actionLabel: AppStrings.addFirstItem.trSafe(),
       actionIcon: Icons.add_rounded,
       onAction: _getFabConfig().onTap,
     );
@@ -803,36 +818,42 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color:
-                            AppColors.medicineCareColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.alarm_rounded,
-                            color: AppColors.medicineCareColor,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'UPCOMING DOSE',
-                            style: TextStyle(
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.medicineCareColor
+                              .withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.alarm_rounded,
                               color: AppColors.medicineCareColor,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
+                              size: 14,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                AppStrings.upcomingDose.trSafe(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.medicineCareColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     Text(
                       _formatDoseTime(nextDose.scheduledTime),
                       style: AppText.timeDisplay,
@@ -846,27 +867,30 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${nextDose.medicine.dosage} • ${nextDose.medicine.instructions.label}',
+                  '${nextDose.medicine.dosage} • ${nextDose.medicine.instructions.localizedLabel}',
                   style: AppText.bodyMedium,
                 ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
-                      flex: 2,
+                      flex: 3,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.safeGreen,
                           foregroundColor: Colors.white,
                           minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         icon: const Icon(Icons.check_circle_rounded, size: 18),
-                        label: const Text(
-                          'Mark Taken',
-                          style: TextStyle(
+                        label: Text(
+                          AppStrings.markTaken.trSafe(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
@@ -876,19 +900,22 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
+                      flex: 2,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 48),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
                         onPressed: () =>
                             cubit.snoozeDose(nextDose, minutes: 15),
-                        child: const Text(
-                          'Snooze 15m',
-                          style: TextStyle(fontSize: 12),
+                        child: Text(
+                          AppStrings.snooze15m.trSafe(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12),
                         ),
                       ),
                     ),
@@ -904,14 +931,19 @@ class _HomePageState extends State<HomePage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              "Today's Schedule (${todayDoses.length})",
-              style: AppText.h3.copyWith(fontSize: 16),
+            Expanded(
+              child: Text(
+                AppStrings.todaysScheduleCount
+                    .trSafe({'count': '${todayDoses.length}'}),
+                style: AppText.h3.copyWith(fontSize: 16),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             if (todayDoses.isNotEmpty)
               TextButton(
                 onPressed: () => context.push(AppRoutes.medicineToday),
-                child: const Text('View All'),
+                child: Text(AppStrings.viewAll.trSafe()),
               ),
           ],
         ),
@@ -933,7 +965,9 @@ class _HomePageState extends State<HomePage> {
           TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
       final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
       final minute = time.minute.toString().padLeft(2, '0');
-      final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+      final period = time.period == DayPeriod.am
+          ? AppStrings.amLabel.trSafe()
+          : AppStrings.pmLabel.trSafe();
       return '$hour:$minute $period';
     } catch (_) {
       return hhmm;
@@ -946,17 +980,15 @@ class _HomePageState extends State<HomePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Medicine?'),
+        title: Text(AppStrings.deleteMedicineTitle.trSafe()),
         content: Text(
-          'Are you sure you want to delete "${medicine.name}"?\n\n'
-          '• All upcoming alarms and reminder notifications will be cancelled immediately.\n'
-          '• Your past adherence and dose history will be safely preserved.',
+          AppStrings.deleteMedicineConfirm.trSafe({'name': medicine.name}),
           style: AppText.bodyMedium,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Medicine'),
+            child: Text(AppStrings.keepMedicine.trSafe()),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -964,7 +996,7 @@ class _HomePageState extends State<HomePage> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete Medicine'),
+            child: Text(AppStrings.deleteMedicine.trSafe()),
           ),
         ],
       ),
@@ -975,7 +1007,7 @@ class _HomePageState extends State<HomePage> {
       if (context.mounted) {
         showToast(
           context,
-          '${medicine.name} deleted and alarms cancelled',
+          AppStrings.medicineDeletedToast.trSafe({'name': medicine.name}),
           type: ToastType.info,
           icon: Icons.delete_rounded,
         );
@@ -1023,7 +1055,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 Text(
-                  '${dose.medicine.dosage} • ${dose.medicine.instructions.label}',
+                  '${dose.medicine.dosage} • ${dose.medicine.instructions.localizedLabel}',
                   style: AppText.bodySmall,
                 ),
               ],
@@ -1053,7 +1085,7 @@ class _HomePageState extends State<HomePage> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    tooltip: 'Options',
+                    tooltip: AppStrings.options.trSafe(),
                     onSelected: (val) async {
                       if (val == 'edit') {
                         await context.push(AppRoutes.medicineAdd,
@@ -1063,7 +1095,8 @@ class _HomePageState extends State<HomePage> {
                         if (context.mounted) {
                           showToast(
                             context,
-                            '${dose.medicine.name} stopped and alarms cancelled',
+                            AppStrings.medPausedToast
+                                .trSafe({'name': dose.medicine.name}),
                             type: ToastType.info,
                           );
                         }
@@ -1078,10 +1111,12 @@ class _HomePageState extends State<HomePage> {
                         value: 'edit',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined,
+                            const Icon(Icons.edit_outlined,
                                 size: 18, color: AppColors.primary),
                             const SizedBox(width: 8),
-                            const Text('Edit Schedule'),
+                            Flexible(
+                              child: Text(AppStrings.editSchedule.trSafe()),
+                            ),
                           ],
                         ),
                       ),
@@ -1089,10 +1124,12 @@ class _HomePageState extends State<HomePage> {
                         value: 'toggle_active',
                         child: Row(
                           children: [
-                            Icon(Icons.pause_circle_outline_rounded,
+                            const Icon(Icons.pause_circle_outline_rounded,
                                 size: 18, color: AppColors.warningOrange),
                             const SizedBox(width: 8),
-                            const Text('Stop / Pause Course'),
+                            Flexible(
+                              child: Text(AppStrings.stopPauseCourse.trSafe()),
+                            ),
                           ],
                         ),
                       ),
@@ -1104,7 +1141,9 @@ class _HomePageState extends State<HomePage> {
                               Icon(Icons.close_rounded,
                                   size: 18, color: AppColors.textMuted),
                               const SizedBox(width: 8),
-                              const Text('Skip Dose'),
+                              Flexible(
+                                child: Text(AppStrings.skipDose.trSafe()),
+                              ),
                             ],
                           ),
                         ),
@@ -1112,11 +1151,15 @@ class _HomePageState extends State<HomePage> {
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete_outline_rounded,
+                            const Icon(Icons.delete_outline_rounded,
                                 size: 18, color: AppColors.dangerRed),
                             const SizedBox(width: 8),
-                            Text('Delete',
-                                style: TextStyle(color: AppColors.dangerRed)),
+                            Flexible(
+                              child: Text(
+                                AppStrings.delete.trSafe(),
+                                style: const TextStyle(color: AppColors.dangerRed),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -1126,18 +1169,18 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 4),
               if (dose.isTaken)
-                const Text(
-                  '✓ Taken',
-                  style: TextStyle(
+                Text(
+                  AppStrings.takenTick.trSafe(),
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.safeGreen,
                   ),
                 )
               else if (dose.status == DoseStatus.snoozed)
-                const Text(
-                  '⏰ Snoozed',
-                  style: TextStyle(
+                Text(
+                  AppStrings.snoozedClock.trSafe(),
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.accent,
@@ -1145,7 +1188,7 @@ class _HomePageState extends State<HomePage> {
                 )
               else if (dose.isSkipped)
                 Text(
-                  '✕ Skipped',
+                  AppStrings.skippedCross.trSafe(),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -1164,9 +1207,9 @@ class _HomePageState extends State<HomePage> {
                           AppColors.medicineCareColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'Take Dose',
-                      style: TextStyle(
+                    child: Text(
+                      AppStrings.takeDose.trSafe(),
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.medicineCareColor,

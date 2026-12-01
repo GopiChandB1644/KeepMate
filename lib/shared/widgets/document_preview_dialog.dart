@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/database/app_database.dart';
 import '../../core/design_system/app_colors.dart';
 import '../../core/design_system/app_text.dart';
+import '../../core/localization/app_strings.dart';
 import 'app_toast.dart';
 
 class DocumentPreviewDialog extends StatelessWidget {
@@ -50,7 +51,7 @@ class DocumentPreviewDialog extends StatelessWidget {
       if (context.mounted) {
         showToast(
           context,
-          'Could not open share sheet: $e',
+          AppStrings.shareSheetError.trSafe({'error': '$e'}),
           type: ToastType.error,
         );
       }
@@ -92,7 +93,7 @@ class DocumentPreviewDialog extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '${_formatSize(document.fileSize)} • ${_isPdf ? "PDF Document" : "Image"}',
+                  '${_formatSize(document.fileSize)} • ${_isPdf ? AppStrings.pdfDocument.trSafe() : AppStrings.imageLabel.trSafe()}',
                   style: AppText.bodySmall.copyWith(fontSize: 12),
                 ),
               ],
@@ -125,12 +126,13 @@ class DocumentPreviewDialog extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'PDF Document Ready',
+                        AppStrings.pdfDocReady.trSafe(),
                         style: AppText.h3.copyWith(fontSize: 16),
+                        textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Saved securely in local storage.\nOpen in external viewer or share with other apps.',
+                        AppStrings.pdfDocSavedDesc.trSafe(),
                         textAlign: TextAlign.center,
                         style: AppText.bodySmall,
                       ),
@@ -138,7 +140,10 @@ class DocumentPreviewDialog extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: () => _shareFile(context),
                         icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                        label: const Text('Open / Share Document'),
+                        label: Text(
+                          AppStrings.openShareDoc.trSafe(),
+                          textAlign: TextAlign.center,
+                        ),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
@@ -166,7 +171,10 @@ class DocumentPreviewDialog extends StatelessWidget {
                           height: 180,
                           alignment: Alignment.center,
                           color: context.surfaceRaisedColor,
-                          child: const Text('Unable to load image preview'),
+                          child: Text(
+                            AppStrings.unableLoadPreview.trSafe(),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ),
                     ),
@@ -184,19 +192,23 @@ class DocumentPreviewDialog extends StatelessWidget {
               Navigator.pop(context);
               onDelete!();
             },
-            child: const Text('Delete',
-                style: TextStyle(
-                    color: AppColors.dangerRed, fontWeight: FontWeight.w600)),
+            child: Text(
+              AppStrings.delete.trSafe(),
+              style: const TextStyle(
+                color: AppColors.dangerRed,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         if (!_isPdf)
           TextButton.icon(
             onPressed: () => _shareFile(context),
             icon: const Icon(Icons.share_rounded, size: 16),
-            label: const Text('Share'),
+            label: Text(AppStrings.share.trSafe()),
           ),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
+          child: Text(AppStrings.close.trSafe()),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/notifications/reminder_scheduler.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../domain/entities/tracked_item_entity.dart';
@@ -345,7 +346,9 @@ class ItemRepositoryImpl implements ItemRepository {
     List<ItemDocumentsCompanion>? newDocuments,
   }) async {
     final old = await getItemById(oldItemId);
-    if (old == null) throw Exception('Cannot renew: original item not found');
+    if (old == null) {
+      throw Exception(AppStrings.renewOriginalNotFound.trSafe());
+    }
 
     final newItemId = _uuid.v4();
     final nowIso = DateTime.now().toUtc().toIso8601String();

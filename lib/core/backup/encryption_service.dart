@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import '../errors/app_exceptions.dart';
+import '../localization/app_strings.dart';
 import 'backup_constants.dart';
 
 class EncryptionService {
@@ -97,18 +98,22 @@ class EncryptionService {
   /// Decrypt container with user password, validating authentication tag
   Uint8List decrypt({required Uint8List container, required String password}) {
     if (container.length < 4 + 1 + 16 + 16 + 32) {
-      throw const BackupException('Invalid or corrupted backup file format');
+      throw BackupException(AppStrings.invalidCorruptedBackupFormat.trSafe());
     }
 
     // Check magic bytes
     final magic = utf8.decode(container.sublist(0, 4));
     if (magic != BackupConstants.magic) {
-      throw const BackupException('Not a valid KeepRemind (.kmb) backup file');
+      throw BackupException(AppStrings.notValidKmbBackupFile.trSafe());
     }
 
     final version = container[4];
     if (version > BackupConstants.currentFormatVersion) {
-      throw BackupException('Unsupported backup format version: $version');
+      throw BackupException(
+        AppStrings.unsupportedBackupFormatVersion.trSafe({
+          'version': '$version',
+        }),
+      );
     }
 
     final salt = container.sublist(5, 21);
@@ -140,8 +145,8 @@ class EncryptionService {
     }
 
     if (diff != 0) {
-      throw const BackupException(
-          'Incorrect password or corrupted backup file');
+      throw BackupException(
+          AppStrings.incorrectPasswordOrCorruptedBackup.trSafe());
     }
 
     // Decrypt

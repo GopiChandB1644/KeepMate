@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,11 +8,14 @@ import '../core/constants/app_constants.dart';
 import '../core/database/app_database.dart';
 import '../core/design_system/app_colors.dart';
 import '../core/design_system/app_theme.dart';
+import '../core/localization/app_languages.dart';
+import '../core/localization/app_strings.dart';
 import '../core/notifications/notification_service.dart';
 import '../core/services/lost_data_service.dart';
 import '../features/medicine_care/cubit/medicine_cubit.dart';
 import '../features/medicine_care/data/repositories/medicine_repository_impl.dart';
 import '../features/medicine_care/services/medicine_notification_service.dart';
+import '../features/medicine_care/services/native_alarm_bridge.dart';
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/settings/cubit/settings_state.dart';
 import '../shared/widgets/app_toast.dart';
@@ -85,7 +89,7 @@ class _KeepRemindAppState extends State<KeepRemindApp>
       if (navContext != null && navContext.mounted) {
         showToast(
           navContext,
-          'Camera photo recovered successfully!',
+          AppStrings.cameraPhotoRecoveredToast.trSafe(),
           type: ToastType.success,
           icon: Icons.check_circle_rounded,
         );
@@ -107,18 +111,34 @@ class _KeepRemindAppState extends State<KeepRemindApp>
             AppColors.updateTheme(settingsState.themeMode);
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: AppTheme.systemOverlayStyle(AppColors.isDark),
-              child: MaterialApp.router(
-                title: AppConstants.appName,
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: settingsState.themeMode,
-                routerConfig: _router,
-                builder: (context, child) {
-                  final isDark =
-                      Theme.of(context).brightness == Brightness.dark;
-                  AppColors.isDark = isDark;
-                  return child ?? const SizedBox.shrink();
+              child: Builder(
+                builder: (locContext) {
+                  final hasEasyLoc = EasyLocalization.of(locContext) != null;
+                  if (hasEasyLoc) {
+                    // Keep native Android alarm strings & notification channels in sync
+                    NativeAlarmBridge().syncAlarmStrings();
+                    widget.notificationService.syncAndroidChannelsLocale();
+                  }
+                  return MaterialApp.router(
+                    title: AppConstants.appName,
+                    debugShowCheckedModeBanner: false,
+                    theme: AppTheme.lightTheme,
+                    darkTheme: AppTheme.darkTheme,
+                    themeMode: settingsState.themeMode,
+                    localizationsDelegates:
+                        hasEasyLoc ? locContext.localizationDelegates : null,
+                    supportedLocales: hasEasyLoc
+                        ? locContext.supportedLocales
+                        : AppLanguages.supportedLocales,
+                    locale: hasEasyLoc ? locContext.locale : null,
+                    routerConfig: _router,
+                    builder: (context, child) {
+                      final isDark =
+                          Theme.of(context).brightness == Brightness.dark;
+                      AppColors.isDark = isDark;
+                      return child ?? const SizedBox.shrink();
+                    },
+                  );
                 },
               ),
             );

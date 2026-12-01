@@ -1,3 +1,5 @@
+import '../localization/app_strings.dart';
+
 enum ItemCategory {
   lifePocket('life_pocket', 'LifePocket', 'Bills, Warranties & Subscriptions'),
   freshCheck('fresh_check', 'FreshCheck', 'Groceries & Expiries'),
@@ -9,6 +11,9 @@ enum ItemCategory {
   final String displayName;
   final String subtitle;
   const ItemCategory(this.code, this.displayName, this.subtitle);
+
+  String get localizedName => displayName.trSafe();
+  String get localizedSubtitle => subtitle.trSafe();
 
   static ItemCategory fromCode(String code) {
     return ItemCategory.values.firstWhere(
@@ -31,6 +36,9 @@ enum ItemSubcategory {
   final String displayName;
   final String description;
   const ItemSubcategory(this.code, this.displayName, this.description);
+
+  String get localizedName => displayName.trSafe();
+  String get localizedDescription => description.trSafe();
 
   static ItemSubcategory fromCode(String code) {
     return ItemSubcategory.values.firstWhere(
@@ -55,6 +63,8 @@ enum ItemStatus {
   final int colorValue;
   const ItemStatus(this.code, this.label, this.colorValue);
 
+  String get localizedLabel => label.trSafe();
+
   static ItemStatus fromCode(String code) {
     return ItemStatus.values.firstWhere(
       (e) => e.code == code,
@@ -74,6 +84,8 @@ enum StorageLocation {
   final String code;
   final String label;
   const StorageLocation(this.code, this.label);
+
+  String get localizedLabel => label.trSafe();
 
   static StorageLocation fromCode(String code) {
     return StorageLocation.values.firstWhere(

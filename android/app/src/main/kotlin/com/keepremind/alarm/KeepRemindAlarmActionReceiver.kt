@@ -43,7 +43,10 @@ class KeepRemindAlarmActionReceiver : BroadcastReceiver() {
                 Log.d(TAG, "Notification action TAKEN recorded for medicine $medicineId")
             }
             ACTION_SNOOZE -> {
-                val medicineName = intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEDICINE_NAME) ?: "Medicine"
+                val fallbackMed =
+                    KeepRemindAlarmStorage(context).getAlarmString("defaultMedicine", "Medicine")
+                val medicineName =
+                    intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEDICINE_NAME) ?: fallbackMed
                 val dosage = intent.getStringExtra(KeepRemindAlarmService.EXTRA_DOSAGE) ?: ""
                 val mealInstruction = intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEAL_INSTRUCTION) ?: ""
                 val snoozeMinutes = intent.getIntExtra(KeepRemindAlarmService.EXTRA_SNOOZE_MINUTES, 5)

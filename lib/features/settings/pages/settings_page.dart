@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,8 @@ import '../../../app/router/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_languages.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../medicine_care/services/native_alarm_bridge.dart';
@@ -17,13 +20,30 @@ import '../cubit/settings_state.dart';
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  String _themeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.system:
+        return AppStrings.themeSystem.trSafe();
+      case ThemeMode.light:
+        return AppStrings.themeLight.trSafe();
+      case ThemeMode.dark:
+        return AppStrings.themeDark.trSafe();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final currentLangCode =
+        EasyLocalization.of(context)?.locale.languageCode ??
+        Localizations.maybeLocaleOf(context)?.languageCode ??
+        'en';
+    final currentLanguage = AppLanguages.byCode(currentLangCode);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const KeepRemindAppBar(
-        title: 'Settings',
-        subtitle: 'Preferences & Storage',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.settingsTitle.trSafe(),
+        subtitle: AppStrings.settingsSubtitle.trSafe(),
         showBack: true,
       ),
       body: BlocBuilder<SettingsCubit, SettingsState>(
@@ -63,9 +83,13 @@ class SettingsPage extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                AppConstants.appName,
-                                style: AppText.h2.copyWith(fontSize: 19),
+                              Flexible(
+                                child: Text(
+                                  AppConstants.appName,
+                                  style: AppText.h2.copyWith(fontSize: 19),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Container(
@@ -88,7 +112,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            AppConstants.appTagline,
+                            AppStrings.appTagline.trSafe(),
                             style: AppText.bodySmall,
                           ),
                         ],
@@ -155,8 +179,9 @@ class SettingsPage extends StatelessWidget {
                             children: [
                               Text(
                                 isSafe
-                                    ? 'Everything is Safe!'
-                                    : '$attentionCount Items Need Attention',
+                                    ? AppStrings.everythingSafe.trSafe()
+                                    : AppStrings.itemsNeedAttention
+                                        .trSafe({'count': '$attentionCount'}),
                                 style: TextStyle(
                                   color: bannerColor,
                                   fontSize: 15,
@@ -166,8 +191,8 @@ class SettingsPage extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 isSafe
-                                    ? 'No bills or products expiring soon.'
-                                    : 'Due today or upcoming in the next 7 days.',
+                                    ? AppStrings.noBillsExpiring.trSafe()
+                                    : AppStrings.dueTodayOrNext7Days.trSafe(),
                                 style: AppText.bodySmall.copyWith(
                                   color: AppColors.textPrimary,
                                 ),
@@ -185,7 +210,7 @@ class SettingsPage extends StatelessWidget {
 
               // 3. Storage Info Section
               Text(
-                'Device Storage',
+                AppStrings.deviceStorage.trSafe(),
                 style: AppText.h3.copyWith(fontSize: 16),
               ),
               const SizedBox(height: 8),
@@ -200,19 +225,21 @@ class SettingsPage extends StatelessWidget {
                   children: [
                     _statRow(
                       Icons.description_outlined,
-                      'Items Tracked',
-                      '${state.totalItemsCount} records',
+                      AppStrings.itemsTracked.trSafe(),
+                      AppStrings.countRecords
+                          .trSafe({'count': '${state.totalItemsCount}'}),
                     ),
                     const Divider(height: 16),
                     _statRow(
                       Icons.folder_open_outlined,
-                      'Documents Stored',
-                      '${state.totalDocumentsCount} files',
+                      AppStrings.documentsStored.trSafe(),
+                      AppStrings.countFiles
+                          .trSafe({'count': '${state.totalDocumentsCount}'}),
                     ),
                     const Divider(height: 16),
                     _statRow(
                       Icons.storage_rounded,
-                      'Storage Used',
+                      AppStrings.storageUsed.trSafe(),
                       state.formattedStorageUsed,
                     ),
                     const SizedBox(height: 12),
@@ -221,7 +248,10 @@ class SettingsPage extends StatelessWidget {
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.cleaning_services_rounded,
                             size: 16),
-                        label: const Text('Clean Deleted Storage Cache'),
+                        label: Text(
+                          AppStrings.cleanDeletedCache.trSafe(),
+                          textAlign: TextAlign.center,
+                        ),
                         onPressed: () async {
                           final freed = await cubit.cleanOrphanedFiles();
                           if (context.mounted) {
@@ -229,8 +259,9 @@ class SettingsPage extends StatelessWidget {
                             showToast(
                               context,
                               freed > 0
-                                  ? 'Cleaned up $kb KB of orphaned storage!'
-                                  : 'Storage is already optimized!',
+                                  ? AppStrings.cleanedStorageToast
+                                      .trSafe({'kb': kb})
+                                  : AppStrings.storageOptimizedToast.trSafe(),
                               icon: Icons.check_circle_rounded,
                               type: ToastType.success,
                             );
@@ -246,7 +277,7 @@ class SettingsPage extends StatelessWidget {
 
               // 4. Preferences Section
               Text(
-                'Preferences',
+                AppStrings.preferences.trSafe(),
                 style: AppText.h3.copyWith(fontSize: 16),
               ),
               const SizedBox(height: 8),
@@ -266,14 +297,14 @@ class SettingsPage extends StatelessWidget {
                           Icons.notifications_active_outlined,
                           color: AppColors.primary,
                         ),
-                        title: const Text(
-                          'Expiry & Due Reminders',
-                          style: TextStyle(
+                        title: Text(
+                          AppStrings.expiryDueReminders.trSafe(),
+                          style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w600),
                         ),
-                        subtitle: const Text(
-                          'Receive alerts before bills or documents expire',
-                          style: TextStyle(fontSize: 12),
+                        subtitle: Text(
+                          AppStrings.receiveAlertsDesc.trSafe(),
+                          style: const TextStyle(fontSize: 12),
                         ),
                         value: state.notificationsEnabled,
                         onChanged: (val) => cubit.toggleNotifications(val),
@@ -282,13 +313,16 @@ class SettingsPage extends StatelessWidget {
                       ListTile(
                         leading: const Icon(Icons.access_time_rounded,
                             color: AppColors.warningOrange),
-                        title: const Text(
-                          'Daily Alert Time',
-                          style: TextStyle(
+                        title: Text(
+                          AppStrings.dailyAlertTime.trSafe(),
+                          style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
-                          'Notifications arrive at ${AppDateUtils.formatTime12Hour(state.preferredReminderTime)}',
+                          AppStrings.notificationsArriveAt.trSafe({
+                            'time': AppDateUtils.formatTime12Hour(
+                                state.preferredReminderTime),
+                          }),
                           style: const TextStyle(fontSize: 12),
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
@@ -315,14 +349,14 @@ class SettingsPage extends StatelessWidget {
                       ListTile(
                         leading: const Icon(Icons.notifications_outlined,
                             color: AppColors.freshCheckColor),
-                        title: const Text(
-                          'Send Test Alert',
-                          style: TextStyle(
+                        title: Text(
+                          AppStrings.sendTestAlert.trSafe(),
+                          style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w600),
                         ),
-                        subtitle: const Text(
-                          'Fire an instant notification to test heads-up banner & sound',
-                          style: TextStyle(fontSize: 12),
+                        subtitle: Text(
+                          AppStrings.testAlertDesc.trSafe(),
+                          style: const TextStyle(fontSize: 12),
                         ),
                         trailing: const Icon(Icons.send_rounded,
                             size: 18, color: AppColors.freshCheckColor),
@@ -330,14 +364,13 @@ class SettingsPage extends StatelessWidget {
                           final notif = context.read<NotificationService>();
                           await notif.showNotification(
                             id: 99999,
-                            title: '🔔 KeepRemind: System Test',
-                            body:
-                                'Local notifications, exact alarms, and notification channels are working perfectly!',
+                            title: AppStrings.testNotifTitle.trSafe(),
+                            body: AppStrings.testNotifBody.trSafe(),
                           );
                           if (context.mounted) {
                             showToast(
                               context,
-                              'Test notification sent! Check your notification bar.',
+                              AppStrings.testAlertSentToast.trSafe(),
                               icon: Icons.check_circle_rounded,
                               type: ToastType.success,
                             );
@@ -348,14 +381,14 @@ class SettingsPage extends StatelessWidget {
                       ListTile(
                         leading: const Icon(Icons.alarm_outlined,
                             color: AppColors.medicineCareColor),
-                        title: const Text(
-                          'Test Alarm Mode (3s Delay)',
-                          style: TextStyle(
+                        title: Text(
+                          AppStrings.testAlarmMode.trSafe(),
+                          style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w600),
                         ),
-                        subtitle: const Text(
-                          'Triggers native full-screen alarm & continuous ring',
-                          style: TextStyle(fontSize: 12),
+                        subtitle: Text(
+                          AppStrings.testAlarmDesc.trSafe(),
+                          style: const TextStyle(fontSize: 12),
                         ),
                         trailing: const Icon(Icons.play_circle_fill_rounded,
                             size: 20, color: AppColors.medicineCareColor),
@@ -367,9 +400,10 @@ class SettingsPage extends StatelessWidget {
                           await NativeAlarmBridge().scheduleAlarm(
                             id: 999991,
                             medicineId: 'test-alarm-diag',
-                            medicineName: 'Paracetamol',
-                            dosage: '650 mg',
-                            mealInstruction: 'After Food',
+                            medicineName:
+                                AppStrings.sampleMedicineParacetamol.trSafe(),
+                            dosage: AppStrings.sampleDosage650mg.trSafe(),
+                            mealInstruction: AppStrings.mealAfterFood.trSafe(),
                             doseTime: timeStr,
                             triggerDateTime: triggerTime,
                             snoozeMinutes: 5,
@@ -380,7 +414,7 @@ class SettingsPage extends StatelessWidget {
                           if (context.mounted) {
                             showToast(
                               context,
-                              'Alarm scheduled for 3s from now! Lock phone or wait.',
+                              AppStrings.testAlarmScheduledToast.trSafe(),
                               icon: Icons.alarm_on_rounded,
                               type: ToastType.success,
                             );
@@ -389,27 +423,49 @@ class SettingsPage extends StatelessWidget {
                       ),
                       const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(Icons.dark_mode_outlined,
-                            color: AppColors.vaultColor),
-                        title: const Text(
-                          'Appearance / Theme',
-                          style: TextStyle(
+                        leading: const Icon(Icons.translate_rounded,
+                            color: AppColors.primary),
+                        title: Text(
+                          AppStrings.language.trSafe(),
+                          style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
-                          state.themeMode.name.toUpperCase(),
+                          currentLanguage.languageName,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.push(AppRoutes.language),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.dark_mode_outlined,
+                            color: AppColors.vaultColor),
+                        title: Text(
+                          AppStrings.appearanceTheme.trSafe(),
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          _themeLabel(state.themeMode),
                           style: const TextStyle(fontSize: 12),
                         ),
                         trailing: DropdownButton<ThemeMode>(
                           value: state.themeMode,
                           underline: const SizedBox.shrink(),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
-                                value: ThemeMode.system, child: Text('System')),
+                              value: ThemeMode.system,
+                              child: Text(AppStrings.themeSystem.trSafe()),
+                            ),
                             DropdownMenuItem(
-                                value: ThemeMode.light, child: Text('Light')),
+                              value: ThemeMode.light,
+                              child: Text(AppStrings.themeLight.trSafe()),
+                            ),
                             DropdownMenuItem(
-                                value: ThemeMode.dark, child: Text('Dark')),
+                              value: ThemeMode.dark,
+                              child: Text(AppStrings.themeDark.trSafe()),
+                            ),
                           ],
                           onChanged: (val) {
                             if (val != null) cubit.setThemeMode(val);
@@ -425,7 +481,7 @@ class SettingsPage extends StatelessWidget {
 
               // 5. Data Security & Backup Section
               Text(
-                'Security & Backups',
+                AppStrings.securityAndBackups.trSafe(),
                 style: AppText.h3.copyWith(fontSize: 16),
               ),
               const SizedBox(height: 8),
@@ -441,15 +497,19 @@ class SettingsPage extends StatelessWidget {
                   child: ListTile(
                     leading: const Icon(Icons.lock_reset_rounded,
                         color: AppColors.safeGreen),
-                    title: const Text(
-                      'Backup & Restore (.kmb)',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    title: Text(
+                      AppStrings.backupRestoreKmb.trSafe(),
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
                       state.lastBackupDate != null
-                          ? 'Last backup: ${AppDateUtils.formatDisplay(DateTime.tryParse(state.lastBackupDate!))}'
-                          : 'No backup created yet',
+                          ? AppStrings.lastBackupDate.trSafe({
+                              'date': AppDateUtils.formatDisplay(
+                                DateTime.tryParse(state.lastBackupDate!),
+                              ),
+                            })
+                          : AppStrings.noBackupYet.trSafe(),
                       style: const TextStyle(fontSize: 12),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
@@ -473,11 +533,23 @@ class SettingsPage extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: 12),
-          Text(label, style: AppText.bodyMedium),
-          const Spacer(),
-          Text(
-            value,
-            style: AppText.h3.copyWith(fontSize: 15),
+          Expanded(
+            child: Text(
+              label,
+              style: AppText.bodyMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.h3.copyWith(fontSize: 15),
+            ),
           ),
         ],
       ),

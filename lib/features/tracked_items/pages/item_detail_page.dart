@@ -6,6 +6,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/storage/file_path_resolver.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/widgets/widgets.dart';
@@ -31,7 +32,7 @@ class ItemDetailPage extends StatelessWidget {
         if (!context.mounted) return;
         showToast(
           context,
-          'Document file not found on device storage',
+          AppStrings.docNotFoundDevice.trSafe(),
           icon: Icons.error_outline_rounded,
           type: ToastType.error,
         );
@@ -40,7 +41,7 @@ class ItemDetailPage extends StatelessWidget {
       if (!context.mounted) return;
       showToast(
         context,
-        'Error opening file: $e',
+        AppStrings.errorOpeningFile.trSafe({'error': '$e'}),
         icon: Icons.error_outline_rounded,
         type: ToastType.error,
       );
@@ -51,23 +52,29 @@ class ItemDetailPage extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete this item?'),
-        content: const Text(
-          'This will remove this item and cancel all upcoming reminder alerts. Associated documents will be kept in your vault.',
-        ),
+        title: Text(AppStrings.deleteThisItem.trSafe()),
+        content: Text(AppStrings.deleteItemWarning.trSafe()),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppStrings.cancel.trSafe()),
+          ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               context.read<ItemsCubit>().deleteItem(item.id);
-              showToast(context, 'Item deleted',
-                  icon: Icons.delete_sweep_rounded, type: ToastType.info);
+              showToast(
+                context,
+                AppStrings.itemDeletedToast.trSafe(),
+                icon: Icons.delete_sweep_rounded,
+                type: ToastType.info,
+              );
               context.pop();
             },
-            child: const Text('Delete',
-                style: TextStyle(color: AppColors.dangerRed)),
+            child: Text(
+              AppStrings.delete.trSafe(),
+              style: const TextStyle(color: AppColors.dangerRed),
+            ),
           ),
         ],
       ),
@@ -81,13 +88,13 @@ class ItemDetailPage extends StatelessWidget {
     return AppScaffold(
       appBar: KeepRemindAppBar(
         title: item.title,
-        subtitle: '${sub.displayName} Details',
+        subtitle: AppStrings.typeDetailsSub.trSafe({'type': sub.localizedName}),
         showBack: true,
         actions: [
           CircleIconButton(
             icon: Icons.edit_outlined,
             size: 38,
-            tooltip: 'Edit Details',
+            tooltip: AppStrings.editDetails.trSafe(),
             onTap: () => context.push(AppRoutes.addItem, extra: item),
           ),
           const SizedBox(width: 8),
@@ -95,7 +102,7 @@ class ItemDetailPage extends StatelessWidget {
             icon: Icons.delete_outline_rounded,
             size: 38,
             iconColor: AppColors.dangerRed,
-            tooltip: 'Delete',
+            tooltip: AppStrings.delete.trSafe(),
             onTap: () => _confirmDelete(context),
           ),
         ],
@@ -117,11 +124,18 @@ class ItemDetailPage extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(sub.displayName.toUpperCase(),
+                    Expanded(
+                      child: Text(
+                        sub.localizedName.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary)),
+                            color: AppColors.primary),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     StatusChip(status: item.status),
                   ],
                 ),
@@ -140,36 +154,42 @@ class ItemDetailPage extends StatelessWidget {
                     const Icon(Icons.alarm_rounded,
                         color: AppColors.warningOrange, size: 24),
                     const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.subcategory == ItemSubcategory.bill
-                              ? 'Due Date'
-                              : 'Expiry Date',
-                          style: AppText.bodySmall,
-                        ),
-                        Text(
-                          item.targetDate != null
-                              ? AppDateUtils.formatDisplay(item.targetDate)
-                              : 'No date set',
-                          style: AppText.h3,
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.subcategory == ItemSubcategory.bill
+                                ? AppStrings.dueDateLabel.trSafe()
+                                : AppStrings.expiryDateLabel.trSafe(),
+                            style: AppText.bodySmall,
+                          ),
+                          Text(
+                            item.targetDate != null
+                                ? AppDateUtils.formatDisplay(item.targetDate)
+                                : AppStrings.noDateSet.trSafe(),
+                            style: AppText.h3,
+                          ),
+                        ],
                       ),
-                      child: Text(
-                        item.relativeTimeLabel,
-                        style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          item.relativeTimeLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ],
@@ -186,7 +206,7 @@ class ItemDetailPage extends StatelessWidget {
               item.groceryDetails != null ||
               item.warrantyDetails != null ||
               item.subscriptionDetails != null) ...[
-            Text('Details', style: AppText.label),
+            Text(AppStrings.detailsLabel.trSafe(), style: AppText.label),
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(16),
@@ -198,54 +218,64 @@ class ItemDetailPage extends StatelessWidget {
               child: Column(
                 children: [
                   if (item.billDetails != null) ...[
-                    _detailRow('Provider', item.billDetails!.providerName),
+                    _detailRow(AppStrings.providerLabel.trSafe(),
+                        item.billDetails!.providerName),
                     if (item.billDetails!.accountNumber != null)
-                      _detailRow(
-                          'Account No', item.billDetails!.accountNumber!),
+                      _detailRow(AppStrings.accountNoLabel.trSafe(),
+                          item.billDetails!.accountNumber!),
                     if (item.billDetails!.amount != null)
-                      _detailRow('Amount Due',
+                      _detailRow(AppStrings.amountDueLabel.trSafe(),
                           '₹${item.billDetails!.amount!.toStringAsFixed(2)}'),
-                    _detailRow('Payment Status',
-                        item.billDetails!.paymentStatus.toUpperCase()),
+                    _detailRow(
+                      AppStrings.paymentStatusLabel.trSafe(),
+                      item.billDetails!.paymentStatus.toLowerCase() == 'paid'
+                          ? AppStrings.paymentStatusPaid.trSafe()
+                          : AppStrings.pending.trSafe(),
+                    ),
                   ],
                   if (item.insuranceDetails != null) ...[
-                    _detailRow(
-                        'Insurance Company', item.insuranceDetails!.provider),
+                    _detailRow(AppStrings.insuranceCompanyLabel.trSafe(),
+                        item.insuranceDetails!.provider),
                     if (item.insuranceDetails!.policyNumber != null)
-                      _detailRow('Policy Number',
+                      _detailRow(AppStrings.policyNumber.trSafe(),
                           item.insuranceDetails!.policyNumber!),
                     if (item.insuranceDetails!.vehicleNumber != null)
-                      _detailRow('Vehicle Reg No',
+                      _detailRow(AppStrings.vehicleRegNoLabel.trSafe(),
                           item.insuranceDetails!.vehicleNumber!),
                     if (item.insuranceDetails!.premiumAmount != null)
-                      _detailRow('Premium Amount',
+                      _detailRow(AppStrings.premiumAmountLabel.trSafe(),
                           '₹${item.insuranceDetails!.premiumAmount!.toStringAsFixed(2)}'),
                   ],
                   if (item.groceryDetails != null) ...[
                     _detailRow(
-                        'Storage Location',
+                        AppStrings.storageLocation.trSafe(),
                         StorageLocation.fromCode(
                                 item.groceryDetails!.storageLocation)
-                            .label),
-                    _detailRow('Quantity Remaining',
-                        '${item.groceryDetails!.quantityRemaining} ${item.groceryDetails!.quantityUnit}'),
+                            .localizedLabel),
+                    _detailRow(
+                      AppStrings.quantityRemainingLabel.trSafe(),
+                      '${item.groceryDetails!.quantityRemaining} ${item.groceryDetails!.quantityUnit == 'units' ? AppStrings.unitUnits.trSafe() : item.groceryDetails!.quantityUnit}',
+                    ),
                     if (item.groceryDetails!.batchNumber != null)
-                      _detailRow(
-                          'Batch Number', item.groceryDetails!.batchNumber!),
+                      _detailRow(AppStrings.batchNumberLabel.trSafe(),
+                          item.groceryDetails!.batchNumber!),
                   ],
                   if (item.warrantyDetails != null) ...[
                     if (item.warrantyDetails!.seller != null)
-                      _detailRow(
-                          'Store / Seller', item.warrantyDetails!.seller!),
+                      _detailRow(AppStrings.storeSellerLabel.trSafe(),
+                          item.warrantyDetails!.seller!),
                     if (item.warrantyDetails!.purchaseAmount != null)
-                      _detailRow('Purchase Price',
+                      _detailRow(AppStrings.purchasePriceLabel.trSafe(),
                           '₹${item.warrantyDetails!.purchaseAmount!.toStringAsFixed(2)}'),
                   ],
                   if (item.subscriptionDetails != null) ...[
-                    _detailRow('Billing Cycle',
-                        item.subscriptionDetails!.billingCycle.toUpperCase()),
+                    _detailRow(
+                      AppStrings.billingCycleLabel.trSafe(),
+                      _localizedBillingCycle(
+                          item.subscriptionDetails!.billingCycle),
+                    ),
                     if (item.subscriptionDetails!.amount != null)
-                      _detailRow('Price',
+                      _detailRow(AppStrings.priceLabel.trSafe(),
                           '₹${item.subscriptionDetails!.amount!.toStringAsFixed(2)}'),
                   ],
                 ],
@@ -263,7 +293,7 @@ class ItemDetailPage extends StatelessWidget {
                 context.pop();
               },
               icon: const Icon(Icons.check_circle_rounded),
-              label: const Text('Mark as Paid'),
+              label: Text(AppStrings.markAsPaid.trSafe()),
               style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.safeGreen),
             ),
@@ -282,7 +312,11 @@ class ItemDetailPage extends StatelessWidget {
                       context.pop();
                     },
                     icon: const Icon(Icons.check_rounded),
-                    label: const Text('Used / Consumed'),
+                    label: Text(
+                      AppStrings.usedConsumed.trSafe(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.safeGreen),
                   ),
@@ -295,7 +329,11 @@ class ItemDetailPage extends StatelessWidget {
                       context.pop();
                     },
                     icon: const Icon(Icons.delete_outline_rounded),
-                    label: const Text('Discarded'),
+                    label: Text(
+                      AppStrings.discarded.trSafe(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],
@@ -309,7 +347,10 @@ class ItemDetailPage extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: () => context.push(AppRoutes.renewal, extra: item),
               icon: const Icon(Icons.autorenew_rounded),
-              label: const Text('Renew This Policy / Document'),
+              label: Text(
+                AppStrings.renewPolicyDoc.trSafe(),
+                textAlign: TextAlign.center,
+              ),
               style:
                   ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             ),
@@ -317,8 +358,11 @@ class ItemDetailPage extends StatelessWidget {
           ],
 
           // Documents section
-          Text('Attached Documents & Receipts (${item.documents.length})',
-              style: AppText.label),
+          Text(
+            AppStrings.attachedDocsCount
+                .trSafe({'count': '${item.documents.length}'}),
+            style: AppText.label,
+          ),
           const SizedBox(height: 10),
           if (item.documents.isEmpty)
             Container(
@@ -328,8 +372,7 @@ class ItemDetailPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: context.cardBorderColor),
               ),
-              child: const Text(
-                  'No files attached. You can edit this item to attach invoices or certificates.'),
+              child: Text(AppStrings.noFilesAttached.trSafe()),
             )
           else
             ...item.documents.map((doc) {
@@ -363,14 +406,43 @@ class ItemDetailPage extends StatelessWidget {
     );
   }
 
+  String _localizedBillingCycle(String cycle) {
+    switch (cycle.toLowerCase()) {
+      case 'monthly':
+        return AppStrings.billingCycleMonthly.trSafe();
+      case 'yearly':
+        return AppStrings.billingCycleYearly.trSafe();
+      case 'weekly':
+        return AppStrings.billingCycleWeekly.trSafe();
+      case 'quarterly':
+        return AppStrings.billingCycleQuarterly.trSafe();
+      default:
+        return cycle;
+    }
+  }
+
   Widget _detailRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppText.bodyMedium),
-          Text(value, style: AppText.h3),
+          Expanded(
+            child: Text(
+              label,
+              style: AppText.bodyMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              style: AppText.h3,
+              textAlign: TextAlign.end,
+            ),
+          ),
         ],
       ),
     );

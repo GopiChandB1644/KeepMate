@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:crypto/crypto.dart';
+import '../localization/app_strings.dart';
 
 class DocumentIntegrityService {
   const DocumentIntegrityService();
@@ -8,7 +9,7 @@ class DocumentIntegrityService {
   Future<String> calculateFileChecksum(File file) async {
     if (!await file.exists()) {
       throw FileSystemException(
-          'File does not exist for checksum calculation', file.path);
+          AppStrings.checksumFileNotFound.trSafe(), file.path);
     }
     final bytes = await file.readAsBytes();
     return sha256.convert(bytes).toString();

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../cubit/backup_cubit.dart';
@@ -30,35 +31,35 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Protect Your Backup'),
+        title: Text(AppStrings.protectBackupTitle.trSafe()),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Enter a password to encrypt your backup file. You will need this password if you ever restore your data on this or a new phone.',
-            ),
+            Text(AppStrings.protectBackupDesc.trSafe()),
             const SizedBox(height: 16),
             TextField(
               controller: _passwordController,
               obscureText: true,
-              decoration: const InputDecoration(
-                hintText: 'Enter secret password',
-                prefixIcon: Icon(Icons.lock_rounded),
+              decoration: InputDecoration(
+                hintText: AppStrings.enterSecretPassword.trSafe(),
+                prefixIcon: const Icon(Icons.lock_rounded),
               ),
             ),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppStrings.cancel.trSafe()),
+          ),
           ElevatedButton(
             onPressed: () {
               final pwd = _passwordController.text.trim();
               if (pwd.length < 4) {
                 showToast(
                   context,
-                  'Password must be at least 4 characters',
+                  AppStrings.passwordMinChars.trSafe(),
                   icon: Icons.lock_outline_rounded,
                   type: ToastType.warning,
                 );
@@ -67,7 +68,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
               Navigator.pop(ctx);
               context.read<BackupCubit>().createBackup(password: pwd);
             },
-            child: const Text('Create .kmb Backup'),
+            child: Text(AppStrings.createKmbBackup.trSafe()),
           ),
         ],
       ),
@@ -88,26 +89,31 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Unlock Backup'),
+        title: Text(AppStrings.unlockBackupTitle.trSafe()),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Enter the password for ${file.uri.pathSegments.last}:'),
+            Text(
+              AppStrings.enterPasswordForFile
+                  .trSafe({'filename': file.uri.pathSegments.last}),
+            ),
             const SizedBox(height: 14),
             TextField(
               controller: _passwordController,
               obscureText: true,
-              decoration: const InputDecoration(
-                hintText: 'Backup password',
-                prefixIcon: Icon(Icons.lock_open_rounded),
+              decoration: InputDecoration(
+                hintText: AppStrings.backupPasswordHint.trSafe(),
+                prefixIcon: const Icon(Icons.lock_open_rounded),
               ),
             ),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppStrings.cancel.trSafe()),
+          ),
           ElevatedButton(
             onPressed: () {
               final pwd = _passwordController.text.trim();
@@ -116,7 +122,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                   .read<BackupCubit>()
                   .inspectBackupFile(file: file, password: pwd);
             },
-            child: const Text('Inspect & Verify'),
+            child: Text(AppStrings.inspectVerify.trSafe()),
           ),
         ],
       ),
@@ -131,14 +137,12 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Restore Confirmation'),
+        title: Text(AppStrings.restoreConfirmTitle.trSafe()),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'A valid KeepRemind backup was verified! Restoring will sync all items, files, and reschedule your notifications.',
-            ),
+            Text(AppStrings.restoreConfirmDesc.trSafe()),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(12),
@@ -148,10 +152,12 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
               ),
               child: Column(
                 children: [
-                  _infoRow('Items to restore', '${manifest.itemCount}'),
-                  _infoRow('Documents', '${manifest.documentCount}'),
                   _infoRow(
-                      'Created on',
+                      AppStrings.itemsToRestore.trSafe(), '${manifest.itemCount}'),
+                  _infoRow(AppStrings.documentsLabel.trSafe(),
+                      '${manifest.documentCount}'),
+                  _infoRow(
+                      AppStrings.createdOn.trSafe(),
                       AppDateUtils.formatDisplay(
                           DateTime.tryParse(manifest.createdAt))),
                 ],
@@ -165,7 +171,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
               Navigator.pop(ctx);
               context.read<BackupCubit>().resetStatus();
             },
-            child: const Text('Cancel'),
+            child: Text(AppStrings.cancel.trSafe()),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
@@ -173,7 +179,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
               Navigator.pop(ctx);
               context.read<BackupCubit>().confirmRestore();
             },
-            child: const Text('Confirm Restore'),
+            child: Text(AppStrings.confirmRestore.trSafe()),
           ),
         ],
       ),
@@ -186,10 +192,23 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppText.bodySmall),
-          Text(value,
+          Expanded(
+            child: Text(
+              label,
+              style: AppText.bodySmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
               style:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ),
         ],
       ),
     );
@@ -198,9 +217,9 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: const KeepRemindAppBar(
-        title: 'Backup & Restore',
-        subtitle: 'Encrypted export & recovery',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.backupRestoreTitle.trSafe(),
+        subtitle: AppStrings.backupRestoreSub.trSafe(),
         showBack: true,
       ),
       body: BlocConsumer<BackupCubit, BackupState>(
@@ -209,7 +228,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
               state.exportedFile != null) {
             showToast(
               context,
-              '✅ Backup created! You can now share or save it.',
+              AppStrings.backupCreatedToast.trSafe(),
               icon: Icons.shield_rounded,
               type: ToastType.success,
             );
@@ -219,7 +238,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
           } else if (state.status == BackupOperationStatus.restoreSuccess) {
             showToast(
               context,
-              '🎉 Restore complete! All records & documents recovered.',
+              AppStrings.restoreCompleteToast.trSafe(),
               icon: Icons.check_circle_rounded,
               type: ToastType.success,
             );
@@ -266,7 +285,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Local-First Privacy',
+                            AppStrings.localFirstPrivacy.trSafe(),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: context.isDark
@@ -276,7 +295,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'KeepRemind keeps 100% of your documents and data on your phone. To avoid losing data if you change phones, create an encrypted backup regularly.',
+                            AppStrings.localFirstPrivacyDesc.trSafe(),
                             style: AppText.bodySmall.copyWith(
                               color: context.isDark
                                   ? const Color(0xFFFDE68A)
@@ -299,10 +318,10 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                 Center(
                   child: Text(
                     state.status == BackupOperationStatus.exporting
-                        ? 'Creating encrypted .kmb backup...'
+                        ? AppStrings.creatingBackup.trSafe()
                         : state.status == BackupOperationStatus.restoring
-                            ? 'Restoring records and files...'
-                            : 'Inspecting backup...',
+                            ? AppStrings.restoringFiles.trSafe()
+                            : AppStrings.inspectingBackup.trSafe(),
                     style: AppText.bodyMedium,
                   ),
                 ),
@@ -320,17 +339,17 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Create New Backup', style: AppText.h3),
+                    Text(AppStrings.createNewBackup.trSafe(), style: AppText.h3),
                     const SizedBox(height: 6),
                     Text(
-                      'Packs all items, receipts, and photos into a password-protected .kmb file. You can email it to yourself or save to Google Drive.',
+                      AppStrings.createNewBackupDesc.trSafe(),
                       style: AppText.bodySmall,
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       onPressed: isBusy ? null : _showCreateBackupDialog,
                       icon: const Icon(Icons.archive_rounded),
-                      label: const Text('Create Encrypted Backup'),
+                      label: Text(AppStrings.createEncryptedBackup.trSafe()),
                       style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary),
                     ),
@@ -341,7 +360,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                             .read<BackupCubit>()
                             .shareBackup(state.exportedFile!),
                         icon: const Icon(Icons.share_rounded),
-                        label: const Text('Share / Save Last Backup File'),
+                        label: Text(AppStrings.shareLastBackup.trSafe()),
                       ),
                     ],
                   ],
@@ -361,17 +380,18 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Restore from Backup', style: AppText.h3),
+                    Text(AppStrings.restoreFromBackup.trSafe(),
+                        style: AppText.h3),
                     const SizedBox(height: 6),
                     Text(
-                      'Select a .kmb file from your device to recover all items and documents.',
+                      AppStrings.restoreFromBackupDesc.trSafe(),
                       style: AppText.bodySmall,
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       onPressed: isBusy ? null : _pickAndRestore,
                       icon: const Icon(Icons.unarchive_rounded),
-                      label: const Text('Select .kmb File to Restore'),
+                      label: Text(AppStrings.selectKmbFile.trSafe()),
                       style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.secondary),
                     ),
@@ -381,7 +401,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
 
               const SizedBox(height: 24),
 
-              Text('Backup History', style: AppText.h3),
+              Text(AppStrings.backupHistory.trSafe(), style: AppText.h3),
               const SizedBox(height: 10),
 
               if (state.history.isEmpty)
@@ -392,7 +412,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: context.cardBorderColor),
                   ),
-                  child: const Text('No backups recorded yet on this device.'),
+                  child: Text(AppStrings.noBackupsRecorded.trSafe()),
                 )
               else
                 ...state.history.map((record) {
@@ -406,8 +426,11 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                     child: ListTile(
                       leading: const Icon(Icons.check_circle_rounded,
                           color: AppColors.safeGreen),
-                      title:
-                          Text('Backup ${record.backupId.substring(0, 8)}...'),
+                      title: Text(
+                        AppStrings.backupItemTitle.trSafe({
+                          'id': record.backupId.substring(0, 8),
+                        }),
+                      ),
                       subtitle: Text(
                         '${(record.fileSize / 1024).toStringAsFixed(1)} KB • ${AppDateUtils.formatDisplay(DateTime.tryParse(record.createdAt))}',
                       ),
@@ -418,9 +441,9 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
                           color: AppColors.safeGreen.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
-                          'Encrypted',
-                          style: TextStyle(
+                        child: Text(
+                          AppStrings.encryptedBadge.trSafe(),
+                          style: const TextStyle(
                               fontSize: 11,
                               color: AppColors.safeGreen,
                               fontWeight: FontWeight.bold),

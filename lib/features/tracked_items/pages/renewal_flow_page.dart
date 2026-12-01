@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../cubit/items_cubit.dart';
@@ -85,7 +86,7 @@ class _RenewalFlowPageState extends State<RenewalFlowPage> {
     if (mounted) {
       showToast(
         context,
-        '🎉 Successfully renewed! Previous record safely archived.',
+        AppStrings.renewSuccessToast.trSafe(),
         icon: Icons.celebration_rounded,
         type: ToastType.success,
       );
@@ -97,7 +98,7 @@ class _RenewalFlowPageState extends State<RenewalFlowPage> {
   Widget build(BuildContext context) {
     return AppScaffold(
       appBar: KeepRemindAppBar(
-        title: 'Renew / Pay',
+        title: AppStrings.renewPayTitle.trSafe(),
         subtitle: widget.item.title,
         showBack: true,
       ),
@@ -122,7 +123,7 @@ class _RenewalFlowPageState extends State<RenewalFlowPage> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(
-                        'Your old records & documents remain safely saved in history. A fresh active cycle will be created.',
+                        AppStrings.renewInfoDesc.trSafe(),
                         style: AppText.bodyMedium,
                       ),
                     ),
@@ -130,7 +131,8 @@ class _RenewalFlowPageState extends State<RenewalFlowPage> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text('New Expiry / Validity Date *', style: AppText.label),
+              Text(AppStrings.newExpiryValidityDate.trSafe(),
+                  style: AppText.label),
               const SizedBox(height: 8),
               InkWell(
                 onTap: _pickDate,
@@ -148,35 +150,41 @@ class _RenewalFlowPageState extends State<RenewalFlowPage> {
                       const Icon(Icons.event_available_rounded,
                           color: AppColors.primary),
                       const SizedBox(width: 12),
-                      Text(
-                        _newExpiryDate != null
-                            ? AppDateUtils.formatDisplay(_newExpiryDate)
-                            : 'Select date',
-                        style: AppText.bodyLarge,
+                      Expanded(
+                        child: Text(
+                          _newExpiryDate != null
+                              ? AppDateUtils.formatDisplay(_newExpiryDate)
+                              : AppStrings.selectDate.trSafe(),
+                          style: AppText.bodyLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       const Icon(Icons.arrow_drop_down_rounded),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-              Text('New Policy / Certificate / Document No',
-                  style: AppText.label),
+              Text(AppStrings.newDocNoLabel.trSafe(), style: AppText.label),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _docNumberController,
-                decoration:
-                    const InputDecoration(hintText: 'e.g. POL-2027-8910'),
+                decoration: InputDecoration(
+                  hintText: AppStrings.hintRenewalDocNumber.trSafe(),
+                ),
               ),
               const SizedBox(height: 20),
-              Text('Renewal Fee / Premium Amount (₹)', style: AppText.label),
+              Text(AppStrings.renewalFeeLabel.trSafe(), style: AppText.label),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _amountController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(hintText: 'e.g. 5200'),
+                decoration: InputDecoration(
+                  hintText: AppStrings.hintRenewalFee.trSafe(),
+                ),
               ),
               const SizedBox(height: 32),
               ElevatedButton(
@@ -191,9 +199,11 @@ class _RenewalFlowPageState extends State<RenewalFlowPage> {
                         width: 22,
                         child: CircularProgressIndicator(
                             color: Colors.white, strokeWidth: 2.5))
-                    : const Text('Confirm Renewal',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    : Text(
+                        AppStrings.confirmRenewal.trSafe(),
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
               ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/router/app_routes.dart';
 import '../../core/design_system/app_colors.dart';
 import '../../core/design_system/app_text.dart';
+import '../../core/localization/app_strings.dart';
 
 /// Clean circular icon button matching movonride_driver design.
 class CircleIconButton extends StatelessWidget {
@@ -152,7 +153,7 @@ class KeepRemindAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ] else if (shouldShowBack) ...[
                   CircleIconButton(
                     icon: Icons.arrow_back_rounded,
-                    tooltip: 'Back',
+                    tooltip: AppStrings.back.trSafe(),
                     onTap: () => _handleBack(context),
                   ),
                   const SizedBox(width: 12),

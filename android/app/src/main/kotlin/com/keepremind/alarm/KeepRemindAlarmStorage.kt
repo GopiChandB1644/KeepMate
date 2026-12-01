@@ -13,6 +13,7 @@ class KeepRemindAlarmStorage(context: Context) {
         private const val PREFS_NAME = "keepremind_alarm_storage"
         private const val KEY_ALARMS = "active_alarms"
         private const val KEY_PENDING_ACTIONS = "pending_actions"
+        private const val KEY_ALARM_STRINGS = "alarm_localized_strings"
     }
 
     private val prefs: SharedPreferences =
@@ -135,5 +136,30 @@ class KeepRemindAlarmStorage(context: Context) {
             jsonArray.put(obj)
         }
         prefs.edit().putString(KEY_PENDING_ACTIONS, jsonArray.toString()).commit()
+    }
+
+    @Synchronized
+    fun saveAlarmStrings(strings: Map<String, String>) {
+        val obj = JSONObject()
+        for ((k, v) in strings) {
+            obj.put(k, v)
+        }
+        prefs.edit().putString(KEY_ALARM_STRINGS, obj.toString()).commit()
+    }
+
+    @Synchronized
+    fun getAlarmString(key: String, defaultValue: String): String {
+        val jsonStr = prefs.getString(KEY_ALARM_STRINGS, null) ?: return defaultValue
+        return try {
+            val obj = JSONObject(jsonStr)
+            if (obj.has(key)) {
+                val value = obj.optString(key, defaultValue)
+                if (value.isNotEmpty()) value else defaultValue
+            } else {
+                defaultValue
+            }
+        } catch (_: Exception) {
+            defaultValue
+        }
     }
 }

@@ -1,5 +1,6 @@
 import '../database/app_database.dart';
 import '../enums/item_enums.dart';
+import '../localization/app_strings.dart';
 import '../utils/date_utils.dart';
 import 'notification_id_generator.dart';
 import 'notification_service.dart';
@@ -74,16 +75,19 @@ class ReminderScheduler {
         }
       }
 
-      final offsetText = offset == 0
-          ? 'is due today!'
+      final body = offset == 0
+          ? AppStrings.reminderDueTodayBody.trSafe({'title': item.title})
           : offset == 1
-              ? 'is due tomorrow!'
-              : 'is due in $offset days!';
+              ? AppStrings.reminderDueTomorrowBody.trSafe({'title': item.title})
+              : AppStrings.reminderDueInDaysBody.trSafe({
+                  'title': item.title,
+                  'days': '$offset',
+                });
 
       await notificationService.scheduleNotification(
         id: notifId,
-        title: '⚠️ KeepRemind: ${item.title}',
-        body: '${item.title} $offsetText Please check and take action.',
+        title: AppStrings.reminderTitleFormat.trSafe({'title': item.title}),
+        body: body,
         scheduledDate: triggerAt,
         payload: item.id,
       );

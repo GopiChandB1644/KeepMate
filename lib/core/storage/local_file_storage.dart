@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import '../errors/app_exceptions.dart';
+import '../localization/app_strings.dart';
 import 'document_integrity_service.dart';
 import 'file_path_resolver.dart';
 
@@ -18,7 +19,7 @@ class LocalFileStorage {
     String? preferredSubfolder,
   }) async {
     if (!await sourceFile.exists()) {
-      throw const StorageException('Source file does not exist');
+      throw StorageException(AppStrings.sourceFileNotFound.trSafe());
     }
 
     final ext = p.extension(sourceFile.path);

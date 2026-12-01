@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../domain/repositories/item_repository.dart';
 import 'items_state.dart';
 
@@ -75,7 +76,9 @@ class ItemsCubit extends Cubit<ItemsState> {
         reminderTime: reminderTime,
       );
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Failed to add item: $e'));
+      emit(state.copyWith(
+        errorMessage: AppStrings.addItemError.trSafe({'error': '$e'}),
+      ));
     }
   }
 
@@ -107,7 +110,9 @@ class ItemsCubit extends Cubit<ItemsState> {
         reminderTime: reminderTime,
       );
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Failed to update item: $e'));
+      emit(state.copyWith(
+        errorMessage: AppStrings.updateItemError.trSafe({'error': '$e'}),
+      ));
     }
   }
 
@@ -115,7 +120,9 @@ class ItemsCubit extends Cubit<ItemsState> {
     try {
       await repository.deleteItem(id);
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Failed to delete: $e'));
+      emit(state.copyWith(
+        errorMessage: AppStrings.deleteError.trSafe({'error': '$e'}),
+      ));
     }
   }
 
@@ -148,7 +155,9 @@ class ItemsCubit extends Cubit<ItemsState> {
       );
       return newId;
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Failed to renew: $e'));
+      emit(state.copyWith(
+        errorMessage: AppStrings.renewItemError.trSafe({'error': '$e'}),
+      ));
       return null;
     }
   }

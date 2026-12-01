@@ -103,14 +103,19 @@ class ItemSummaryCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            item.subcategory.displayName,
+                            item.subcategory.localizedName,
                             style: AppText.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 8),
-                    StatusChip(status: item.status),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 150),
+                      child: StatusChip(status: item.status),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -119,51 +124,66 @@ class ItemSummaryCard extends StatelessWidget {
                   color: context.cardBorderColor.withValues(alpha: 0.6),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.event_rounded,
-                          size: 15,
-                          color: isUrgent
-                              ? AppColors.dangerRed
-                              : AppColors.textMuted,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          item.relativeTimeLabel,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.event_rounded,
+                            size: 15,
                             color: isUrgent
                                 ? AppColors.dangerRed
-                                : AppColors.textSecondary,
+                                : AppColors.textMuted,
                           ),
-                        ),
-                      ],
-                    ),
-                    if (onQuickAction != null && quickActionLabel != null)
-                      TextButton.icon(
-                        onPressed: onQuickAction,
-                        icon: const Icon(Icons.check_circle_outline_rounded,
-                            size: 15),
-                        label: Text(quickActionLabel!),
-                        style: TextButton.styleFrom(
-                          foregroundColor: isUrgent
-                              ? AppColors.dangerRed
-                              : AppColors.primary,
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          textStyle: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              item.relativeTimeLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: isUrgent
+                                    ? AppColors.dangerRed
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                  ],
+                      if (onQuickAction != null && quickActionLabel != null)
+                        TextButton.icon(
+                          onPressed: onQuickAction,
+                          icon: const Icon(Icons.check_circle_outline_rounded,
+                              size: 15),
+                          label: Text(
+                            quickActionLabel!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: isUrgent
+                                ? AppColors.dangerRed
+                                : AppColors.primary,
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            textStyle: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),

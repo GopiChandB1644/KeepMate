@@ -11,6 +11,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/notifications/reminder_scheduler.dart';
 import '../../../../core/storage/local_file_storage.dart';
 import '../../../../core/utils/date_utils.dart';
@@ -222,132 +223,133 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
   String get _appBarTitle {
     if (widget.existingItem != null) {
-      return 'Edit ${_selectedSubcategory.displayName}';
+      return AppStrings.editSubTitle
+          .trSafe({'type': _selectedSubcategory.localizedName});
     }
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
-        return 'Add Bill / Receipt';
+        return AppStrings.addBillReceiptTitle.trSafe();
       case ItemSubcategory.warranty:
-        return 'Add Warranty';
+        return AppStrings.addWarrantyTitle.trSafe();
       case ItemSubcategory.subscription:
-        return 'Add Subscription';
+        return AppStrings.addSubscriptionTitle.trSafe();
       case ItemSubcategory.insurance:
-        return 'Add Insurance Policy';
+        return AppStrings.addInsuranceTitle.trSafe();
       case ItemSubcategory.purchase:
-        return 'Add Purchase / Invoice';
+        return AppStrings.addPurchaseTitle.trSafe();
       case ItemSubcategory.grocery:
-        return 'Add Food / Grocery';
+        return AppStrings.addGroceryTitle.trSafe();
       case ItemSubcategory.document:
-        return 'Add Official Document';
+        return AppStrings.addDocumentTitle.trSafe();
     }
   }
 
   String get _appBarSubtitle {
     if (widget.existingItem != null) {
-      return 'Update details & reminders';
+      return AppStrings.updateDetailsReminders.trSafe();
     }
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
-        return 'Scan bill or enter payment due date';
+        return AppStrings.subBillPrompt.trSafe();
       case ItemSubcategory.warranty:
-        return 'Scan receipt or enter warranty details';
+        return AppStrings.subWarrantyPrompt.trSafe();
       case ItemSubcategory.subscription:
-        return 'Track recurring payments & renewal date';
+        return AppStrings.subSubscriptionPrompt.trSafe();
       case ItemSubcategory.insurance:
-        return 'Scan policy or enter coverage expiry';
+        return AppStrings.subInsurancePrompt.trSafe();
       case ItemSubcategory.purchase:
-        return 'Save purchase proof & return deadline';
+        return AppStrings.subPurchasePrompt.trSafe();
       case ItemSubcategory.grocery:
-        return 'Track food expiry & storage location';
+        return AppStrings.subGroceryPrompt.trSafe();
       case ItemSubcategory.document:
-        return 'Scan official ID or document validity';
+        return AppStrings.subDocumentPrompt.trSafe();
     }
   }
 
   String get _scanBannerTitle {
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
-        return 'Have a bill or receipt?';
+        return AppStrings.bannerBillTitle.trSafe();
       case ItemSubcategory.warranty:
-        return 'Have an invoice or warranty card?';
+        return AppStrings.bannerWarrantyTitle.trSafe();
       case ItemSubcategory.subscription:
-        return 'Have a subscription invoice?';
+        return AppStrings.bannerSubscriptionTitle.trSafe();
       case ItemSubcategory.insurance:
-        return 'Have a policy document or card?';
+        return AppStrings.bannerInsuranceTitle.trSafe();
       case ItemSubcategory.purchase:
-        return 'Have a store receipt or invoice?';
+        return AppStrings.bannerPurchaseTitle.trSafe();
       case ItemSubcategory.grocery:
-        return 'Have a grocery label or receipt?';
+        return AppStrings.bannerGroceryTitle.trSafe();
       case ItemSubcategory.document:
-        return 'Have your document or card?';
+        return AppStrings.bannerDocumentTitle.trSafe();
     }
   }
 
   String get _scanBannerSubtitle {
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
-        return 'Snap photo or upload PDF to auto-fill due date & amount';
+        return AppStrings.bannerBillSub.trSafe();
       case ItemSubcategory.warranty:
-        return 'Snap photo or upload invoice to auto-fill warranty dates';
+        return AppStrings.bannerWarrantySub.trSafe();
       case ItemSubcategory.subscription:
-        return 'Snap receipt to auto-fill service & renewal date';
+        return AppStrings.bannerSubscriptionSub.trSafe();
       case ItemSubcategory.insurance:
-        return 'Snap photo or upload PDF to auto-fill policy details';
+        return AppStrings.bannerInsuranceSub.trSafe();
       case ItemSubcategory.purchase:
-        return 'Snap receipt to auto-fill store & purchase price';
+        return AppStrings.bannerPurchaseSub.trSafe();
       case ItemSubcategory.grocery:
-        return 'Snap package label to read product & expiry date';
+        return AppStrings.bannerGrocerySub.trSafe();
       case ItemSubcategory.document:
-        return 'Snap DL, RC, or Passport to auto-fill ID numbers & dates';
+        return AppStrings.bannerDocumentSub.trSafe();
     }
   }
 
   String get _titleFieldLabel {
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
-        return 'Bill Name *';
+        return AppStrings.labelBillName.trSafe();
       case ItemSubcategory.warranty:
-        return 'Product / Item Name *';
+        return AppStrings.labelProductItemName.trSafe();
       case ItemSubcategory.subscription:
-        return 'Service / Platform Name *';
+        return AppStrings.labelServiceName.trSafe();
       case ItemSubcategory.insurance:
-        return 'Policy / Plan Name *';
+        return AppStrings.labelPolicyName.trSafe();
       case ItemSubcategory.purchase:
-        return 'Product / Store Name *';
+        return AppStrings.labelProductStoreName.trSafe();
       case ItemSubcategory.grocery:
-        return 'Food / Item Name *';
+        return AppStrings.labelFoodItemName.trSafe();
       case ItemSubcategory.document:
-        return 'Document Name *';
+        return AppStrings.labelDocumentName.trSafe();
     }
   }
 
   String get _titleFieldHint {
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
-        return 'e.g. Electricity Bill, WiFi, Water';
+        return AppStrings.hintBillName.trSafe();
       case ItemSubcategory.warranty:
-        return 'e.g. MacBook Pro, Samsung TV, Refrigerator';
+        return AppStrings.hintWarrantyName.trSafe();
       case ItemSubcategory.subscription:
-        return 'e.g. Netflix, Spotify, Gym Membership';
+        return AppStrings.hintSubscriptionName.trSafe();
       case ItemSubcategory.insurance:
-        return 'e.g. Car Insurance, Family Health Plan';
+        return AppStrings.hintInsuranceName.trSafe();
       case ItemSubcategory.purchase:
-        return 'e.g. Nike Shoes, Wireless Earbuds';
+        return AppStrings.hintPurchaseName.trSafe();
       case ItemSubcategory.grocery:
-        return 'e.g. Fresh Milk, Brown Bread, Tomatoes';
+        return AppStrings.hintGroceryName.trSafe();
       case ItemSubcategory.document:
-        return 'e.g. Driving Licence, Vehicle RC, Passport';
+        return AppStrings.hintDocumentName.trSafe();
     }
   }
 
   String get _targetDateFieldLabel {
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
-        return 'Payment Due Date *';
+        return AppStrings.paymentDueDateReq.trSafe();
       case ItemSubcategory.subscription:
-        return 'Next Payment Date *';
+        return AppStrings.nextPaymentDateReq.trSafe();
       default:
-        return 'Expiry Date *';
+        return AppStrings.expiryDateReq.trSafe();
     }
   }
 
@@ -355,31 +357,31 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     switch (_selectedSubcategory) {
       case ItemSubcategory.grocery:
         return [
-          {'label': 'Tomorrow', 'days': 1},
-          {'label': 'In 3 Days', 'days': 3},
-          {'label': 'In 1 Week', 'days': 7},
-          {'label': 'In 2 Weeks', 'days': 14},
-          {'label': 'In 1 Month', 'days': 30},
+          {'label': AppStrings.presetTomorrow.trSafe(), 'days': 1},
+          {'label': AppStrings.presetIn3Days.trSafe(), 'days': 3},
+          {'label': AppStrings.presetIn1Week.trSafe(), 'days': 7},
+          {'label': AppStrings.presetIn2Weeks.trSafe(), 'days': 14},
+          {'label': AppStrings.presetIn1Month.trSafe(), 'days': 30},
         ];
       case ItemSubcategory.bill:
       case ItemSubcategory.subscription:
         return [
-          {'label': 'Tomorrow', 'days': 1},
-          {'label': 'In 3 Days', 'days': 3},
-          {'label': 'In 1 Week', 'days': 7},
-          {'label': 'In 15 Days', 'days': 15},
-          {'label': 'In 1 Month', 'days': 30},
+          {'label': AppStrings.presetTomorrow.trSafe(), 'days': 1},
+          {'label': AppStrings.presetIn3Days.trSafe(), 'days': 3},
+          {'label': AppStrings.presetIn1Week.trSafe(), 'days': 7},
+          {'label': AppStrings.presetIn15Days.trSafe(), 'days': 15},
+          {'label': AppStrings.presetIn1Month.trSafe(), 'days': 30},
         ];
       case ItemSubcategory.warranty:
       case ItemSubcategory.insurance:
       case ItemSubcategory.document:
       case ItemSubcategory.purchase:
         return [
-          {'label': 'In 6 Months', 'days': 180},
-          {'label': 'In 1 Year', 'days': 365},
-          {'label': 'In 2 Years', 'days': 730},
-          {'label': 'In 3 Years', 'days': 1095},
-          {'label': 'In 5 Years', 'days': 1825},
+          {'label': AppStrings.presetIn6Months.trSafe(), 'days': 180},
+          {'label': AppStrings.presetIn1Year.trSafe(), 'days': 365},
+          {'label': AppStrings.presetIn2Years.trSafe(), 'days': 730},
+          {'label': AppStrings.presetIn3Years.trSafe(), 'days': 1095},
+          {'label': AppStrings.presetIn5Years.trSafe(), 'days': 1825},
         ];
     }
   }
@@ -421,14 +423,13 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Attach Photo or Document', style: AppText.h3),
+              Text(AppStrings.attachPhotoOrDoc.trSafe(), style: AppText.h3),
               const SizedBox(height: 16),
               ListTile(
                 leading: const Icon(Icons.camera_alt_rounded,
                     color: AppColors.primary),
-                title: const Text('Take a Photo'),
-                subtitle:
-                    const Text('Capture document, bill, or item with camera'),
+                title: Text(AppStrings.takeAPhoto.trSafe()),
+                subtitle: Text(AppStrings.captureDocBillItem.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final picker = ImagePicker();
@@ -448,8 +449,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
               ListTile(
                 leading: const Icon(Icons.photo_library_rounded,
                     color: AppColors.secondary),
-                title: const Text('Choose from Gallery'),
-                subtitle: const Text('Select photo from gallery'),
+                title: Text(AppStrings.choosePhotoGalleryShort.trSafe()),
+                subtitle: Text(AppStrings.selectPhotoGallery.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final picker = ImagePicker();
@@ -469,8 +470,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
               ListTile(
                 leading: const Icon(Icons.picture_as_pdf_rounded,
                     color: AppColors.dangerRed),
-                title: const Text('Upload PDF Document'),
-                subtitle: const Text('Select PDF bill, receipt, or policy'),
+                title: Text(AppStrings.uploadPdfDocument.trSafe()),
+                subtitle: Text(AppStrings.selectPdfBillPolicy.trSafe()),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final result = await FilePicker.platform.pickFiles(
@@ -523,7 +524,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
     showToast(
       context,
-      'Reading document & extracting details...',
+      AppStrings.readingDocToast.trSafe(),
       icon: Icons.document_scanner_rounded,
       type: ToastType.info,
       duration: const Duration(seconds: 4),
@@ -540,7 +541,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
         });
         showToast(
           context,
-          'Document attached. No readable text found — please enter details manually.',
+          AppStrings.noReadableTextToast.trSafe(),
           icon: Icons.info_outline_rounded,
           type: ToastType.warning,
         );
@@ -588,7 +589,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
       if (parsed.detectedFields.isNotEmpty) {
         showToast(
           context,
-          '✨ Auto-filled: ${parsed.detectedFields.join(', ')}',
+          AppStrings.autoFilledToast
+              .trSafe({'fields': parsed.detectedFields.join(', ')}),
           icon: Icons.auto_awesome_rounded,
           type: ToastType.success,
           duration: const Duration(seconds: 5),
@@ -596,7 +598,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
       } else {
         showToast(
           context,
-          'Document attached. Please review and fill details.',
+          AppStrings.docAttachedReviewToast.trSafe(),
           icon: Icons.check_circle_outline_rounded,
           type: ToastType.info,
         );
@@ -609,7 +611,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
         });
         showToast(
           context,
-          'Document attached. (Extraction note: $e)',
+          AppStrings.docAttachedExtractionNote.trSafe({'error': '$e'}),
           icon: Icons.error_outline_rounded,
           type: ToastType.warning,
         );
@@ -658,7 +660,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     if (_selectedTargetDate == null) {
       showToast(
         context,
-        'Please select an expiry or due date',
+        AppStrings.selectExpiryOrDueToast.trSafe(),
         icon: Icons.event_busy_rounded,
         type: ToastType.warning,
       );
@@ -735,7 +737,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
         insurance = InsuranceDetailsCompanion(
           itemId: drift.Value(itemId),
           provider: drift.Value(_providerOrSellerController.text.trim().isEmpty
-              ? 'Insurance Provider'
+              ? AppStrings.defaultInsuranceProvider.trSafe()
               : _providerOrSellerController.text.trim()),
           policyNumber: drift.Value(_docNumberController.text.trim().isEmpty
               ? null
@@ -850,8 +852,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
       showToast(
         context,
         widget.existingItem != null
-            ? 'Item updated successfully!'
-            : 'Item saved successfully!',
+            ? AppStrings.itemUpdatedToast.trSafe()
+            : AppStrings.itemSavedToast.trSafe(),
         icon: Icons.check_circle_rounded,
         type: ToastType.success,
       );
@@ -902,7 +904,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _categoryForSubcategory.displayName.toUpperCase(),
+                            _categoryForSubcategory.localizedName.toUpperCase(),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
@@ -912,7 +914,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            _selectedSubcategory.displayName,
+                            _selectedSubcategory.localizedName,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
@@ -924,7 +926,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                     ),
                     if (!isEditing)
                       PopupMenuButton<ItemSubcategory>(
-                        tooltip: 'Change Type',
+                        tooltip: AppStrings.changeType.trSafe(),
                         icon: Icon(Icons.swap_horiz_rounded,
                             color: _categoryThemeColor),
                         onSelected: _onSubcategoryChanged,
@@ -940,7 +942,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                                   else
                                     const SizedBox(width: 16),
                                   const SizedBox(width: 8),
-                                  Text(sub.displayName),
+                                  Flexible(child: Text(sub.localizedName)),
                                 ],
                               ),
                             );
@@ -996,10 +998,13 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Scan',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold)),
+                          : Text(
+                              AppStrings.scan.trSafe(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _categoryThemeColor,
                         padding: const EdgeInsets.symmetric(
@@ -1023,16 +1028,16 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                         color: AppColors.primary.withValues(alpha: 0.25)),
                   ),
                   child: Row(
-                    children: const [
-                      SizedBox(
+                    children: [
+                      const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2)),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Reading document and auto-filling form details...',
-                          style: TextStyle(
+                          AppStrings.readingAutoFilling.trSafe(),
+                          style: const TextStyle(
                               fontSize: 13, fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -1071,7 +1076,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   hintText: _titleFieldHint,
                 ),
                 validator: (val) => val == null || val.trim().isEmpty
-                    ? 'Please enter a name'
+                    ? AppStrings.pleaseEnterName.trSafe()
                     : null,
               ),
 
@@ -1081,15 +1086,28 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(_targetDateFieldLabel, style: AppText.label),
-                  if (_selectedTargetDate != null)
-                    Text(
-                      AppDateUtils.getRelativeTimeLabel(_selectedTargetDate),
-                      style: TextStyle(
-                          color: _categoryThemeColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13),
+                  Expanded(
+                    child: Text(
+                      _targetDateFieldLabel,
+                      style: AppText.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                  ),
+                  if (_selectedTargetDate != null) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        AppDateUtils.getRelativeTimeLabel(_selectedTargetDate),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: _categoryThemeColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13),
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 6),
@@ -1109,13 +1127,17 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                       Icon(Icons.calendar_month_rounded,
                           color: _categoryThemeColor),
                       const SizedBox(width: 12),
-                      Text(
-                        _selectedTargetDate != null
-                            ? AppDateUtils.formatDisplay(_selectedTargetDate)
-                            : 'Select date from calendar',
-                        style: AppText.bodyLarge,
+                      Expanded(
+                        child: Text(
+                          _selectedTargetDate != null
+                              ? AppDateUtils.formatDisplay(_selectedTargetDate)
+                              : AppStrings.selectDateFromCalendar.trSafe(),
+                          style: AppText.bodyLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       const Icon(Icons.arrow_drop_down_rounded),
                     ],
                   ),
@@ -1149,15 +1171,19 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _selectedSubcategory == ItemSubcategory.document
-                          ? 'Issue / Registration Date'
-                          : _selectedSubcategory == ItemSubcategory.warranty ||
-                                  _selectedSubcategory ==
-                                      ItemSubcategory.purchase
-                              ? 'Purchase Date'
-                              : 'Bill Date',
-                      style: AppText.label,
+                    Expanded(
+                      child: Text(
+                        _selectedSubcategory == ItemSubcategory.document
+                            ? AppStrings.issueRegDate.trSafe()
+                            : _selectedSubcategory == ItemSubcategory.warranty ||
+                                    _selectedSubcategory ==
+                                        ItemSubcategory.purchase
+                                ? AppStrings.purchaseDate.trSafe()
+                                : AppStrings.billDate.trSafe(),
+                        style: AppText.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     if (_selectedStartDate != null)
                       TextButton(
@@ -1166,7 +1192,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                         style: TextButton.styleFrom(
                             visualDensity: VisualDensity.compact,
                             padding: EdgeInsets.zero),
-                        child: Text('Clear',
+                        child: Text(AppStrings.clear.trSafe(),
                             style: TextStyle(
                                 fontSize: 12, color: AppColors.textMuted)),
                       ),
@@ -1189,15 +1215,19 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                         Icon(Icons.event_available_rounded,
                             color: _categoryThemeColor, size: 20),
                         const SizedBox(width: 12),
-                        Text(
-                          _selectedStartDate != null
-                              ? AppDateUtils.formatDisplay(_selectedStartDate)
-                              : 'Select date (optional)',
-                          style: _selectedStartDate != null
-                              ? AppText.bodyLarge
-                              : AppText.bodySmall,
+                        Expanded(
+                          child: Text(
+                            _selectedStartDate != null
+                                ? AppDateUtils.formatDisplay(_selectedStartDate)
+                                : AppStrings.selectDateOptional.trSafe(),
+                            style: _selectedStartDate != null
+                                ? AppText.bodyLarge
+                                : AppText.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         const Icon(Icons.arrow_drop_down_rounded),
                       ],
                     ),
@@ -1211,12 +1241,12 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   _selectedSubcategory != ItemSubcategory.subscription) ...[
                 Text(
                   _selectedSubcategory == ItemSubcategory.document
-                      ? 'Document / Registration Number'
+                      ? AppStrings.docRegNumber.trSafe()
                       : _selectedSubcategory == ItemSubcategory.insurance
-                          ? 'Policy Number'
+                          ? AppStrings.policyNumber.trSafe()
                           : _selectedSubcategory == ItemSubcategory.bill
-                              ? 'Account / Service / Consumer Number'
-                              : 'Invoice / Serial Number',
+                              ? AppStrings.accountServiceNumber.trSafe()
+                              : AppStrings.invoiceSerialNumber.trSafe(),
                   style: AppText.label,
                 ),
                 const SizedBox(height: 6),
@@ -1224,12 +1254,12 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   controller: _docNumberController,
                   decoration: InputDecoration(
                     hintText: _selectedSubcategory == ItemSubcategory.document
-                        ? 'e.g. AP04TE1234, DL-12345678'
+                        ? AppStrings.hintDocNumberDocument.trSafe()
                         : _selectedSubcategory == ItemSubcategory.insurance
-                            ? 'e.g. POL-987654321'
+                            ? AppStrings.hintDocNumberInsurance.trSafe()
                             : _selectedSubcategory == ItemSubcategory.bill
-                                ? 'e.g. Unique Service No, CA No'
-                                : 'e.g. INV-100234',
+                                ? AppStrings.hintDocNumberBill.trSafe()
+                                : AppStrings.hintDocNumberInvoice.trSafe(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -1239,15 +1269,15 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
               if (_selectedSubcategory != ItemSubcategory.grocery) ...[
                 Text(
                   _selectedSubcategory == ItemSubcategory.document
-                      ? 'Issuing Authority / Issuer'
+                      ? AppStrings.issuingAuthority.trSafe()
                       : _selectedSubcategory == ItemSubcategory.insurance
-                          ? 'Insurance Provider / Company'
+                          ? AppStrings.insuranceProviderLabel.trSafe()
                           : _selectedSubcategory == ItemSubcategory.bill
-                              ? 'Biller / Service Provider'
+                              ? AppStrings.billerProvider.trSafe()
                               : _selectedSubcategory ==
                                       ItemSubcategory.subscription
-                                  ? 'Platform / Company'
-                                  : 'Seller / Store / Brand',
+                                  ? AppStrings.platformCompany.trSafe()
+                                  : AppStrings.sellerStoreBrand.trSafe(),
                   style: AppText.label,
                 ),
                 const SizedBox(height: 6),
@@ -1255,15 +1285,15 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   controller: _providerOrSellerController,
                   decoration: InputDecoration(
                     hintText: _selectedSubcategory == ItemSubcategory.document
-                        ? 'e.g. Transport Department, UIDAI'
+                        ? AppStrings.hintProviderDocument.trSafe()
                         : _selectedSubcategory == ItemSubcategory.insurance
-                            ? 'e.g. HDFC Ergo, Star Health'
+                            ? AppStrings.hintProviderInsurance.trSafe()
                             : _selectedSubcategory == ItemSubcategory.bill
-                                ? 'e.g. APCPDCL, BESCOM, Airtel'
+                                ? AppStrings.hintProviderBill.trSafe()
                                 : _selectedSubcategory ==
                                         ItemSubcategory.subscription
-                                    ? 'e.g. Netflix, Spotify, Amazon'
-                                    : 'e.g. Amazon, Croma, Apple',
+                                    ? AppStrings.hintProviderSubscription.trSafe()
+                                    : AppStrings.hintProviderPurchase.trSafe(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -1272,13 +1302,14 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
               // Vehicle Registration Number (ONLY for Insurance & Vehicle Documents)
               if (_selectedSubcategory == ItemSubcategory.insurance ||
                   _selectedSubcategory == ItemSubcategory.document) ...[
-                Text('Vehicle Registration Number', style: AppText.label),
+                Text(AppStrings.vehicleRegNumber.trSafe(), style: AppText.label),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _vehicleNumberController,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                      hintText: 'e.g. AP04TE1234, KA01AB1234 (optional)'),
+                  decoration: InputDecoration(
+                    hintText: AppStrings.hintVehicleRegOptional.trSafe(),
+                  ),
                   onChanged: (val) {
                     if (_selectedSubcategory == ItemSubcategory.document &&
                         _docNumberController.text.trim().isEmpty) {
@@ -1297,12 +1328,12 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   _selectedSubcategory == ItemSubcategory.purchase) ...[
                 Text(
                   _selectedSubcategory == ItemSubcategory.insurance
-                      ? 'Premium Amount (₹)'
+                      ? AppStrings.premiumAmountLabel.trSafe()
                       : _selectedSubcategory == ItemSubcategory.bill
-                          ? 'Bill Amount (₹)'
+                          ? AppStrings.billAmountLabel.trSafe()
                           : _selectedSubcategory == ItemSubcategory.subscription
-                              ? 'Recurring Amount (₹)'
-                              : 'Amount / Price (₹)',
+                              ? AppStrings.recurringAmountLabel.trSafe()
+                              : AppStrings.amountPriceLabel.trSafe(),
                   style: AppText.label,
                 ),
                 const SizedBox(height: 6),
@@ -1310,8 +1341,9 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   controller: _amountController,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration:
-                      const InputDecoration(hintText: 'e.g. 1500 (optional)'),
+                  decoration: InputDecoration(
+                    hintText: AppStrings.hintAmountOptional.trSafe(),
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -1325,7 +1357,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Quantity', style: AppText.label),
+                          Text(AppStrings.quantity.trSafe(),
+                              style: AppText.label),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _quantityController,
@@ -1341,16 +1374,24 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Storage Location', style: AppText.label),
+                          Text(AppStrings.storageLocation.trSafe(),
+                              style: AppText.label),
                           const SizedBox(height: 6),
                           DropdownButtonFormField<StorageLocation>(
+                            isExpanded: true,
                             initialValue: _selectedStorage,
                             decoration: const InputDecoration(
                                 contentPadding: EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 12)),
                             items: StorageLocation.values.map((loc) {
                               return DropdownMenuItem(
-                                  value: loc, child: Text(loc.label));
+                                value: loc,
+                                child: Text(
+                                  loc.localizedLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
                             }).toList(),
                             onChanged: (val) {
                               if (val != null) {
@@ -1367,7 +1408,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
               ],
 
               // 6. Automatic Reminder Preferences
-              Text('Automatic Reminder Alerts', style: AppText.label),
+              Text(AppStrings.autoReminderAlerts.trSafe(),
+                  style: AppText.label),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -1375,9 +1417,9 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   final isChecked = _reminderOffsets.contains(days);
                   final label = days == 0
                       ? (_selectedSubcategory == ItemSubcategory.bill
-                          ? 'On due date'
-                          : 'On expiry day')
-                      : '$days days before';
+                          ? AppStrings.onDueDate.trSafe()
+                          : AppStrings.onExpiryDay.trSafe())
+                      : AppStrings.daysBefore.trSafe({'days': '$days'});
                   return FilterChip(
                     label: Text(label),
                     selected: isChecked,
@@ -1418,7 +1460,9 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                             color: Colors.white, strokeWidth: 2.5),
                       )
                     : Text(
-                        isEditing ? 'Save Changes' : 'Save & Set Reminder',
+                        isEditing
+                            ? AppStrings.saveChanges.trSafe()
+                            : AppStrings.saveAndSetReminder.trSafe(),
                         style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

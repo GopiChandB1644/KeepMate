@@ -7,6 +7,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' hide TextLine;
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 
 class ParsedOcrResult {
   final String rawText;
@@ -528,7 +529,7 @@ class OcrParserService {
     // 1. Detect Vehicle Registration Number first
     detectedVehicle = _extractVehicleNumber(text);
     if (detectedVehicle != null) {
-      detected.add('Vehicle: $detectedVehicle');
+      detected.add(AppStrings.ocrVehicleField.trSafe({'value': detectedVehicle}));
     }
 
     // 2. Detect subcategory & smart title from text contents
@@ -600,10 +601,11 @@ class OcrParserService {
       final dlNum = _extractDrivingLicenceNumber(text);
       if (dlNum != null) {
         detectedNumber = dlNum;
-        detected.add('DL Number: $dlNum');
-        detectedTitle = 'Driving Licence ($dlNum)';
+        detected.add(AppStrings.ocrDlNumberField.trSafe({'value': dlNum}));
+        detectedTitle =
+            AppStrings.ocrDlTitleWithNum.trSafe({'number': dlNum});
       } else {
-        detectedTitle = 'Driving Licence';
+        detectedTitle = AppStrings.drivingLicence.trSafe();
       }
       detectedProvider ??= _findProviderName(lines, [
             'transport department',
@@ -614,12 +616,12 @@ class OcrParserService {
             'govt of',
             'rto',
           ]) ??
-          'Transport Department';
+          AppStrings.ocrTransportDept.trSafe();
     } else if (isVehicleRc) {
       detectedSubcategory = ItemSubcategory.document;
       detectedTitle = detectedVehicle != null
-          ? 'Vehicle RC ($detectedVehicle)'
-          : 'Vehicle Registration Certificate';
+          ? AppStrings.ocrVehicleRcWithNum.trSafe({'number': detectedVehicle})
+          : AppStrings.ocrVehicleRcFullTitle.trSafe();
       detectedProvider ??= _findProviderName(lines, [
             'transport department',
             'government of',
@@ -627,18 +629,18 @@ class OcrParserService {
             'motor vehicles',
             'rto',
           ]) ??
-          'Transport Department';
+          AppStrings.ocrTransportDept.trSafe();
     } else if (isPassport) {
       detectedSubcategory = ItemSubcategory.document;
-      detectedTitle = 'Passport';
+      detectedTitle = AppStrings.passportTitle.trSafe();
       detectedProvider ??= 'Passport Seva';
     } else if (isPanCard) {
       detectedSubcategory = ItemSubcategory.document;
-      detectedTitle = 'PAN Card';
-      detectedProvider ??= 'Income Tax Department';
+      detectedTitle = AppStrings.ocrPanCardTitle.trSafe();
+      detectedProvider ??= AppStrings.ocrIncomeTaxDept.trSafe();
     } else if (isAadhaar) {
       detectedSubcategory = ItemSubcategory.document;
-      detectedTitle = 'Aadhaar Card';
+      detectedTitle = AppStrings.ocrAadhaarCardTitle.trSafe();
       detectedProvider ??= 'UIDAI';
     } else if (lowerFullText.contains('electricity') ||
         lowerFullText.contains('power distribution') ||
@@ -662,7 +664,7 @@ class OcrParserService {
         lowerFullText.contains('dhbvn') ||
         lowerFullText.contains('wbsedcl')) {
       detectedSubcategory = ItemSubcategory.bill;
-      detectedTitle = 'Electricity Bill';
+      detectedTitle = AppStrings.ocrElectricityBillTitle.trSafe();
       detectedProvider ??= _findProviderName(lines, [
         'central power',
         'distribution corporation',
@@ -690,7 +692,7 @@ class OcrParserService {
         lowerFullText.contains('tata play') ||
         lowerFullText.contains('hathway')) {
       detectedSubcategory = ItemSubcategory.bill;
-      detectedTitle = 'Broadband Bill';
+      detectedTitle = AppStrings.ocrBroadbandBillTitle.trSafe();
       detectedProvider ??= _findProviderName(lines, [
         'airtel',
         'jio',
@@ -708,7 +710,7 @@ class OcrParserService {
         lowerFullText.contains('mgl') ||
         lowerFullText.contains('adani gas')) {
       detectedSubcategory = ItemSubcategory.bill;
-      detectedTitle = 'LPG / Gas Bill';
+      detectedTitle = AppStrings.ocrLpgGasBillTitle.trSafe();
       detectedProvider ??= _findProviderName(
           lines, ['indane', 'hp gas', 'bharat gas', 'igl', 'mgl', 'adani gas']);
     } else if (lowerFullText.contains('water bill') ||
@@ -716,7 +718,7 @@ class OcrParserService {
         lowerFullText.contains('jal board') ||
         lowerFullText.contains('hmwssb')) {
       detectedSubcategory = ItemSubcategory.bill;
-      detectedTitle = 'Water Bill';
+      detectedTitle = AppStrings.ocrWaterBillTitle.trSafe();
       detectedProvider ??=
           _findProviderName(lines, ['bwssb', 'jal board', 'hmwssb', 'water']);
     } else if (lowerFullText.contains('insurance') ||
@@ -744,7 +746,7 @@ class OcrParserService {
                 caseSensitive: false)
             .hasMatch(lowerFullText)) {
       detectedSubcategory = ItemSubcategory.insurance;
-      detectedTitle = 'Insurance Policy';
+      detectedTitle = AppStrings.ocrInsurancePolicyTitle.trSafe();
       detectedProvider ??= _findProviderName(lines, [
         'hdfc ergo',
         'star health',
@@ -761,20 +763,22 @@ class OcrParserService {
     } else if (lowerFullText.contains('warranty') ||
         lowerFullText.contains('guarantee')) {
       detectedSubcategory = ItemSubcategory.warranty;
-      detectedTitle = 'Warranty Card';
+      detectedTitle = AppStrings.ocrWarrantyCardTitle.trSafe();
     } else if (lowerFullText.contains('tax invoice') ||
         lowerFullText.contains('invoice') ||
         lowerFullText.contains('amazon') ||
         lowerFullText.contains('flipkart')) {
       detectedSubcategory = ItemSubcategory.purchase;
-      detectedTitle = 'Purchase Invoice';
+      detectedTitle = AppStrings.ocrPurchaseInvoiceTitle.trSafe();
       detectedProvider ??= _findProviderName(lines,
           ['amazon', 'flipkart', 'retail', 'technologies', 'private limited']);
     } else if (lowerFullText.contains('best before') ||
         (lowerFullText.contains('expiry date') &&
             lowerFullText.contains('batch'))) {
       detectedSubcategory = ItemSubcategory.grocery;
-      detectedTitle = lines.isNotEmpty ? lines.first : 'Grocery Item';
+      detectedTitle = lines.isNotEmpty
+          ? lines.first
+          : AppStrings.ocrGroceryItemTitle.trSafe();
     }
 
     // 2. Detect Amounts (including adjacent row support)
@@ -849,7 +853,11 @@ class OcrParserService {
 
     if (detectedAmount != null) {
       detected.add(
-          'Amount: ₹${detectedAmount.toStringAsFixed(detectedAmount % 1 == 0 ? 0 : 2)}');
+        AppStrings.ocrAmountField.trSafe({
+          'value': detectedAmount
+              .toStringAsFixed(detectedAmount % 1 == 0 ? 0 : 2),
+        }),
+      );
     }
 
     // 3. Detect Document / Service / Policy Number
@@ -866,7 +874,8 @@ class OcrParserService {
             if (RegExp(r'\d').hasMatch(num) ||
                 RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(num)) {
               detectedNumber = num;
-              detected.add('Doc/Service No: $detectedNumber');
+              detected.add(AppStrings.ocrDocServiceNoField
+                  .trSafe({'value': detectedNumber}));
               break;
             }
           }
@@ -888,7 +897,8 @@ class OcrParserService {
                 RegExp(r'\d').hasMatch(cleanCandidate) &&
                 !_docNumberStopWords.contains(cleanCandidate.toLowerCase())) {
               detectedNumber = cleanCandidate;
-              detected.add('Doc/Service No: $detectedNumber');
+              detected.add(AppStrings.ocrDocServiceNoField
+                  .trSafe({'value': detectedNumber}));
               break;
             }
           }
@@ -899,7 +909,8 @@ class OcrParserService {
     // Fallback: If document number wasn't found, check vehicle number or chassis number
     if (detectedNumber == null && detectedVehicle != null) {
       detectedNumber = detectedVehicle;
-      detected.add('Doc/Service No: $detectedNumber');
+      detected
+          .add(AppStrings.ocrDocServiceNoField.trSafe({'value': detectedNumber}));
     } else if (detectedNumber == null) {
       final chMatch = _chassisRegex.firstMatch(text);
       if (chMatch != null) {
@@ -908,7 +919,8 @@ class OcrParserService {
             chNum.length >= 8 &&
             !_docNumberStopWords.contains(chNum.toLowerCase())) {
           detectedNumber = chNum;
-          detected.add('Chassis No: $detectedNumber');
+          detected
+              .add(AppStrings.ocrChassisNoField.trSafe({'value': detectedNumber}));
         }
       } else {
         final engMatch = _engineRegex.firstMatch(text);
@@ -918,7 +930,8 @@ class OcrParserService {
               engNum.length >= 6 &&
               !_docNumberStopWords.contains(engNum.toLowerCase())) {
             detectedNumber = engNum;
-            detected.add('Engine No: $detectedNumber');
+            detected
+                .add(AppStrings.ocrEngineNoField.trSafe({'value': detectedNumber}));
           }
         }
       }
@@ -1003,30 +1016,31 @@ class OcrParserService {
       }
 
       if (parsedDate != null) {
+        final formattedDate = DateFormat('dd/MM/yyyy').format(parsedDate);
         if (isDobKeyword) {
           // Record DOB without misinterpreting as start or expiry date
-          detected.add('DOB: ${DateFormat('dd/MM/yyyy').format(parsedDate)}');
+          detected.add(AppStrings.ocrDobField.trSafe({'date': formattedDate}));
           continue;
         }
 
         if (isExpiryKeyword && detectedExpiry == null) {
           detectedExpiry = parsedDate;
-          detected.add(
-              'Due / Expiry: ${DateFormat('dd/MM/yyyy').format(parsedDate)}');
+          detected
+              .add(AppStrings.ocrDueExpiryField.trSafe({'date': formattedDate}));
         } else if (isStartKeyword && detectedStart == null) {
           detectedStart = parsedDate;
-          detected.add(
-              'Bill / Start Date: ${DateFormat('dd/MM/yyyy').format(parsedDate)}');
+          detected
+              .add(AppStrings.ocrBillStartField.trSafe({'date': formattedDate}));
         } else if (detectedExpiry == null) {
           // If future date, prioritize as due/expiry date
           if (parsedDate.isAfter(DateTime.now())) {
             detectedExpiry = parsedDate;
             detected.add(
-                'Target Date: ${DateFormat('dd/MM/yyyy').format(parsedDate)}');
+                AppStrings.ocrTargetDateField.trSafe({'date': formattedDate}));
           } else if (detectedStart == null) {
             detectedStart = parsedDate;
             detected
-                .add('Date: ${DateFormat('dd/MM/yyyy').format(parsedDate)}');
+                .add(AppStrings.ocrDateField.trSafe({'date': formattedDate}));
           }
         }
       }
@@ -1062,12 +1076,19 @@ class OcrParserService {
       }
     }
 
-    if (detectedTitle != null && !detected.any((d) => d.startsWith('Title:'))) {
-      detected.insert(0, 'Title: $detectedTitle');
+    final titlePrefix =
+        AppStrings.ocrTitleField.trSafe({'value': ''}).trimRight();
+    if (detectedTitle != null &&
+        !detected.any((d) => d.startsWith(titlePrefix))) {
+      detected.insert(
+          0, AppStrings.ocrTitleField.trSafe({'value': detectedTitle}));
     }
+    final providerPrefix =
+        AppStrings.ocrProviderField.trSafe({'value': ''}).trimRight();
     if (detectedProvider != null &&
-        !detected.any((d) => d.startsWith('Provider:'))) {
-      detected.insert(1, 'Provider: $detectedProvider');
+        !detected.any((d) => d.startsWith(providerPrefix))) {
+      detected.insert(
+          1, AppStrings.ocrProviderField.trSafe({'value': detectedProvider}));
     }
 
     final confidence =

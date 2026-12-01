@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/app_toast.dart';
@@ -31,32 +32,54 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
           TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
       final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
       final minute = time.minute.toString().padLeft(2, '0');
-      final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+      final period = time.period == DayPeriod.am
+          ? AppStrings.amLabel.trSafe()
+          : AppStrings.pmLabel.trSafe();
       return '$hour:$minute $period';
     } catch (_) {
       return hhmm;
     }
   }
 
+  String _localizedDoseLabel(String? raw) {
+    if (raw == null || raw.isEmpty) return '';
+    switch (raw) {
+      case 'Morning':
+        return AppStrings.timeOfDayMorning.trSafe();
+      case 'Afternoon':
+        return AppStrings.timeOfDayAfternoon.trSafe();
+      case 'Evening':
+        return AppStrings.timeOfDayEvening.trSafe();
+      case 'Night':
+        return AppStrings.timeOfDayNight.trSafe();
+      default:
+        if (raw.startsWith('Dose ')) {
+          return AppStrings.doseNumberLabel
+              .trSafe({'number': raw.substring(5).trim()});
+        }
+        return raw;
+    }
+  }
+
   void _showSkipDialog(BuildContext context, DoseLogEntity dose) {
     final reasonController = TextEditingController();
     final commonReasons = [
-      'Felt nauseous / sick',
-      'Doctor advised to stop',
-      'Forgot / away from home',
-      'Fasting'
+      AppStrings.skipReasonNauseous.trSafe(),
+      AppStrings.skipReasonDoctor.trSafe(),
+      AppStrings.skipReasonAway.trSafe(),
+      AppStrings.skipReasonFasting.trSafe(),
     ];
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Skip Dose Reason'),
+        title: Text(AppStrings.skipDoseReason.trSafe()),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Why is ${dose.medicine.name} being skipped?',
+              AppStrings.whySkipped.trSafe({'name': dose.medicine.name}),
               style: AppText.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -78,7 +101,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
             TextField(
               controller: reasonController,
               decoration: InputDecoration(
-                hintText: 'Enter reason or select above',
+                hintText: AppStrings.enterReasonOrSelect.trSafe(),
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -88,7 +111,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.cancel.trSafe()),
           ),
           ElevatedButton(
             style:
@@ -99,12 +122,12 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               await context.read<MedicineCubit>().markDoseSkipped(dose,
                   reason: reason.isNotEmpty ? reason : null);
               if (context.mounted) {
-                showToast(context, 'Dose marked as skipped',
+                showToast(context, AppStrings.doseMarkedSkippedToast.trSafe(),
                     type: ToastType.info);
               }
             },
-            child:
-                const Text('Skip Dose', style: TextStyle(color: Colors.white)),
+            child: Text(AppStrings.skipDose.trSafe(),
+                style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -117,17 +140,15 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Medicine?'),
+        title: Text(AppStrings.deleteMedicineTitle.trSafe()),
         content: Text(
-          'Are you sure you want to delete "${medicine.name}"?\n\n'
-          '• All upcoming alarms and reminder notifications will be cancelled immediately.\n'
-          '• Your past adherence and dose history will be safely preserved.',
+          AppStrings.deleteMedicineConfirm.trSafe({'name': medicine.name}),
           style: AppText.bodyMedium,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Medicine'),
+            child: Text(AppStrings.keepMedicine.trSafe()),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -135,7 +156,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete Medicine'),
+            child: Text(AppStrings.deleteMedicine.trSafe()),
           ),
         ],
       ),
@@ -146,7 +167,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
       if (context.mounted) {
         showToast(
           context,
-          '${medicine.name} deleted and alarms cancelled',
+          AppStrings.medicineDeletedToast.trSafe({'name': medicine.name}),
           type: ToastType.info,
           icon: Icons.delete_rounded,
         );
@@ -166,7 +187,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 160),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      tooltip: 'Options',
+      tooltip: AppStrings.options.trSafe(),
       onSelected: (val) async {
         if (val == 'edit') {
           await context.push(AppRoutes.medicineAdd, extra: medicine);
@@ -179,8 +200,8 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
             showToast(
               context,
               nextActive
-                  ? '${medicine.name} resumed and alarms scheduled'
-                  : '${medicine.name} stopped and alarms cancelled',
+                  ? AppStrings.medResumedToast.trSafe({'name': medicine.name})
+                  : AppStrings.medPausedToast.trSafe({'name': medicine.name}),
               type: ToastType.info,
             );
           }
@@ -197,7 +218,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
             children: [
               Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
               const SizedBox(width: 10),
-              const Text('Edit Schedule'),
+              Flexible(child: Text(AppStrings.editSchedule.trSafe())),
             ],
           ),
         ),
@@ -215,9 +236,11 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                     : AppColors.safeGreen,
               ),
               const SizedBox(width: 10),
-              Text(medicine.isActive
-                  ? 'Stop / Pause Reminder'
-                  : 'Resume Reminder'),
+              Flexible(
+                child: Text(medicine.isActive
+                    ? AppStrings.stopPauseReminder.trSafe()
+                    : AppStrings.resumeReminder.trSafe()),
+              ),
             ],
           ),
         ),
@@ -228,7 +251,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               children: [
                 Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
                 const SizedBox(width: 10),
-                const Text('Skip This Dose'),
+                Flexible(child: Text(AppStrings.skipThisDose.trSafe())),
               ],
             ),
           ),
@@ -239,8 +262,10 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               Icon(Icons.delete_outline_rounded,
                   size: 18, color: AppColors.dangerRed),
               const SizedBox(width: 10),
-              Text('Delete Medicine',
-                  style: TextStyle(color: AppColors.dangerRed)),
+              Flexible(
+                child: Text(AppStrings.deleteMedicine.trSafe(),
+                    style: const TextStyle(color: AppColors.dangerRed)),
+              ),
             ],
           ),
         ),
@@ -262,18 +287,22 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
           appBar: KeepRemindAppBar(
             title: _selectedTab == 0
                 ? (isToday
-                    ? "Today's Medicines"
+                    ? AppStrings.todaysMedicines.trSafe()
                     : DateFormat('EEE, dd MMM').format(state.selectedDate))
-                : "My Prescriptions",
+                : AppStrings.myPrescriptions.trSafe(),
             subtitle: _selectedTab == 0
-                ? '${state.takenCount} taken • ${state.pendingCount} pending'
-                : '${state.medicines.length} active prescriptions',
+                ? AppStrings.takenPendingSummary.trSafe({
+                    'taken': '${state.takenCount}',
+                    'pending': '${state.pendingCount}',
+                  })
+                : AppStrings.activePrescriptionsCount
+                    .trSafe({'count': '${state.medicines.length}'}),
             showBack: true,
             actions: [
               if (_selectedTab == 0)
                 CircleIconButton(
                   icon: Icons.calendar_month_rounded,
-                  tooltip: 'Select Date',
+                  tooltip: AppStrings.selectDateTooltip.trSafe(),
                   size: 38,
                   onTap: () async {
                     final picked = await showDatePicker(
@@ -291,7 +320,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               const SizedBox(width: 8),
               CircleIconButton(
                 icon: Icons.add_rounded,
-                tooltip: 'Add Medicine',
+                tooltip: AppStrings.addMedicine.trSafe(),
                 size: 38,
                 onTap: () => context.push(AppRoutes.medicineAdd),
               ),
@@ -328,7 +357,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               onTap: () => setState(() => _selectedTab = 0),
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                 decoration: BoxDecoration(
                   color: _selectedTab == 0
                       ? AppColors.medicineCareColor
@@ -337,7 +366,10 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  "Daily Doses",
+                  AppStrings.dailyDoses.trSafe(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -355,7 +387,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               onTap: () => setState(() => _selectedTab = 1),
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                 decoration: BoxDecoration(
                   color: _selectedTab == 1
                       ? AppColors.medicineCareColor
@@ -364,7 +396,11 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  "All Prescriptions (${state.medicines.length})",
+                  AppStrings.allPrescriptionsCount
+                      .trSafe({'count': '${state.medicines.length}'}),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -388,11 +424,11 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
     if (doses.isEmpty) {
       return EmptyStateView(
         icon: Icons.medication_outlined,
-        title: 'No medicines scheduled',
+        title: AppStrings.noMedicinesTitle.trSafe(),
         description: isToday
-            ? 'No active medicine doses for today. Tap "+ Add Medicine" to set up your prescription schedule.'
-            : 'No scheduled doses for this date.',
-        actionLabel: 'Add Medicine',
+            ? AppStrings.noMedicinesTodayDesc.trSafe()
+            : AppStrings.noDosesForDate.trSafe(),
+        actionLabel: AppStrings.addMedicine.trSafe(),
         onAction: () => context.push(AppRoutes.medicineAdd),
       );
     }
@@ -414,9 +450,14 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'All Scheduled Doses (${doses.length})',
-              style: AppText.h3.copyWith(fontSize: 16),
+            Expanded(
+              child: Text(
+                AppStrings.allScheduledDosesCount
+                    .trSafe({'count': '${doses.length}'}),
+                style: AppText.h3.copyWith(fontSize: 16),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -432,10 +473,9 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
     if (medicines.isEmpty) {
       return EmptyStateView(
         icon: Icons.medication_outlined,
-        title: 'No medicines added yet',
-        description:
-            'Add your prescribed medicines with dosage, daily timings, and alarm modes.',
-        actionLabel: 'Add Medicine',
+        title: AppStrings.noMedicinesAddedYet.trSafe(),
+        description: AppStrings.noMedicinesAddedDesc.trSafe(),
+        actionLabel: AppStrings.addMedicine.trSafe(),
         onAction: () => context.push(AppRoutes.medicineAdd),
       );
     }
@@ -490,7 +530,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${med.dosage} • ${med.instructions.label}',
+                      '${med.dosage} • ${med.instructions.localizedLabel}',
                       style: AppText.bodyMedium.copyWith(
                         color: context.textSecondaryColor,
                         fontWeight: FontWeight.w500,
@@ -543,8 +583,8 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                     const SizedBox(width: 4),
                     Text(
                       med.reminderMode == MedicineReminderMode.alarm
-                          ? 'Persistent Alarm'
-                          : 'Notification',
+                          ? AppStrings.persistentAlarm.trSafe()
+                          : AppStrings.modeNotification.trSafe(),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -565,8 +605,8 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                 ),
                 child: Text(
                   med.endDate != null
-                      ? 'Till ${med.endDate}'
-                      : 'Ongoing Prescription',
+                      ? AppStrings.tillDate.trSafe({'date': med.endDate!})
+                      : AppStrings.ongoingPrescription.trSafe(),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -582,9 +622,9 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                     color: AppColors.warningOrange.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text(
-                    'Paused / Stopped',
-                    style: TextStyle(
+                  child: Text(
+                    AppStrings.pausedStopped.trSafe(),
+                    style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: AppColors.warningOrange,
@@ -599,7 +639,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'Timings: ',
+                AppStrings.timingsLabel.trSafe(),
                 style: AppText.bodySmall.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 4),
@@ -621,7 +661,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                         ),
                       ),
                       child: Text(
-                        '${_formatTime12Hour(s.doseTime)} (${s.doseLabel ?? ""})',
+                        '${_formatTime12Hour(s.doseTime)} (${_localizedDoseLabel(s.doseLabel)})',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
@@ -640,39 +680,44 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
             color: context.cardBorderColor.withValues(alpha: 0.6),
           ),
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.dangerRed,
-                ),
-                onPressed: () => _confirmDeleteMedicine(context, med),
-                icon: const Icon(Icons.delete_outline_rounded, size: 17),
-                label: const Text('Delete'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: BorderSide(
-                    color: AppColors.primary.withValues(alpha: 0.4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.dangerRed,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  onPressed: () => _confirmDeleteMedicine(context, med),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                  label: Text(AppStrings.delete.trSafe()),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: BorderSide(
+                      color: AppColors.primary.withValues(alpha: 0.4),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  onPressed: () =>
+                      context.push(AppRoutes.medicineAdd, extra: med),
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: Text(
+                    AppStrings.editSchedule.trSafe(),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
                 ),
-                onPressed: () =>
-                    context.push(AppRoutes.medicineAdd, extra: med),
-                icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text(
-                  'Edit Schedule',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -697,35 +742,45 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
         children: [
           Row(
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.medicineCareColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.alarm_rounded,
-                      color: AppColors.medicineCareColor,
-                      size: 15,
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color:
+                          AppColors.medicineCareColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'NEXT DOSE',
-                      style: TextStyle(
-                        color: AppColors.medicineCareColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.alarm_rounded,
+                          color: AppColors.medicineCareColor,
+                          size: 15,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            AppStrings.nextDose.trSafe(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.medicineCareColor,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 _formatTime12Hour(dose.scheduledTime),
                 style: AppText.timeDisplay,
@@ -747,18 +802,23 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                 style: AppText.bodyMedium.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: context.surfaceRaisedColor,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  dose.medicine.instructions.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: context.textSecondaryColor,
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: context.surfaceRaisedColor,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    dose.medicine.instructions.localizedLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: context.textSecondaryColor,
+                    ),
                   ),
                 ),
               ),
@@ -768,20 +828,23 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
           Row(
             children: [
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.safeGreen,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(0, 52),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   icon: const Icon(Icons.check_circle_rounded, size: 20),
-                  label: const Text(
-                    'Mark Taken',
-                    style: TextStyle(
+                  label: Text(
+                    AppStrings.markTaken.trSafe(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),
@@ -791,7 +854,8 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                     if (context.mounted) {
                       showToast(
                         context,
-                        '${dose.medicine.name} marked as taken!',
+                        AppStrings.markedTakenToast
+                            .trSafe({'name': dose.medicine.name}),
                         type: ToastType.success,
                       );
                     }
@@ -800,6 +864,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               ),
               const SizedBox(width: 10),
               Expanded(
+                flex: 2,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 52),
@@ -809,13 +874,17 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   icon: const Icon(Icons.snooze_rounded, size: 18),
-                  label: const Text('Snooze'),
+                  label: Text(
+                    AppStrings.snooze.trSafe(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   onPressed: () async {
                     await cubit.snoozeDose(dose, minutes: 15);
                     if (context.mounted) {
                       showToast(
                         context,
-                        'Snoozed for 15 minutes',
+                        AppStrings.snoozed15Toast.trSafe(),
                         type: ToastType.info,
                       );
                     }
@@ -832,14 +901,17 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
   Widget _buildStatsRow(BuildContext context, MedicineState state) {
     return Row(
       children: [
-        _statChip(context, 'Taken', state.takenCount, AppColors.safeGreen),
+        _statChip(context, AppStrings.taken.trSafe(), state.takenCount,
+            AppColors.safeGreen),
         const SizedBox(width: 8),
-        _statChip(context, 'Pending', state.pendingCount, AppColors.primary),
+        _statChip(context, AppStrings.pending.trSafe(), state.pendingCount,
+            AppColors.primary),
         const SizedBox(width: 8),
-        _statChip(context, 'Skipped', state.skippedCount, AppColors.textMuted),
+        _statChip(context, AppStrings.skipped.trSafe(), state.skippedCount,
+            AppColors.textMuted),
         const SizedBox(width: 8),
-        _statChip(context, 'Unconfirmed', state.unconfirmedCount,
-            AppColors.dangerRed),
+        _statChip(context, AppStrings.unconfirmed.trSafe(),
+            state.unconfirmedCount, AppColors.dangerRed),
       ],
     );
   }
@@ -917,7 +989,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${dose.medicine.dosage} • ${dose.medicine.instructions.label}',
+                      '${dose.medicine.dosage} • ${dose.medicine.instructions.localizedLabel}',
                       style: AppText.bodySmall,
                     ),
                   ],
@@ -955,83 +1027,90 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               color: AppColors.cardBorder.withValues(alpha: 0.7),
             ),
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton.icon(
-                  onPressed: () => _showSkipDialog(context, dose),
-                  icon: Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: AppColors.textMuted,
-                  ),
-                  label: Text(
-                    'Skip',
-                    style: TextStyle(color: AppColors.textMuted),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                TextButton.icon(
-                  onPressed: () async {
-                    await cubit.snoozeDose(dose, minutes: 15);
-                    if (context.mounted) {
-                      showToast(
-                        context,
-                        'Snoozed for 15 minutes',
-                        type: ToastType.info,
-                      );
-                    }
-                  },
-                  icon: const Icon(
-                    Icons.snooze_rounded,
-                    size: 16,
-                    color: AppColors.accent,
-                  ),
-                  label: const Text(
-                    'Snooze',
-                    style: TextStyle(color: AppColors.accent),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.safeGreen,
-                    minimumSize: const Size(100, 42),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _showSkipDialog(context, dose),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: 16,
+                      color: AppColors.textMuted,
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    label: Text(
+                      AppStrings.skip.trSafe(),
+                      style: TextStyle(color: AppColors.textMuted),
+                    ),
                   ),
-                  onPressed: () async {
-                    await cubit.markDoseTaken(dose);
-                    if (context.mounted) {
-                      showToast(
-                        context,
-                        'Marked as taken!',
-                        type: ToastType.success,
-                      );
-                    }
-                  },
-                  icon: const Icon(
-                    Icons.check_rounded,
-                    color: Colors.white,
-                    size: 18,
+                  TextButton.icon(
+                    onPressed: () async {
+                      await cubit.snoozeDose(dose, minutes: 15);
+                      if (context.mounted) {
+                        showToast(
+                          context,
+                          AppStrings.snoozed15Toast.trSafe(),
+                          type: ToastType.info,
+                        );
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.snooze_rounded,
+                      size: 16,
+                      color: AppColors.accent,
+                    ),
+                    label: Text(
+                      AppStrings.snooze.trSafe(),
+                      style: const TextStyle(color: AppColors.accent),
+                    ),
                   ),
-                  label: const Text(
-                    'Taken',
-                    style: TextStyle(
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.safeGreen,
+                      minimumSize: const Size(100, 42),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    onPressed: () async {
+                      await cubit.markDoseTaken(dose);
+                      if (context.mounted) {
+                        showToast(
+                          context,
+                          AppStrings.markedAsTakenToast.trSafe(),
+                          type: ToastType.success,
+                        );
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.check_rounded,
                       color: Colors.white,
-                      fontWeight: FontWeight.w700,
+                      size: 18,
+                    ),
+                    label: Text(
+                      AppStrings.taken.trSafe(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ] else if (dose.isTaken && dose.actionTime != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Confirmed at ${DateFormat('hh:mm a').format(DateTime.parse(dose.actionTime!))}',
-              style: TextStyle(
+              AppStrings.confirmedAt.trSafe({
+                'time': DateFormat('hh:mm a')
+                    .format(DateTime.parse(dose.actionTime!)),
+              }),
+              style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.safeGreen,
                 fontWeight: FontWeight.w600,
@@ -1040,7 +1119,7 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
           ] else if (dose.isSkipped && dose.skipReason != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Reason: ${dose.skipReason}',
+              AppStrings.reasonPrefix.trSafe({'reason': dose.skipReason!}),
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textMuted,
@@ -1062,28 +1141,28 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
       case DoseStatus.taken:
         bg = AppColors.safeGreen.withValues(alpha: 0.12);
         fg = AppColors.safeGreen;
-        label = 'Taken';
+        label = AppStrings.taken.trSafe();
         break;
       case DoseStatus.snoozed:
         bg = AppColors.accent.withValues(alpha: 0.12);
         fg = AppColors.accent;
-        label = 'Snoozed';
+        label = AppStrings.snoozed.trSafe();
         break;
       case DoseStatus.skipped:
         bg = Colors.grey.withValues(alpha: 0.12);
         fg = AppColors.textMuted;
-        label = 'Skipped';
+        label = AppStrings.skipped.trSafe();
         break;
       case DoseStatus.unconfirmed:
       case DoseStatus.missed:
         bg = AppColors.dangerRed.withValues(alpha: 0.12);
         fg = AppColors.dangerRed;
-        label = 'Unconfirmed';
+        label = AppStrings.unconfirmed.trSafe();
         break;
       case DoseStatus.pending:
         bg = AppColors.primary.withValues(alpha: 0.12);
         fg = AppColors.primary;
-        label = 'Upcoming';
+        label = AppStrings.upcoming.trSafe();
         break;
     }
 

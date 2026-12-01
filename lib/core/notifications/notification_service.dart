@@ -5,6 +5,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import '../constants/app_constants.dart';
+import '../localization/app_strings.dart';
 
 class NotificationService {
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
@@ -41,9 +42,12 @@ class NotificationService {
         DarwinNotificationCategory(
           'MEDICINE_ACTIONS',
           actions: <DarwinNotificationAction>[
-            DarwinNotificationAction.plain('action_taken', '✓ Taken'),
-            DarwinNotificationAction.plain('action_snooze', '⏰ Snooze 15m'),
-            DarwinNotificationAction.plain('action_skip', '✕ Skip'),
+            DarwinNotificationAction.plain(
+                'action_taken', AppStrings.takenTick.trSafe()),
+            DarwinNotificationAction.plain(
+                'action_snooze', AppStrings.notifActionSnooze15m.trSafe()),
+            DarwinNotificationAction.plain(
+                'action_skip', AppStrings.notifActionSkip.trSafe()),
           ],
         ),
       ];
@@ -75,50 +79,59 @@ class NotificationService {
       );
 
       // Register Android Notification Channels
-      if (!kIsWeb && Platform.isAndroid) {
-        final androidPlugin =
-            _notificationsPlugin.resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>();
-
-        const reminderChannel = AndroidNotificationChannel(
-          AppConstants.reminderChannelId,
-          AppConstants.reminderChannelName,
-          description: AppConstants.reminderChannelDescription,
-          importance: Importance.max,
-          playSound: true,
-          enableVibration: true,
-          enableLights: true,
-        );
-
-        const medicineChannel = AndroidNotificationChannel(
-          'medicine_reminders',
-          'Medicine Reminders',
-          description: 'Timely notifications for scheduled medication doses',
-          importance: Importance.max,
-          playSound: true,
-          enableVibration: true,
-          enableLights: true,
-        );
-
-        const caregiverChannel = AndroidNotificationChannel(
-          'caregiver_alerts',
-          'Caregiver Dose Alerts',
-          description: 'Unconfirmed medicine alerts sent after grace period',
-          importance: Importance.max,
-          playSound: true,
-          enableVibration: true,
-          enableLights: true,
-        );
-
-        await androidPlugin?.createNotificationChannel(reminderChannel);
-        await androidPlugin?.createNotificationChannel(medicineChannel);
-        await androidPlugin?.createNotificationChannel(caregiverChannel);
-      }
+      await syncAndroidChannelsLocale();
 
       _initialized = true;
     } catch (e, st) {
       debugPrint('[NotificationService] Init error: $e\n$st');
       rethrow;
+    }
+  }
+
+  /// Creates or updates Android notification channel names/descriptions
+  /// using the active app locale.
+  Future<void> syncAndroidChannelsLocale() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      final androidPlugin =
+          _notificationsPlugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+
+      final reminderChannel = AndroidNotificationChannel(
+        AppConstants.reminderChannelId,
+        AppStrings.reminderChannelName.trSafe(),
+        description: AppStrings.reminderChannelDescription.trSafe(),
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        enableLights: true,
+      );
+
+      final medicineChannel = AndroidNotificationChannel(
+        'medicine_reminders',
+        AppStrings.medicineChannelName.trSafe(),
+        description: AppStrings.medicineChannelDescription.trSafe(),
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        enableLights: true,
+      );
+
+      final caregiverChannel = AndroidNotificationChannel(
+        'caregiver_alerts',
+        AppStrings.caregiverChannelName.trSafe(),
+        description: AppStrings.caregiverChannelDescription.trSafe(),
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        enableLights: true,
+      );
+
+      await androidPlugin?.createNotificationChannel(reminderChannel);
+      await androidPlugin?.createNotificationChannel(medicineChannel);
+      await androidPlugin?.createNotificationChannel(caregiverChannel);
+    } catch (e) {
+      debugPrint('[NotificationService] Channel sync notice: $e');
     }
   }
 

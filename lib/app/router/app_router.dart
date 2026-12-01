@@ -9,7 +9,9 @@ import '../../features/fresh_check/pages/fresh_check_page.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/life_pocket/pages/life_pocket_page.dart';
 import '../../features/search/pages/search_page.dart';
+import '../../features/settings/pages/language_page.dart';
 import '../../features/settings/pages/settings_page.dart';
+import '../../features/splash/pages/splash_page.dart';
 import '../../features/tracked_items/domain/entities/tracked_item_entity.dart';
 import '../../features/tracked_items/pages/add_edit_item_page.dart';
 import '../../features/tracked_items/pages/item_detail_page.dart';
@@ -25,14 +27,33 @@ import 'app_routes.dart';
 final GlobalKey<NavigatorState> rootNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'root');
 
-GoRouter createRouter() {
+GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.home,
+    initialLocation: initialLocation,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SplashPage(),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          return MainShell(navigationShell: navigationShell);
+        pageBuilder: (context, state, navigationShell) {
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            child: MainShell(navigationShell: navigationShell),
+            transitionDuration: const Duration(milliseconds: 420),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+              return FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                ),
+                child: child,
+              );
+            },
+          );
         },
         branches: [
           // Branch 0: Home
@@ -90,6 +111,11 @@ GoRouter createRouter() {
         path: AppRoutes.backupRestore,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const BackupRestorePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.language,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const LanguagePage(),
       ),
       GoRoute(
         path: AppRoutes.search,

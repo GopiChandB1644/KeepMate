@@ -5,6 +5,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -22,21 +23,22 @@ class _LifePocketPageState extends State<LifePocketPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: const KeepRemindAppBar(
-        title: 'LifePocket',
-        subtitle: 'Bills, warranties & subscriptions',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.lifePocket.trSafe(),
+        subtitle: AppStrings.lifePocketSub.trSafe(),
         showBack: true,
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'life_pocket_fab',
         onPressed: () => context.push(
           AppRoutes.addItem,
           extra: _selectedSubFilter ?? ItemSubcategory.bill,
         ),
         backgroundColor: AppColors.lifePocketColor,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text(
-          'Add Bill / Warranty',
-          style: TextStyle(
+        label: Text(
+          AppStrings.addBillWarranty.trSafe(),
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 14,
@@ -73,14 +75,15 @@ class _LifePocketPageState extends State<LifePocketPage> {
                 child: Row(
                   children: [
                     _filterChip(
-                      label: 'All (${lifePocketItems.length})',
+                      label: AppStrings.allCount
+                          .trSafe({'count': '${lifePocketItems.length}'}),
                       selected: _selectedSubFilter == null,
                       onSelected: () =>
                           setState(() => _selectedSubFilter = null),
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Bills',
+                      label: AppStrings.bills.trSafe(),
                       icon: Icons.receipt_long_outlined,
                       selected: _selectedSubFilter == ItemSubcategory.bill,
                       onSelected: () => setState(
@@ -88,7 +91,7 @@ class _LifePocketPageState extends State<LifePocketPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Warranties',
+                      label: AppStrings.warranties.trSafe(),
                       icon: Icons.verified_user_outlined,
                       selected: _selectedSubFilter == ItemSubcategory.warranty,
                       onSelected: () => setState(
@@ -96,7 +99,7 @@ class _LifePocketPageState extends State<LifePocketPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Insurance',
+                      label: AppStrings.insurance.trSafe(),
                       icon: Icons.health_and_safety_outlined,
                       selected: _selectedSubFilter == ItemSubcategory.insurance,
                       onSelected: () => setState(
@@ -104,7 +107,7 @@ class _LifePocketPageState extends State<LifePocketPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: 'Subscriptions',
+                      label: AppStrings.subscriptions.trSafe(),
                       icon: Icons.autorenew_rounded,
                       selected:
                           _selectedSubFilter == ItemSubcategory.subscription,
@@ -123,18 +126,26 @@ class _LifePocketPageState extends State<LifePocketPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${displayed.length} items',
-                        style: AppText.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                      Flexible(
+                        child: Text(
+                          AppStrings.countItemsLabel
+                              .trSafe({'count': '${displayed.length}'}),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           if (urgentCount > 0) ...[
                             Text(
-                              '$urgentCount need attention',
+                              AppStrings.countNeedAttention
+                                  .trSafe({'count': '$urgentCount'}),
                               style: AppText.bodySmall.copyWith(
                                 color: AppColors.dangerRed,
                                 fontWeight: FontWeight.w700,
@@ -143,7 +154,8 @@ class _LifePocketPageState extends State<LifePocketPage> {
                             const SizedBox(width: 8),
                           ],
                           Text(
-                            '$activeCount active',
+                            AppStrings.countActive
+                                .trSafe({'count': '$activeCount'}),
                             style: AppText.bodySmall.copyWith(
                               color: AppColors.safeGreen,
                               fontWeight: FontWeight.w600,
@@ -159,10 +171,9 @@ class _LifePocketPageState extends State<LifePocketPage> {
                 child: displayed.isEmpty
                     ? EmptyStateView(
                         icon: Icons.account_balance_wallet_outlined,
-                        title: 'No items in LifePocket',
-                        description:
-                            'Never miss an electricity bill, wifi payment, or appliance warranty expiry again.',
-                        actionLabel: 'Add First Item',
+                        title: AppStrings.noLifePocketItems.trSafe(),
+                        description: AppStrings.noLifePocketItemsDesc.trSafe(),
+                        actionLabel: AppStrings.addFirstItem.trSafe(),
                         onAction: () => context.push(
                           AppRoutes.addItem,
                           extra: _selectedSubFilter ?? ItemSubcategory.bill,
@@ -180,7 +191,7 @@ class _LifePocketPageState extends State<LifePocketPage> {
                             quickActionLabel:
                                 item.subcategory == ItemSubcategory.bill &&
                                         item.status != ItemStatus.completed
-                                    ? 'Mark Paid'
+                                    ? AppStrings.markPaid.trSafe()
                                     : null,
                             onQuickAction: item.subcategory ==
                                         ItemSubcategory.bill &&

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import '../errors/app_exceptions.dart';
+import '../localization/app_strings.dart';
 import 'backup_constants.dart';
 import 'backup_manifest.dart';
 
@@ -10,11 +11,17 @@ class BackupValidationService {
   void validateManifest(BackupManifest manifest) {
     if (manifest.formatVersion > BackupConstants.currentFormatVersion) {
       throw BackupException(
-          'Unsupported backup format version: ${manifest.formatVersion}');
+        AppStrings.unsupportedBackupFormatVersion.trSafe({
+          'version': '${manifest.formatVersion}',
+        }),
+      );
     }
     if (manifest.schemaVersion > BackupConstants.currentSchemaVersion) {
       throw BackupException(
-          'Unsupported SQLite schema version: ${manifest.schemaVersion}');
+        AppStrings.unsupportedSchemaVersion.trSafe({
+          'version': '${manifest.schemaVersion}',
+        }),
+      );
     }
   }
 
@@ -26,13 +33,16 @@ class BackupValidationService {
       final docPath = 'documents/${doc.relativePath}'.replaceAll('\\', '/');
       final bytes = files[docPath];
       if (bytes == null) {
-        throw BackupException('Missing document in backup: ${doc.fileName}');
+        throw BackupException(
+          AppStrings.missingDocumentInBackup.trSafe({'name': doc.fileName}),
+        );
       }
 
       final actualChecksum = sha256.convert(bytes).toString();
       if (actualChecksum.toLowerCase() != doc.checksumSha256.toLowerCase()) {
         throw BackupException(
-            'Checksum mismatch for document: ${doc.fileName}');
+          AppStrings.checksumMismatchForDocument.trSafe({'name': doc.fileName}),
+        );
       }
     }
   }

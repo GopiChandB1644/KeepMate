@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/app_toast.dart';
@@ -28,34 +29,36 @@ class CaregiverContactsPage extends StatelessWidget {
     int gracePeriod = existing?.gracePeriodMinutes ?? 30;
 
     final relationships = [
-      'Son',
-      'Daughter',
-      'Spouse',
-      'Parent',
-      'Doctor',
-      'Nurse / Caregiver',
-      'Other'
+      AppStrings.relSon,
+      AppStrings.relDaughter,
+      AppStrings.relSpouse,
+      AppStrings.relParent,
+      AppStrings.relDoctor,
+      AppStrings.relNurseCaregiver,
+      AppStrings.relOther,
     ];
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(existing == null ? 'Link Caregiver' : 'Edit Caregiver'),
+          title: Text(existing == null
+              ? AppStrings.linkCaregiver.trSafe()
+              : AppStrings.editCaregiver.trSafe()),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Caregiver Name *',
+                  AppStrings.caregiverNameReq.trSafe(),
                   style: AppText.label,
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: nameCtrl,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Rajesh, Anita',
+                    hintText: AppStrings.caregiverNameHint.trSafe(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -63,12 +66,13 @@ class CaregiverContactsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Relationship',
+                  AppStrings.relationship.trSafe(),
                   style: AppText.label,
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
-                  value: relationships.contains(relationCtrl.text)
+                  isExpanded: true,
+                  initialValue: relationships.contains(relationCtrl.text)
                       ? relationCtrl.text
                       : relationships.first,
                   decoration: InputDecoration(
@@ -77,7 +81,14 @@ class CaregiverContactsPage extends StatelessWidget {
                     ),
                   ),
                   items: relationships
-                      .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                      .map((r) => DropdownMenuItem(
+                            value: r,
+                            child: Text(
+                              r.trSafe(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ))
                       .toList(),
                   onChanged: (val) {
                     if (val != null) {
@@ -87,7 +98,7 @@ class CaregiverContactsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Phone or Email *',
+                  AppStrings.phoneOrEmailReq.trSafe(),
                   style: AppText.label,
                 ),
                 const SizedBox(height: 6),
@@ -95,7 +106,7 @@ class CaregiverContactsPage extends StatelessWidget {
                   controller: contactCtrl,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    hintText: '+91 98765 43210 or email@domain.com',
+                    hintText: AppStrings.caregiverContactHint.trSafe(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -103,42 +114,41 @@ class CaregiverContactsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Grace Period for Alert',
+                  AppStrings.gracePeriodForAlert.trSafe(),
                   style: AppText.label,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Caregiver will be alerted if dose is unconfirmed after this time.',
+                  AppStrings.gracePeriodDesc.trSafe(),
                   style: AppText.bodySmall,
                 ),
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [15, 30, 45, 60].map((mins) {
                     final isSel = gracePeriod == mins;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                        showCheckmark: false,
-                        label: Text('${mins}m'),
-                        selected: isSel,
-                        selectedColor:
-                            AppColors.medicineCareColor.withValues(alpha: 0.15),
-                        backgroundColor: context.surfaceColor,
-                        labelStyle: TextStyle(
-                          color: isSel
-                              ? AppColors.medicineCareColor
-                              : AppColors.textSecondary,
-                          fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
-                        ),
-                        side: BorderSide(
-                          color: isSel
-                              ? AppColors.medicineCareColor
-                              : AppColors.cardBorder,
-                        ),
-                        onSelected: (val) {
-                          if (val) setDialogState(() => gracePeriod = mins);
-                        },
+                    return ChoiceChip(
+                      showCheckmark: false,
+                      label: Text('${mins}m'),
+                      selected: isSel,
+                      selectedColor:
+                          AppColors.medicineCareColor.withValues(alpha: 0.15),
+                      backgroundColor: context.surfaceColor,
+                      labelStyle: TextStyle(
+                        color: isSel
+                            ? AppColors.medicineCareColor
+                            : AppColors.textSecondary,
+                        fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
                       ),
+                      side: BorderSide(
+                        color: isSel
+                            ? AppColors.medicineCareColor
+                            : AppColors.cardBorder,
+                      ),
+                      onSelected: (val) {
+                        if (val) setDialogState(() => gracePeriod = mins);
+                      },
                     );
                   }).toList(),
                 ),
@@ -148,7 +158,7 @@ class CaregiverContactsPage extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text(AppStrings.cancel.trSafe()),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -162,7 +172,8 @@ class CaregiverContactsPage extends StatelessWidget {
                 final name = nameCtrl.text.trim();
                 final contact = contactCtrl.text.trim();
                 if (name.isEmpty || contact.isEmpty) {
-                  showToast(context, 'Please fill name and contact info',
+                  showToast(
+                      context, AppStrings.fillNameContactToast.trSafe(),
                       type: ToastType.warning);
                   return;
                 }
@@ -183,13 +194,13 @@ class CaregiverContactsPage extends StatelessWidget {
                 Navigator.pop(ctx);
                 await context.read<MedicineCubit>().saveCaregiver(companion);
                 if (context.mounted) {
-                  showToast(context, 'Caregiver linked successfully!',
+                  showToast(context, AppStrings.caregiverLinkedToast.trSafe(),
                       type: ToastType.success);
                 }
               },
-              child: const Text(
-                'Save Caregiver',
-                style: TextStyle(
+              child: Text(
+                AppStrings.saveCaregiver.trSafe(),
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                 ),
@@ -206,23 +217,34 @@ class CaregiverContactsPage extends StatelessWidget {
         .where((d) => d.status == DoseStatus.unconfirmed)
         .toList();
     final buffer = StringBuffer();
-    buffer.writeln('📋 KeepRemind - Medication Update');
+    buffer.writeln(AppStrings.shareUpdateHeader.trSafe());
     buffer.writeln(
-        'Today\'s Summary: ${state.takenCount} taken, ${state.pendingCount} pending');
+      AppStrings.shareUpdateTodaySummary.trSafe({
+        'taken': '${state.takenCount}',
+        'pending': '${state.pendingCount}',
+      }),
+    );
 
     if (unconfirmed.isNotEmpty) {
-      buffer.writeln('\n⚠️ Unconfirmed Doses (beyond grace period):');
+      buffer.writeln('\n${AppStrings.shareUpdateUnconfirmedHeader.trSafe()}');
       for (final d in unconfirmed) {
         buffer.writeln(
-            '• ${d.medicine.name} (${d.medicine.dosage}) scheduled at ${d.scheduledTime} - Dose not confirmed yet');
+          AppStrings.shareUpdateUnconfirmedLine.trSafe({
+            'medicine': d.medicine.name,
+            'dosage': d.medicine.dosage,
+            'time': d.scheduledTime,
+          }),
+        );
       }
     } else {
-      buffer.writeln('\nAll doses up to this time are in order.');
+      buffer.writeln('\n${AppStrings.shareUpdateAllInOrder.trSafe()}');
     }
-    buffer.writeln(
-        '\n(Note: A missed notification is not proof of skipping. Please check gently with your family member.)');
+    buffer.writeln('\n${AppStrings.shareUpdateGentleNote.trSafe()}');
 
-    Share.share(buffer.toString(), subject: 'Medication Update');
+    Share.share(
+      buffer.toString(),
+      subject: AppStrings.medicationUpdateSubject.trSafe(),
+    );
   }
 
   @override
@@ -236,20 +258,20 @@ class CaregiverContactsPage extends StatelessWidget {
 
         return AppScaffold(
           appBar: KeepRemindAppBar(
-            title: 'Family & Caregiver Support',
-            subtitle: 'Linked contacts & unconfirmed dose alerts',
+            title: AppStrings.familyCaregiverSupport.trSafe(),
+            subtitle: AppStrings.familyCaregiverSub.trSafe(),
             showBack: true,
             actions: [
               CircleIconButton(
                 icon: Icons.share_rounded,
-                tooltip: 'Share Medication Update',
+                tooltip: AppStrings.shareMedicationUpdate.trSafe(),
                 size: 38,
                 onTap: () => _shareCaregiverSummary(context, state),
               ),
               const SizedBox(width: 8),
               CircleIconButton(
                 icon: Icons.person_add_rounded,
-                tooltip: 'Add Caregiver',
+                tooltip: AppStrings.addCaregiver.trSafe(),
                 size: 38,
                 onTap: () => _showAddEditCaregiverDialog(context),
               ),
@@ -276,7 +298,7 @@ class CaregiverContactsPage extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Caregivers receive respectful "Dose not confirmed" notices rather than assuming a dose was missed. Privacy is strictly protected.',
+                        AppStrings.caregiverPhilosophy.trSafe(),
                         style: AppText.bodySmall.copyWith(
                           color: AppColors.textPrimary,
                           height: 1.35,
@@ -308,18 +330,21 @@ class CaregiverContactsPage extends StatelessWidget {
                           const Icon(Icons.warning_amber_rounded,
                               color: AppColors.warningOrange, size: 20),
                           const SizedBox(width: 8),
-                          Text(
-                            'Unconfirmed Doses (${unconfirmedDoses.length})',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.warningOrange,
+                          Expanded(
+                            child: Text(
+                              AppStrings.unconfirmedDosesCount
+                                  .trSafe({'count': '${unconfirmedDoses.length}'}),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.warningOrange,
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'The following doses passed the grace period without confirmation:',
+                        AppStrings.unconfirmedDosesDesc.trSafe(),
                         style: AppText.bodySmall,
                       ),
                       const SizedBox(height: 8),
@@ -330,19 +355,24 @@ class CaregiverContactsPage extends StatelessWidget {
                                 const Text('• ',
                                     style:
                                         TextStyle(fontWeight: FontWeight.bold)),
-                                Text(
-                                  '${d.medicine.name} (${d.scheduledTime})',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
+                                Expanded(
+                                  child: Text(
+                                    '${d.medicine.name} (${d.scheduledTime})',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
-                                const Spacer(),
-                                const Text(
-                                  'Dose not confirmed',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.dangerRed,
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    AppStrings.doseNotConfirmed.trSafe(),
+                                    textAlign: TextAlign.end,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.dangerRed,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -357,25 +387,29 @@ class CaregiverContactsPage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Linked Caregivers (${caregivers.length})',
-                    style: AppText.h3.copyWith(fontSize: 16),
+                  Expanded(
+                    child: Text(
+                      AppStrings.linkedCaregiversCount
+                          .trSafe({'count': '${caregivers.length}'}),
+                      style: AppText.h3.copyWith(fontSize: 16),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: () => _showAddEditCaregiverDialog(context),
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Add'),
+                    label: Text(AppStrings.add.trSafe()),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
 
               if (caregivers.isEmpty)
-                const EmptyStateView(
+                EmptyStateView(
                   icon: Icons.family_restroom_outlined,
-                  title: 'No caregivers linked',
-                  description:
-                      'Add a family member, son, daughter, or doctor to receive unconfirmed dose alerts if you ever forget a medicine.',
+                  title: AppStrings.noCaregiversLinked.trSafe(),
+                  description: AppStrings.noCaregiversDesc.trSafe(),
                 )
               else
                 ...caregivers.map((cg) => _buildCaregiverCard(context, cg)),
@@ -425,12 +459,13 @@ class CaregiverContactsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${cg.relationship} • ${cg.phoneOrEmail}',
+                  '${cg.relationship.trSafe()} • ${cg.phoneOrEmail}',
                   style: AppText.bodySmall,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Alerts after ${cg.gracePeriodMinutes} mins grace period',
+                  AppStrings.alertsAfterGraceMins
+                      .trSafe({'mins': '${cg.gracePeriodMinutes}'}),
                   style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
                 ),
               ],
@@ -438,17 +473,21 @@ class CaregiverContactsPage extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.edit_outlined, size: 20),
-            tooltip: 'Edit',
+            tooltip: AppStrings.edit.trSafe(),
             onPressed: () => _showAddEditCaregiverDialog(context, cg),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded,
                 color: AppColors.dangerRed, size: 20),
-            tooltip: 'Remove',
+            tooltip: AppStrings.remove.trSafe(),
             onPressed: () async {
               await cubit.deleteCaregiver(cg.id);
               if (context.mounted) {
-                showToast(context, 'Caregiver removed', type: ToastType.info);
+                showToast(
+                  context,
+                  AppStrings.caregiverRemovedToast.trSafe(),
+                  type: ToastType.info,
+                );
               }
             },
           ),

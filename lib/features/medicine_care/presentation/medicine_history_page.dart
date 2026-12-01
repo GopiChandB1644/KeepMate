@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/empty_state_view.dart';
@@ -35,9 +36,9 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: const KeepRemindAppBar(
-        title: 'Medicine History',
-        subtitle: 'Adherence tracking & dose records',
+      appBar: KeepRemindAppBar(
+        title: AppStrings.medicineHistoryTitle.trSafe(),
+        subtitle: AppStrings.medicineHistorySub.trSafe(),
         showBack: true,
       ),
       body: FutureBuilder<List<DoseLogEntity>>(
@@ -49,11 +50,10 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
           final history = snapshot.data ?? [];
 
           if (history.isEmpty) {
-            return const EmptyStateView(
+            return EmptyStateView(
               icon: Icons.history_rounded,
-              title: 'No dose records yet',
-              description:
-                  'Your logged doses and medication adherence history will appear here once you take or skip scheduled doses.',
+              title: AppStrings.noDoseRecordsYet.trSafe(),
+              description: AppStrings.noDoseRecordsDesc.trSafe(),
             );
           }
 
@@ -120,16 +120,19 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Medication Adherence',
-                            style: TextStyle(
+                          Text(
+                            AppStrings.medicationAdherence.trSafe(),
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '$takenCount doses taken • $skippedCount skipped',
+                            AppStrings.dosesTakenSkippedSummary.trSafe({
+                              'taken': '$takenCount',
+                              'skipped': '$skippedCount',
+                            }),
                             style: AppText.bodySmall,
                           ),
                         ],
@@ -141,14 +144,25 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
 
               const SizedBox(height: 16),
 
-              // Filter Chips
-              Row(
+              // Filter Chips (Wrap prevents horizontal overflow across verbose locales)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  _filterChip('all', 'All Records (${history.length})'),
-                  const SizedBox(width: 8),
-                  _filterChip('taken', 'Taken ($takenCount)'),
-                  const SizedBox(width: 8),
-                  _filterChip('skipped', 'Skipped ($skippedCount)'),
+                  _filterChip(
+                    'all',
+                    AppStrings.allRecordsCount
+                        .trSafe({'count': '${history.length}'}),
+                  ),
+                  _filterChip(
+                    'taken',
+                    AppStrings.takenCountLabel.trSafe({'count': '$takenCount'}),
+                  ),
+                  _filterChip(
+                    'skipped',
+                    AppStrings.skippedCountLabel
+                        .trSafe({'count': '$skippedCount'}),
+                  ),
                 ],
               ),
 
@@ -229,13 +243,18 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${dose.scheduledDate} at ${dose.scheduledTime} • ${dose.medicine.dosage}',
+                  AppStrings.dateAtTimeDosage.trSafe({
+                    'date': dose.scheduledDate,
+                    'time': dose.scheduledTime,
+                    'dosage': dose.medicine.dosage,
+                  }),
                   style: AppText.bodySmall,
                 ),
                 if (!isTaken && dose.skipReason != null) ...[
                   const SizedBox(height: 3),
                   Text(
-                    'Reason: ${dose.skipReason}',
+                    AppStrings.reasonPrefix
+                        .trSafe({'reason': dose.skipReason!}),
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textMuted,
@@ -246,6 +265,7 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
@@ -255,7 +275,9 @@ class _MedicineHistoryPageState extends State<MedicineHistoryPage> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              isTaken ? 'Taken' : 'Skipped',
+              isTaken
+                  ? AppStrings.taken.trSafe()
+                  : AppStrings.skipped.trSafe(),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import '../database/app_database.dart';
 import '../errors/app_exceptions.dart';
+import '../localization/app_strings.dart';
 import '../notifications/reminder_recovery_service.dart';
 import '../storage/file_path_resolver.dart';
 import '../../features/medicine_care/services/native_alarm_bridge.dart';
@@ -45,7 +46,7 @@ class BackupImportService {
     required String password,
   }) async {
     if (!await backupFile.exists()) {
-      throw const BackupException('Selected backup file does not exist');
+      throw BackupException(AppStrings.backupFileNotFound.trSafe());
     }
 
     final containerBytes = await backupFile.readAsBytes();
@@ -62,7 +63,7 @@ class BackupImportService {
     // 3. Parse manifest
     final manifestBytes = extractedFiles[BackupConstants.manifestFileName];
     if (manifestBytes == null) {
-      throw const BackupException('Missing manifest in backup archive');
+      throw BackupException(AppStrings.missingManifestInBackup.trSafe());
     }
     final manifestString = utf8.decode(manifestBytes);
     final manifest = BackupManifest.decode(manifestString);
@@ -78,7 +79,7 @@ class BackupImportService {
     final dbBytes = extractedFiles[BackupConstants.databaseFileName] ??
         extractedFiles[BackupConstants.legacyDatabaseFileName];
     if (dbBytes == null) {
-      throw const BackupException('Missing database snapshot in backup');
+      throw BackupException(AppStrings.missingDatabaseInBackup.trSafe());
     }
     final dbData = jsonDecode(utf8.decode(dbBytes)) as Map<String, dynamic>;
 

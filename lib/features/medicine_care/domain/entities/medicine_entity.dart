@@ -1,4 +1,5 @@
 import '../../../../core/database/app_database.dart';
+import '../../../../core/localization/app_strings.dart';
 
 enum MedicineType {
   tablet('tablet', 'Tablet', '💊'),
@@ -14,6 +15,8 @@ enum MedicineType {
   final String label;
   final String icon;
   const MedicineType(this.code, this.label, this.icon);
+
+  String get localizedLabel => label.trSafe();
 
   static MedicineType fromCode(String code) {
     return MedicineType.values.firstWhere(
@@ -35,6 +38,8 @@ enum MealInstruction {
   final String icon;
   const MealInstruction(this.code, this.label, this.icon);
 
+  String get localizedLabel => label.trSafe();
+
   static MealInstruction fromCode(String code) {
     return MealInstruction.values.firstWhere(
       (e) => e.code == code,
@@ -51,6 +56,8 @@ enum MedicineReminderMode {
   final String label;
   final String icon;
   const MedicineReminderMode(this.code, this.label, this.icon);
+
+  String get localizedLabel => label.trSafe();
 
   static MedicineReminderMode fromCode(String? code) {
     if (code == 'alarm') return MedicineReminderMode.alarm;

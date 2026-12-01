@@ -1,10 +1,12 @@
 class AppRoutes {
   AppRoutes._();
 
+  static const String splash = '/splash';
   static const String home = '/';
   static const String categories = '/categories';
   static const String vault = '/vault';
   static const String settings = '/settings';
+  static const String language = '/settings/language';
 
   static const String lifePocket = '/life-pocket';
   static const String freshCheck = '/fresh-check';
