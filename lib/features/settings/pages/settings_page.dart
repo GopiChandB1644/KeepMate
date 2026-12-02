@@ -351,82 +351,82 @@ class SettingsPage extends StatelessWidget {
                           }
                         },
                       ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.notifications_outlined,
-                            color: AppColors.freshCheckColor),
-                        title: Text(
-                          AppStrings.sendTestAlert.trSafe(),
-                          style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          AppStrings.testAlertDesc.trSafe(),
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        trailing: const Icon(Icons.send_rounded,
-                            size: 18, color: AppColors.freshCheckColor),
-                        onTap: () async {
-                          final notif = context.read<NotificationService>();
-                          await notif.showNotification(
-                            id: 99999,
-                            title: AppStrings.testNotifTitle.trSafe(),
-                            body: AppStrings.testNotifBody.trSafe(),
-                          );
-                          if (context.mounted) {
-                            showToast(
-                              context,
-                              AppStrings.testAlertSentToast.trSafe(),
-                              icon: Icons.check_circle_rounded,
-                              type: ToastType.success,
-                            );
-                          }
-                        },
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.alarm_outlined,
-                            color: AppColors.medicineCareColor),
-                        title: Text(
-                          AppStrings.testAlarmMode.trSafe(),
-                          style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          AppStrings.testAlarmDesc.trSafe(),
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        trailing: const Icon(Icons.play_circle_fill_rounded,
-                            size: 20, color: AppColors.medicineCareColor),
-                        onTap: () async {
-                          final triggerTime =
-                              DateTime.now().add(const Duration(seconds: 3));
-                          final timeStr =
-                              '${triggerTime.hour.toString().padLeft(2, '0')}:${triggerTime.minute.toString().padLeft(2, '0')}';
-                          await NativeAlarmBridge().scheduleAlarm(
-                            id: 999991,
-                            medicineId: 'test-alarm-diag',
-                            medicineName:
-                                AppStrings.sampleMedicineParacetamol.trSafe(),
-                            dosage: AppStrings.sampleDosage650mg.trSafe(),
-                            mealInstruction: AppStrings.mealAfterFood.trSafe(),
-                            doseTime: timeStr,
-                            triggerDateTime: triggerTime,
-                            snoozeMinutes: 5,
-                            maxDurationMinutes: 10,
-                            vibrationEnabled: true,
-                            isOneShot: true,
-                          );
-                          if (context.mounted) {
-                            showToast(
-                              context,
-                              AppStrings.testAlarmScheduledToast.trSafe(),
-                              icon: Icons.alarm_on_rounded,
-                              type: ToastType.success,
-                            );
-                          }
-                        },
-                      ),
+                      // const Divider(height: 1),
+                      // ListTile(
+                      //   leading: const Icon(Icons.notifications_outlined,
+                      //       color: AppColors.freshCheckColor),
+                      //   title: Text(
+                      //     AppStrings.sendTestAlert.trSafe(),
+                      //     style: const TextStyle(
+                      //         fontSize: 14, fontWeight: FontWeight.w600),
+                      //   ),
+                      //   subtitle: Text(
+                      //     AppStrings.testAlertDesc.trSafe(),
+                      //     style: const TextStyle(fontSize: 12),
+                      //   ),
+                      //   trailing: const Icon(Icons.send_rounded,
+                      //       size: 18, color: AppColors.freshCheckColor),
+                      //   onTap: () async {
+                      //     final notif = context.read<NotificationService>();
+                      //     await notif.showNotification(
+                      //       id: 99999,
+                      //       title: AppStrings.testNotifTitle.trSafe(),
+                      //       body: AppStrings.testNotifBody.trSafe(),
+                      //     );
+                      //     if (context.mounted) {
+                      //       showToast(
+                      //         context,
+                      //         AppStrings.testAlertSentToast.trSafe(),
+                      //         icon: Icons.check_circle_rounded,
+                      //         type: ToastType.success,
+                      //       );
+                      //     }
+                      //   },
+                      // ),
+                      // const Divider(height: 1),
+                      // ListTile(
+                      //   leading: const Icon(Icons.alarm_outlined,
+                      //       color: AppColors.medicineCareColor),
+                      //   title: Text(
+                      //     AppStrings.testAlarmMode.trSafe(),
+                      //     style: const TextStyle(
+                      //         fontSize: 14, fontWeight: FontWeight.w600),
+                      //   ),
+                      //   subtitle: Text(
+                      //     AppStrings.testAlarmDesc.trSafe(),
+                      //     style: const TextStyle(fontSize: 12),
+                      //   ),
+                      //   trailing: const Icon(Icons.play_circle_fill_rounded,
+                      //       size: 20, color: AppColors.medicineCareColor),
+                      //   onTap: () async {
+                      //     final triggerTime =
+                      //         DateTime.now().add(const Duration(seconds: 3));
+                      //     final timeStr =
+                      //         '${triggerTime.hour.toString().padLeft(2, '0')}:${triggerTime.minute.toString().padLeft(2, '0')}';
+                      //     await NativeAlarmBridge().scheduleAlarm(
+                      //       id: 999991,
+                      //       medicineId: 'test-alarm-diag',
+                      //       medicineName:
+                      //           AppStrings.sampleMedicineParacetamol.trSafe(),
+                      //       dosage: AppStrings.sampleDosage650mg.trSafe(),
+                      //       mealInstruction: AppStrings.mealAfterFood.trSafe(),
+                      //       doseTime: timeStr,
+                      //       triggerDateTime: triggerTime,
+                      //       snoozeMinutes: 5,
+                      //       maxDurationMinutes: 10,
+                      //       vibrationEnabled: true,
+                      //       isOneShot: true,
+                      //     );
+                      //     if (context.mounted) {
+                      //       showToast(
+                      //         context,
+                      //         AppStrings.testAlarmScheduledToast.trSafe(),
+                      //         icon: Icons.alarm_on_rounded,
+                      //         type: ToastType.success,
+                      //       );
+                      //     }
+                      //   },
+                      // ),
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.alarm_off_rounded,
