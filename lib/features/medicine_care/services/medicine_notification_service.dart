@@ -370,6 +370,28 @@ class MedicineNotificationService {
       await _nativeAlarmBridge.cancelMedicineAlarms(medId);
     }
 
+    // Purge any orphaned flutter_local_notifications (e.g. after reinstall/DB reset)
+    final pendingLocal = await _notificationService.getPendingNotifications();
+    for (final req in pendingLocal) {
+      final payload = req.payload;
+      if (payload == null || payload.isEmpty) continue;
+      try {
+        final decoded = jsonDecode(payload);
+        if (decoded is Map<String, dynamic>) {
+          final type = decoded['type'] as String?;
+          if (type == 'medicine_dose' || type == 'medicine_snooze') {
+            final medId = decoded['medicineId'] as String?;
+            final med = medId != null ? medMap[medId] : null;
+            if (med == null ||
+                !med.isActive ||
+                med.medicine.deletedAt != null) {
+              await _notificationService.cancel(req.id);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     for (final med in allMedicines) {
       if (!med.isActive || med.medicine.deletedAt != null) {
         await cancelMedicineSchedules(med.id, med.schedules);

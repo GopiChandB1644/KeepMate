@@ -694,5 +694,8 @@
   "Insurance Policy": "बीमा पॉलिसी",
   "Warranty Card": "वारंटी कार्ड",
   "Purchase Invoice": "खरीद चालान",
-  "Grocery Item": "किराना सामग्री"
+  "Grocery Item": "किराना सामग्री",
+  "Stop & Clear Background Alarms": "बैकग्राउंड अलार्म बंद करें और साफ़ करें",
+  "Cancel any lingering background alarms and resync active schedules": "शेष सभी बैकग्राउंड अलार्म रद्द करें और सक्रिय शेड्यूल फिर सिंक करें",
+  "All background alarms cleared & active reminders resynced.": "सभी बैकग्राउंड अलार्म हटा दिए गए और सक्रिय रिमाइंडर सिंक हो गए।"
 }

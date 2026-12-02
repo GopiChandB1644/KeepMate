@@ -17,6 +17,7 @@ class _FakeNotificationService extends NotificationService {
   final List<({int id, dynamic matchComponents, tz.TZDateTime scheduledDate})>
       scheduledCalls = [];
   final List<int> cancelledIds = [];
+  List<PendingNotificationRequest> pendingRequests = [];
 
   @override
   Future<void> init() async {}
@@ -46,7 +47,7 @@ class _FakeNotificationService extends NotificationService {
 
   @override
   Future<List<PendingNotificationRequest>> getPendingNotifications() async =>
-      [];
+      pendingRequests;
 }
 
 void main() {
@@ -324,5 +325,49 @@ void main() {
     expect(cancelledMedIds.contains('med-deleted-missing'), isTrue);
     expect(cancelledMedIds.contains('med-paused'), isTrue);
     expect(cancelledMedIds.contains('test-alarm-diag'), isFalse);
+  });
+
+  test(
+      'reconcileMedicines([]) with empty DB purges both orphaned native alarms and local notifications',
+      () async {
+    mockPendingNativeAlarms = [
+      jsonEncode({
+        'id': 501,
+        'medicineId': 'reinstall-orphan-med',
+        'medicineName': 'Old Prescription',
+        'isOneShot': false,
+      }),
+    ];
+
+    fakeNotif.pendingRequests = [
+      PendingNotificationRequest(
+        701,
+        'Time for medicine: Old Med',
+        '1 tablet',
+        jsonEncode({'type': 'medicine_dose', 'medicineId': 'reinstall-orphan-med'}),
+      ),
+      PendingNotificationRequest(
+        702,
+        'Reminder: Old Med',
+        'Snoozed',
+        jsonEncode({'type': 'medicine_snooze', 'medicineId': 'reinstall-orphan-med'}),
+      ),
+      const PendingNotificationRequest(
+        703,
+        'Bill Due',
+        'Electricity',
+        'bill-item-123',
+      ),
+    ];
+
+    await notifService.reconcileMedicines(const []);
+
+    final cancelledMedIds = nativeCalls
+        .where((c) => c.method == 'cancelMedicineAlarms')
+        .map((c) => c.arguments['medicineId'])
+        .toSet();
+    expect(cancelledMedIds.contains('reinstall-orphan-med'), isTrue);
+    expect(fakeNotif.cancelledIds, containsAll([701, 702]));
+    expect(fakeNotif.cancelledIds.contains(703), isFalse);
   });
 }

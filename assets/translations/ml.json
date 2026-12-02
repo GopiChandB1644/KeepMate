@@ -694,5 +694,8 @@
   "Insurance Policy": "ഇൻഷുറൻസ് പോളിசி",
   "Warranty Card": "വാറന്റി കാർഡ്",
   "Purchase Invoice": "വാങ്ങൽ ഇൻവോയ്സ്",
-  "Grocery Item": "പലചരക്ക് ഇനം"
+  "Grocery Item": "പലചരക്ക് ഇനം",
+  "Stop & Clear Background Alarms": "പശ്ചാത്തല അലാറങ്ങൾ നിർത്തി മായ്ക്കുക",
+  "Cancel any lingering background alarms and resync active schedules": "ശേഷിക്കുന്ന പശ്ചാത്തല അലാറങ്ങൾ റദ്ദാക്കി സജീവ ഷെഡ്യൂളുകൾ വീണ്ടും സമന്വയിപ്പിക്കുക",
+  "All background alarms cleared & active reminders resynced.": "എല്ലാ പശ്ചാത്തല അലാറങ്ങളും നീക്കം ചെയ്ത് സജീവ ഓർമ്മപ്പെടുത്തലുകൾ സമന്വയിപ്പിച്ചു."
 }

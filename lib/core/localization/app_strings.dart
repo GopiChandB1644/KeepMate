@@ -234,6 +234,11 @@ class AppStrings {
       'Triggers native full-screen alarm & continuous ring';
   static const String testAlarmScheduledToast =
       'Alarm scheduled for 3s from now! Lock phone or wait.';
+  static const String clearAllAlarmsTitle = 'Stop & Clear Background Alarms';
+  static const String clearAllAlarmsDesc =
+      'Cancel any lingering background alarms and resync active schedules';
+  static const String allBackgroundAlarmsClearedToast =
+      'All background alarms cleared & active reminders resynced.';
   static const String appearanceTheme = 'Appearance / Theme';
   static const String themeSystem = 'System';
   static const String themeLight = 'Light';

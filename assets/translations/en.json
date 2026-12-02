@@ -694,5 +694,8 @@
   "Insurance Policy": "Insurance Policy",
   "Warranty Card": "Warranty Card",
   "Purchase Invoice": "Purchase Invoice",
-  "Grocery Item": "Grocery Item"
+  "Grocery Item": "Grocery Item",
+  "Stop & Clear Background Alarms": "Stop & Clear Background Alarms",
+  "Cancel any lingering background alarms and resync active schedules": "Cancel any lingering background alarms and resync active schedules",
+  "All background alarms cleared & active reminders resynced.": "All background alarms cleared & active reminders resynced."
 }

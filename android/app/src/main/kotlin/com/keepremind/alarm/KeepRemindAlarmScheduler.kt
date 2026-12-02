@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseLockedException
 import android.os.Build
 import android.util.Log
 import java.io.File
@@ -215,7 +216,9 @@ object KeepRemindAlarmScheduler {
 
     /**
      * Syncs active/deleted/date bounds from keepremind.sqlite if available.
-     * Returns null only when SQLite explicitly confirms the medicine or schedule is inactive/deleted/missing.
+     * Fails closed (returns null) if SQLite database is missing or confirms the
+     * medicine/schedule is inactive, deleted, or absent — preventing orphaned
+     * alarms from ringing after uninstall/reinstall or data reset.
      */
     fun syncAlarmBoundsFromDatabase(
         context: Context,
@@ -223,7 +226,11 @@ object KeepRemindAlarmScheduler {
     ): KeepRemindAlarmModel? {
         if (alarm.isOneShot) return alarm
 
-        val dbFile = findDatabaseFile(context) ?: return alarm
+        val dbFile = findDatabaseFile(context)
+        if (dbFile == null) {
+            Log.w(TAG, "keepremind.sqlite not found on disk. Invalidating recurring alarm ${alarm.id} for safety.")
+            return null
+        }
         var db: SQLiteDatabase? = null
         try {
             db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY)
@@ -272,9 +279,12 @@ object KeepRemindAlarmScheduler {
                     daysOfWeek = updatedDays
                 )
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not inspect SQLite for alarm ${alarm.id}, falling back to stored bounds: ${e.message}")
+        } catch (e: SQLiteDatabaseLockedException) {
+            Log.w(TAG, "SQLite temporarily locked for alarm ${alarm.id}, keeping stored bounds: ${e.message}")
             return alarm
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not verify alarm ${alarm.id} in SQLite, invalidating for safety: ${e.message}")
+            return null
         } finally {
             try {
                 db?.close()

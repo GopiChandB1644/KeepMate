@@ -4,12 +4,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/localization/app_languages.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/notifications/notification_service.dart';
+import '../../../../core/notifications/reminder_recovery_service.dart';
+import '../../../../core/notifications/reminder_scheduler.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../medicine_care/cubit/medicine_cubit.dart';
+import '../../medicine_care/data/repositories/medicine_repository_impl.dart';
+import '../../medicine_care/services/medicine_notification_service.dart';
 import '../../medicine_care/services/native_alarm_bridge.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
@@ -416,6 +422,63 @@ class SettingsPage extends StatelessWidget {
                               context,
                               AppStrings.testAlarmScheduledToast.trSafe(),
                               icon: Icons.alarm_on_rounded,
+                              type: ToastType.success,
+                            );
+                          }
+                        },
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.alarm_off_rounded,
+                            color: AppColors.dangerRed),
+                        title: Text(
+                          AppStrings.clearAllAlarmsTitle.trSafe(),
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          AppStrings.clearAllAlarmsDesc.trSafe(),
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        trailing: const Icon(Icons.cleaning_services_rounded,
+                            size: 18, color: AppColors.dangerRed),
+                        onTap: () async {
+                          final notif = context.read<NotificationService>();
+                          await NativeAlarmBridge().stopActiveAlarm();
+                          await NativeAlarmBridge().cancelAllAlarms();
+                          await notif.cancelAll();
+
+                          if (!context.mounted) return;
+                          try {
+                            final db = context.read<AppDatabase>();
+                            await ReminderRecoveryService(
+                              database: db,
+                              scheduler:
+                                  ReminderScheduler(notificationService: notif),
+                            ).reconcileAll();
+                            final medRepo = MedicineRepositoryImpl(db: db);
+                            final allMeds = await medRepo.getAllMedicines();
+                            await MedicineNotificationService(
+                              notificationService: notif,
+                            ).reconcileMedicines(allMeds);
+                          } catch (_) {
+                            try {
+                              if (!context.mounted) return;
+                              final medCubit = context.read<MedicineCubit>();
+                              final medNotif = MedicineNotificationService(
+                                notificationService: notif,
+                              );
+                              await medNotif.reconcileMedicines(
+                                  medCubit.state.medicines);
+                            } catch (_) {}
+                          }
+
+                          if (context.mounted) {
+                            showToast(
+                              context,
+                              AppStrings.allBackgroundAlarmsClearedToast
+                                  .trSafe(),
+                              icon: Icons.check_circle_rounded,
                               type: ToastType.success,
                             );
                           }
