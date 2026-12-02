@@ -197,9 +197,16 @@ class CallReminderCard extends StatelessWidget {
                                 size: 18,
                               ),
                               const SizedBox(width: 8),
-                              Text(call.isActive
-                                  ? AppStrings.stopCallReminder.trSafe()
-                                  : AppStrings.resumeCallReminder.trSafe()),
+                              Text(
+                                call.isDaily
+                                    ? (call.isActive
+                                        ? AppStrings.stopCallReminder.trSafe()
+                                        : AppStrings.resumeCallReminder
+                                            .trSafe())
+                                    : (call.isActive
+                                        ? AppStrings.stopOneTimeCall.trSafe()
+                                        : AppStrings.resumeOneTimeCall.trSafe()),
+                              ),
                             ],
                           ),
                         ),

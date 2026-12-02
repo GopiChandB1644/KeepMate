@@ -236,8 +236,9 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      // Should now be marked as taken
-      expect(find.text('✓ Taken'), findsOneWidget);
+      // Completed dose moves off Home schedule while Taken counter updates and View All stays accessible
+      expect(find.text('UPCOMING DOSE'), findsNothing);
+      expect(find.text('View All'), findsOneWidget);
     });
   });
 }

@@ -19,6 +19,7 @@ import '../../call_alert/domain/entities/call_reminder_entity.dart';
 import '../../call_alert/presentation/widgets/call_reminder_card.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
+import '../../tracked_items/domain/entities/tracked_item_entity.dart';
 import '../widgets/home_feature_card.dart';
 
 class HomePage extends StatefulWidget {
@@ -39,6 +40,13 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  bool _isHomeActiveItem(TrackedItemEntity item) {
+    return item.status != ItemStatus.completed &&
+        item.status != ItemStatus.consumed &&
+        item.status != ItemStatus.discarded &&
+        item.status != ItemStatus.archived;
+  }
+
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context)?.locale;
@@ -51,9 +59,13 @@ class _HomePageState extends State<HomePage> {
             final allCalls = callState is CallLoaded
                 ? callState.calls
                 : const <CallReminderEntity>[];
-            final tabItems = state.items
+            final homeCalls =
+                allCalls.where((c) => c.isActive && !c.isCompleted).toList();
+            final allCategoryItems = state.items
                 .where((e) => e.category == _selectedCategory)
                 .toList();
+            final tabItems =
+                allCategoryItems.where(_isHomeActiveItem).toList();
             final urgentTabItems = tabItems
                 .where((e) =>
                     e.status == ItemStatus.dueToday ||
@@ -77,30 +89,27 @@ class _HomePageState extends State<HomePage> {
                 leading: AnimatedContainer(
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeOutCubic,
-                  width: 38,
-                  height: 38,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        fabConfig.color,
-                        AppColors.secondary,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: fabConfig.color.withValues(alpha: 0.28),
+                        color: fabConfig.color.withValues(alpha: 0.24),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.bookmark_added_rounded,
-                    color: Colors.white,
-                    size: 20,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      'assets/images/app_icon.png',
+                      width: 40,
+                      height: 40,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                    ),
                   ),
                 ),
                 title: AppStrings.appName,
@@ -226,9 +235,9 @@ class _HomePageState extends State<HomePage> {
                                   const SizedBox(width: 8),
                                   _statusCounterCard(
                                     label: AppStrings.dailyCallsCount.trSafe(),
-                                    count: callState is CallLoaded
-                                        ? callState.dailyCalls.length
-                                        : 0,
+                                    count: homeCalls
+                                        .where((c) => c.isDaily)
+                                        .length,
                                     color: AppColors.callAlertColor,
                                     icon: Icons.repeat_rounded,
                                   ),
@@ -236,9 +245,9 @@ class _HomePageState extends State<HomePage> {
                                   _statusCounterCard(
                                     label:
                                         AppStrings.oneTimeCallsCount.trSafe(),
-                                    count: callState is CallLoaded
-                                        ? callState.oneTimeCalls.length
-                                        : 0,
+                                    count: homeCalls
+                                        .where((c) => c.isOneTime)
+                                        .length,
                                     color: AppColors.primary,
                                     icon: Icons.event_rounded,
                                   ),
@@ -357,7 +366,7 @@ class _HomePageState extends State<HomePage> {
                       const SizedBox(height: 16),
                     ],
 
-                    // All Tracked Items in this tab
+                    // Active & Upcoming Tracked Items in this tab
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -383,6 +392,15 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),
                         ],
+                        if (allCategoryItems.isNotEmpty)
+                          TextButton(
+                            onPressed: () => context.push(
+                              _selectedCategory == ItemCategory.docAlert
+                                  ? AppRoutes.docAlert
+                                  : AppRoutes.lifePocket,
+                            ),
+                            child: Text(AppStrings.viewAll.trSafe()),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -457,7 +475,8 @@ class _HomePageState extends State<HomePage> {
         activeIcon: Icons.account_balance_wallet_rounded,
         color: AppColors.lifePocketColor,
         count: state.items
-            .where((e) => e.category == ItemCategory.lifePocket)
+            .where((e) =>
+                e.category == ItemCategory.lifePocket && _isHomeActiveItem(e))
             .length,
       ),
       (
@@ -466,7 +485,7 @@ class _HomePageState extends State<HomePage> {
         icon: Icons.call_outlined,
         activeIcon: Icons.call_rounded,
         color: AppColors.callAlertColor,
-        count: allCalls.length,
+        count: allCalls.where((c) => c.isActive && !c.isCompleted).length,
       ),
       (
         category: ItemCategory.docAlert,
@@ -474,8 +493,10 @@ class _HomePageState extends State<HomePage> {
         icon: Icons.shield_outlined,
         activeIcon: Icons.shield_rounded,
         color: AppColors.docAlertColor,
-        count:
-            state.items.where((e) => e.category == ItemCategory.docAlert).length,
+        count: state.items
+            .where((e) =>
+                e.category == ItemCategory.docAlert && _isHomeActiveItem(e))
+            .length,
       ),
       (
         category: ItemCategory.medicineCare,
@@ -483,7 +504,7 @@ class _HomePageState extends State<HomePage> {
         icon: Icons.medication_outlined,
         activeIcon: Icons.medication_rounded,
         color: AppColors.medicineCareColor,
-        count: medState.medicines.length,
+        count: medState.medicines.where((m) => m.isActive).length,
       ),
     ];
 
@@ -1064,9 +1085,6 @@ class _HomePageState extends State<HomePage> {
       icon: icon,
       title: title,
       description: description,
-      actionLabel: AppStrings.addFirstItem.trSafe(),
-      actionIcon: Icons.add_rounded,
-      onAction: _getFabConfig().onTap,
     );
   }
 
@@ -1082,6 +1100,9 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
+    final homeCalls =
+        allCalls.where((c) => c.isActive && !c.isCompleted).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1092,7 +1113,7 @@ class _HomePageState extends State<HomePage> {
               child: Text(
                 AppStrings.categoryItemsCount.trSafe({
                   'category': AppStrings.callAlert.trSafe(),
-                  'count': '${allCalls.length}',
+                  'count': '${homeCalls.length}',
                 }),
                 style: AppText.h3.copyWith(fontSize: 16),
                 maxLines: 1,
@@ -1107,10 +1128,10 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
         const SizedBox(height: 8),
-        if (allCalls.isEmpty)
+        if (homeCalls.isEmpty)
           _buildEmptyState()
         else
-          ...allCalls.map((call) {
+          ...homeCalls.map((call) {
             return CallReminderCard(
               key: ValueKey('home_call_${call.id}'),
               call: call,
@@ -1139,6 +1160,10 @@ class _HomePageState extends State<HomePage> {
       BuildContext context, MedicineState medState) {
     final nextDose = medState.nextDose;
     final todayDoses = medState.todayDoses;
+    final homeDoses = todayDoses
+        .where((d) =>
+            d.status != DoseStatus.taken && d.status != DoseStatus.skipped)
+        .toList();
     final cubit = context.read<MedicineCubit>();
 
     return Column(
@@ -1277,13 +1302,13 @@ class _HomePageState extends State<HomePage> {
             Expanded(
               child: Text(
                 AppStrings.todaysScheduleCount
-                    .trSafe({'count': '${todayDoses.length}'}),
+                    .trSafe({'count': '${homeDoses.length}'}),
                 style: AppText.h3.copyWith(fontSize: 16),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (todayDoses.isNotEmpty)
+            if (todayDoses.isNotEmpty || medState.medicines.isNotEmpty)
               TextButton(
                 onPressed: () => context.push(AppRoutes.medicineToday),
                 child: Text(AppStrings.viewAll.trSafe()),
@@ -1292,10 +1317,10 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 8),
 
-        if (todayDoses.isEmpty)
+        if (homeDoses.isEmpty)
           _buildEmptyState()
         else
-          ...todayDoses
+          ...homeDoses
               .map((dose) => _buildMedicineScheduleCard(context, dose)),
       ],
     );

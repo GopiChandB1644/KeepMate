@@ -764,5 +764,8 @@
   "📞 CALL NOW": "📞 अभी कॉल करें",
   "📞 Call Alarm: {name}": "📞 कॉल अलार्म: {name}",
   "{phone} • Tap Call Now to dial": "{phone} • डायल करने के लिए अभी कॉल करें टैप करें",
-  "All": "सभी"
+  "All": "सभी",
+  "Stop Call Alert": "कॉल अलर्ट रोकें",
+  "Resume Call Alert": "कॉल अलर्ट फिर शुरू करें",
+  "Completed ({count})": "पूर्ण ({count})"
 }

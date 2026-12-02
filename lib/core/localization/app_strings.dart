@@ -989,6 +989,9 @@ class AppStrings {
   static const String callAlertPaused = 'Paused';
   static const String stopCallReminder = 'Stop Daily Call';
   static const String resumeCallReminder = 'Resume Daily Call';
+  static const String stopOneTimeCall = 'Stop Call Alert';
+  static const String resumeOneTimeCall = 'Resume Call Alert';
+  static const String countCompletedCalls = 'Completed ({count})';
   static const String callNow = 'Call';
   static const String markCalled = 'Mark Called';
   static const String calledBadge = '✓ Called';

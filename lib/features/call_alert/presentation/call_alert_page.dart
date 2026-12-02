@@ -88,11 +88,16 @@ class _CallAlertPageState extends State<CallAlertPage> {
           final filtered = calls.where((c) {
             if (_selectedFilter == 'daily') return c.isDaily;
             if (_selectedFilter == 'one_time') return c.isOneTime;
+            if (_selectedFilter == 'completed') {
+              return c.isCompleted || !c.isActive;
+            }
             return true;
           }).toList();
 
           final dailyCount = calls.where((c) => c.isDaily).length;
           final oneTimeCount = calls.where((c) => c.isOneTime).length;
+          final completedCount =
+              calls.where((c) => c.isCompleted || !c.isActive).length;
 
           return Column(
             children: [
@@ -136,6 +141,18 @@ class _CallAlertPageState extends State<CallAlertPage> {
                           AppColors.callAlertColor.withValues(alpha: 0.16),
                       onSelected: (_) =>
                           setState(() => _selectedFilter = 'one_time'),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(
+                        AppStrings.countCompletedCalls
+                            .trSafe({'count': '$completedCount'}),
+                      ),
+                      selected: _selectedFilter == 'completed',
+                      selectedColor:
+                          AppColors.callAlertColor.withValues(alpha: 0.16),
+                      onSelected: (_) =>
+                          setState(() => _selectedFilter = 'completed'),
                     ),
                   ],
                 ),

@@ -764,5 +764,8 @@
   "📞 CALL NOW": "📞 CALL NOW",
   "📞 Call Alarm: {name}": "📞 Call Alarm: {name}",
   "{phone} • Tap Call Now to dial": "{phone} • Tap Call Now to dial",
-  "All": "All"
+  "All": "All",
+  "Stop Call Alert": "Stop Call Alert",
+  "Resume Call Alert": "Resume Call Alert",
+  "Completed ({count})": "Completed ({count})"
 }
