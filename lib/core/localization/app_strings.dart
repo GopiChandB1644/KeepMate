@@ -929,6 +929,85 @@ class AppStrings {
   static const String ocrWarrantyCardTitle = 'Warranty Card';
   static const String ocrPurchaseInvoiceTitle = 'Purchase Invoice';
   static const String ocrGroceryItemTitle = 'Grocery Item';
+
+  // CallAlert Module (Scheduled Phone Call Reminders)
+  static const String callAlert = 'CallAlert';
+  static const String callAlertHeaderSub = 'SCHEDULED CALLS & TIMELY FOLLOW-UPS';
+  static const String catCallAlertDesc = 'Scheduled Calls & Follow-ups';
+  static const String callAlertSub = 'One-time & daily phone call reminders';
+  static const String callAlertCardDesc =
+      'Daily check-ins, doctor calls & important follow-ups';
+  static const String addCallAlert = 'Add Call Alert';
+  static const String editCallAlert = 'Edit Call Alert';
+  static const String familyCalls = 'Family Calls';
+  static const String parentsAndCheckIns = 'Parents & check-ins';
+  static const String doctorAndClinic = 'Doctor & Clinic';
+  static const String appointmentsAndFollowUps = 'Appointments & follow-ups';
+  static const String workAndClients = 'Work & Clients';
+  static const String meetingsAndCallbacks = 'Meetings & callbacks';
+  static const String oneTimeCallCard = 'One-Time Call';
+  static const String specificDateReminder = 'Specific date reminder';
+  static const String dailyCallsCount = 'Daily Calls';
+  static const String oneTimeCallsCount = 'One-Time';
+  static const String countCallsLabel = '{count} calls';
+  static const String countDailyCalls = '{count} daily';
+  static const String countOneTimeCalls = '{count} one-time';
+  static const String noCallAlertsTitle = 'No call reminders yet';
+  static const String noCallAlertsDesc =
+      'Tap a quick card above or "Add Call Alert" below to schedule a one-time or daily phone call reminder.';
+  static const String noMatchingCallsTitle = 'No matching call alerts';
+  static const String noMatchingCallsDesc =
+      'Try selecting another filter or search term.';
+  static const String callAlertSubtitle =
+      'Pick contact, phone number, time & alert mode';
+  static const String contactNameReq = 'Contact Name *';
+  static const String contactNameHint = 'e.g. Mom, Dr. Sharma, Client Raj';
+  static const String enterContactNameError = 'Please enter contact name';
+  static const String phoneNumberReq = 'Phone Number *';
+  static const String phoneNumberHint = 'e.g. +91 98765 43210';
+  static const String enterPhoneNumberError = 'Please enter a valid phone number';
+  static const String callTimeReq = 'Call Time *';
+  static const String pickCallTimePrompt = 'Tap to pick call time';
+  static const String selectCallTimeError = 'Please pick a call time';
+  static const String callFrequency = 'Call Frequency';
+  static const String dailyCall = 'Daily Call';
+  static const String dailyCallDesc = 'Repeats every day';
+  static const String oneTimeCall = 'One-Time Call';
+  static const String oneTimeCallDesc = 'Specific date only';
+  static const String callDateReq = 'Call Date *';
+  static const String callNoteOptional = 'Note / Reason (Optional)';
+  static const String callNoteHint = 'e.g. Ask about lab report, monthly rent call';
+  static const String callAlarmModeInfo =
+      'Alarm Mode rings full-screen with a Call Now button that opens your phone dialpad directly.';
+  static const String saveCallAlert = 'Save Call Alert';
+  static const String updateCallAlert = 'Update Call Alert';
+  static const String deleteCallTitle = 'Delete Call Alert?';
+  static const String deleteCallConfirm =
+      'Remove "{name}" ({phone}) and cancel its upcoming call alerts?';
+  static const String callDeletedToast = 'Call alert removed and cancelled';
+  static const String callSavedToast = 'Call alert scheduled';
+  static const String callAlertPaused = 'Paused';
+  static const String stopCallReminder = 'Stop Daily Call';
+  static const String resumeCallReminder = 'Resume Daily Call';
+  static const String callNow = 'Call';
+  static const String markCalled = 'Mark Called';
+  static const String calledBadge = '✓ Called';
+  static const String completedBadge = '✓ Completed';
+  static const String dialpadOpenError = 'Could not open dialpad for {phone}';
+  static const String callChannelName = 'Call Reminders';
+  static const String callChannelDescription =
+      'Timely reminders with direct dialpad call actions';
+  static const String callNotifTitle = 'Call Reminder: {name}';
+  static const String callNotifBody = 'Tap Call to dial {phone} • {note}';
+  static const String callNotifBodyNoNote =
+      'Tap Call to open dialpad for {phone}';
+  static const String notifActionCallNow = '📞 Call';
+  static const String callAlarmHeaderTitle = 'SCHEDULED CALL REMINDER';
+  static const String callAlarmBtnCallNow = '📞 CALL NOW';
+  static const String callAlarmNotifTitle = '📞 Call Alarm: {name}';
+  static const String callAlarmNotifText = '{phone} • Tap Call Now to dial';
+  static const String callAlarmNotifActionCall = '📞 CALL NOW';
+  static const String filterAll = 'All';
 }
 
 extension AppStringTr on String {

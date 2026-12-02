@@ -2,7 +2,7 @@ import '../localization/app_strings.dart';
 
 enum ItemCategory {
   lifePocket('life_pocket', 'LifePocket', 'Bills, Warranties & Subscriptions'),
-  freshCheck('fresh_check', 'FreshCheck', 'Groceries & Expiries'),
+  callAlert('call_alert', 'CallAlert', 'Scheduled Calls & Follow-ups'),
   docAlert('doc_alert', 'DocAlert', 'Personal & Vehicle Documents'),
   medicineCare('medicine_care', 'MedicineCare',
       'Daily Doses, Schedules & Caregiver Alerts');
@@ -16,6 +16,7 @@ enum ItemCategory {
   String get localizedSubtitle => subtitle.trSafe();
 
   static ItemCategory fromCode(String code) {
+    if (code == 'fresh_check') return ItemCategory.callAlert;
     return ItemCategory.values.firstWhere(
       (e) => e.code == code,
       orElse: () => ItemCategory.lifePocket,
@@ -49,7 +50,7 @@ enum ItemSubcategory {
       case ItemSubcategory.purchase:
         return ItemCategory.lifePocket;
       case ItemSubcategory.grocery:
-        return ItemCategory.freshCheck;
+        return ItemCategory.lifePocket;
       case ItemSubcategory.document:
         return ItemCategory.docAlert;
     }

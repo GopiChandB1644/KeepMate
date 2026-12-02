@@ -13,6 +13,10 @@ import '../../medicine_care/cubit/medicine_cubit.dart';
 import '../../medicine_care/cubit/medicine_state.dart';
 import '../../medicine_care/domain/entities/dose_log_entity.dart';
 import '../../medicine_care/domain/entities/medicine_entity.dart';
+import '../../call_alert/cubit/call_cubit.dart';
+import '../../call_alert/cubit/call_state.dart';
+import '../../call_alert/domain/entities/call_reminder_entity.dart';
+import '../../call_alert/presentation/widgets/call_reminder_card.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
 import '../widgets/home_feature_card.dart';
@@ -27,14 +31,26 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   ItemCategory _selectedCategory = ItemCategory.lifePocket;
 
+  CallState? _safeCallState(BuildContext context) {
+    try {
+      return context.watch<CallCubit>().state;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context)?.locale;
+    final callState = _safeCallState(context);
     return BlocBuilder<ItemsCubit, ItemsState>(
       builder: (context, state) {
         return BlocBuilder<MedicineCubit, MedicineState>(
           builder: (context, medState) {
             final cubit = context.read<ItemsCubit>();
+            final allCalls = callState is CallLoaded
+                ? callState.calls
+                : const <CallReminderEntity>[];
             final tabItems = state.items
                 .where((e) => e.category == _selectedCategory)
                 .toList();
@@ -150,7 +166,7 @@ class _HomePageState extends State<HomePage> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                 children: [
                   // 1. Category Switcher (Animated sliding pill segmented tabs)
-                  _buildCategorySegmentedControl(state, medState),
+                  _buildCategorySegmentedControl(state, medState, allCalls),
 
                   const SizedBox(height: 14),
 
@@ -195,31 +211,65 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ],
                           )
-                        : Row(
-                            key: ValueKey('counters_${_selectedCategory.name}'),
-                            children: [
-                              _statusCounterCard(
-                                label: AppStrings.dueToday.trSafe(),
-                                count: tabDueToday,
-                                color: AppColors.dangerRed,
-                                icon: Icons.today_rounded,
+                        : _selectedCategory == ItemCategory.callAlert
+                            ? Row(
+                                key: const ValueKey('counters_call_alert'),
+                                children: [
+                                  _statusCounterCard(
+                                    label: AppStrings.dueToday.trSafe(),
+                                    count: callState is CallLoaded
+                                        ? callState.dueTodayCalls.length
+                                        : 0,
+                                    color: AppColors.dangerRed,
+                                    icon: Icons.phone_in_talk_rounded,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _statusCounterCard(
+                                    label: AppStrings.dailyCallsCount.trSafe(),
+                                    count: callState is CallLoaded
+                                        ? callState.dailyCalls.length
+                                        : 0,
+                                    color: AppColors.callAlertColor,
+                                    icon: Icons.repeat_rounded,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _statusCounterCard(
+                                    label:
+                                        AppStrings.oneTimeCallsCount.trSafe(),
+                                    count: callState is CallLoaded
+                                        ? callState.oneTimeCalls.length
+                                        : 0,
+                                    color: AppColors.primary,
+                                    icon: Icons.event_rounded,
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                key:
+                                    ValueKey('counters_${_selectedCategory.name}'),
+                                children: [
+                                  _statusCounterCard(
+                                    label: AppStrings.dueToday.trSafe(),
+                                    count: tabDueToday,
+                                    color: AppColors.dangerRed,
+                                    icon: Icons.today_rounded,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _statusCounterCard(
+                                    label: AppStrings.dueSoon.trSafe(),
+                                    count: tabUpcoming,
+                                    color: AppColors.warningOrange,
+                                    icon: Icons.upcoming_rounded,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _statusCounterCard(
+                                    label: AppStrings.active.trSafe(),
+                                    count: tabActive,
+                                    color: AppColors.safeGreen,
+                                    icon: Icons.verified_outlined,
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              _statusCounterCard(
-                                label: AppStrings.dueSoon.trSafe(),
-                                count: tabUpcoming,
-                                color: AppColors.warningOrange,
-                                icon: Icons.upcoming_rounded,
-                              ),
-                              const SizedBox(width: 8),
-                              _statusCounterCard(
-                                label: AppStrings.active.trSafe(),
-                                count: tabActive,
-                                color: AppColors.safeGreen,
-                                icon: Icons.verified_outlined,
-                              ),
-                            ],
-                          ),
                   ),
 
                   const SizedBox(height: 18),
@@ -239,6 +289,13 @@ class _HomePageState extends State<HomePage> {
                     _buildMedicineCareHomeSection(context, medState)
                         .animate(
                           key: ValueKey('med_body_${_selectedCategory.name}'),
+                        )
+                        .fadeIn(duration: 220.ms)
+                        .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic)
+                  else if (_selectedCategory == ItemCategory.callAlert)
+                    _buildCallAlertHomeSection(context, allCalls, callState)
+                        .animate(
+                          key: ValueKey('call_body_${_selectedCategory.name}'),
                         )
                         .fadeIn(duration: 220.ms)
                         .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic)
@@ -390,8 +447,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Segmented Control with animated sliding highlight capsule
-  Widget _buildCategorySegmentedControl(
-      ItemsState state, MedicineState medState) {
+  Widget _buildCategorySegmentedControl(ItemsState state, MedicineState medState,
+      List<CallReminderEntity> allCalls) {
     final categories = [
       (
         category: ItemCategory.lifePocket,
@@ -404,14 +461,12 @@ class _HomePageState extends State<HomePage> {
             .length,
       ),
       (
-        category: ItemCategory.freshCheck,
-        label: AppStrings.freshCheck.trSafe(),
-        icon: Icons.apple_outlined,
-        activeIcon: Icons.apple_rounded,
-        color: AppColors.freshCheckColor,
-        count: state.items
-            .where((e) => e.category == ItemCategory.freshCheck)
-            .length,
+        category: ItemCategory.callAlert,
+        label: AppStrings.callAlert.trSafe(),
+        icon: Icons.call_outlined,
+        activeIcon: Icons.call_rounded,
+        color: AppColors.callAlertColor,
+        count: allCalls.length,
       ),
       (
         category: ItemCategory.docAlert,
@@ -566,10 +621,10 @@ class _HomePageState extends State<HomePage> {
         subtitle = AppStrings.lifePocketHeaderSub.trSafe();
         accentColor = AppColors.lifePocketColor;
         break;
-      case ItemCategory.freshCheck:
-        title = AppStrings.freshCheck.trSafe();
-        subtitle = AppStrings.freshCheckHeaderSub.trSafe();
-        accentColor = AppColors.freshCheckColor;
+      case ItemCategory.callAlert:
+        title = AppStrings.callAlert.trSafe();
+        subtitle = AppStrings.callAlertHeaderSub.trSafe();
+        accentColor = AppColors.callAlertColor;
         break;
       case ItemCategory.docAlert:
         title = AppStrings.docAlert.trSafe();
@@ -749,76 +804,72 @@ class _HomePageState extends State<HomePage> {
           ),
         ];
 
-      case ItemCategory.freshCheck:
+      case ItemCategory.callAlert:
         return [
           HomeFeatureItem(
-            title: AppStrings.dairyAndFridge.trSafe(),
-            subtitle: AppStrings.milkAndPerishables.trSafe(),
-            icon: Icons.kitchen_rounded,
+            title: AppStrings.familyCalls.trSafe(),
+            subtitle: AppStrings.parentsAndCheckIns.trSafe(),
+            icon: Icons.family_restroom_rounded,
+            iconColor: const Color(0xFF059669),
+            lightBgColor: const Color(0xFFECFDF5),
+            darkBgColor: const Color(0xFF064E3B).withValues(alpha: 0.35),
+            lightBorderColor: const Color(0xFFD1FAE5),
+            darkBorderColor: const Color(0xFF059669).withValues(alpha: 0.4),
+            onTap: () => context.push(
+              AppRoutes.callAdd,
+              extra: {
+                'frequency': CallFrequency.daily,
+                'note': AppStrings.familyCalls.trSafe(),
+              },
+            ),
+          ),
+          HomeFeatureItem(
+            title: AppStrings.doctorAndClinic.trSafe(),
+            subtitle: AppStrings.appointmentsAndFollowUps.trSafe(),
+            icon: Icons.local_hospital_rounded,
             iconColor: const Color(0xFF2563EB),
             lightBgColor: const Color(0xFFEFF6FF),
             darkBgColor: const Color(0xFF1E293B),
             lightBorderColor: const Color(0xFFDBEAFE),
             darkBorderColor: const Color(0xFF2563EB).withValues(alpha: 0.4),
             onTap: () => context.push(
-              AppRoutes.addItem,
+              AppRoutes.callAdd,
               extra: {
-                'subcategory': ItemSubcategory.grocery,
-                'storageLocation': StorageLocation.fridge,
-                'title': AppStrings.milkDairyTitle.trSafe(),
+                'frequency': CallFrequency.oneTime,
+                'note': AppStrings.doctorAndClinic.trSafe(),
               },
             ),
           ),
           HomeFeatureItem(
-            title: AppStrings.pantryAndStaples.trSafe(),
-            subtitle: AppStrings.grainsAndSnacks.trSafe(),
-            icon: Icons.inventory_2_rounded,
+            title: AppStrings.workAndClients.trSafe(),
+            subtitle: AppStrings.meetingsAndCallbacks.trSafe(),
+            icon: Icons.work_outline_rounded,
             iconColor: const Color(0xFFD97706),
             lightBgColor: const Color(0xFFFEFCE8),
             darkBgColor: const Color(0xFF713F12).withValues(alpha: 0.35),
             lightBorderColor: const Color(0xFFFEF08A),
             darkBorderColor: const Color(0xFFD97706).withValues(alpha: 0.4),
             onTap: () => context.push(
-              AppRoutes.addItem,
+              AppRoutes.callAdd,
               extra: {
-                'subcategory': ItemSubcategory.grocery,
-                'storageLocation': StorageLocation.pantry,
+                'frequency': CallFrequency.oneTime,
+                'note': AppStrings.workAndClients.trSafe(),
               },
             ),
           ),
           HomeFeatureItem(
-            title: AppStrings.fruitsAndVeggies.trSafe(),
-            subtitle: AppStrings.freshFarmProduce.trSafe(),
-            icon: Icons.apple_rounded,
-            iconColor: const Color(0xFF16A34A),
-            lightBgColor: const Color(0xFFF0FDF4),
-            darkBgColor: const Color(0xFF14532D).withValues(alpha: 0.35),
-            lightBorderColor: const Color(0xFFDCFCE7),
-            darkBorderColor: const Color(0xFF16A34A).withValues(alpha: 0.4),
-            onTap: () => context.push(
-              AppRoutes.addItem,
-              extra: {
-                'subcategory': ItemSubcategory.grocery,
-                'storageLocation': StorageLocation.fridge,
-                'title': AppStrings.freshProduceTitle.trSafe(),
-              },
-            ),
-          ),
-          HomeFeatureItem(
-            title: AppStrings.medicinesAndCare.trSafe(),
-            subtitle: AppStrings.tabletsAndSyrups.trSafe(),
-            icon: Icons.medication_rounded,
+            title: AppStrings.oneTimeCallCard.trSafe(),
+            subtitle: AppStrings.specificDateReminder.trSafe(),
+            icon: Icons.event_available_rounded,
             iconColor: const Color(0xFF9333EA),
             lightBgColor: const Color(0xFFFAF5FF),
             darkBgColor: const Color(0xFF3B0764).withValues(alpha: 0.35),
             lightBorderColor: const Color(0xFFF3E8FF),
             darkBorderColor: const Color(0xFF9333EA).withValues(alpha: 0.4),
             onTap: () => context.push(
-              AppRoutes.addItem,
+              AppRoutes.callAdd,
               extra: {
-                'subcategory': ItemSubcategory.grocery,
-                'storageLocation': StorageLocation.medicineBox,
-                'title': AppStrings.medicineSyrupTitle.trSafe(),
+                'frequency': CallFrequency.oneTime,
               },
             ),
           ),
@@ -957,14 +1008,11 @@ class _HomePageState extends State<HomePage> {
             extra: {'subcategory': ItemSubcategory.bill},
           ),
         );
-      case ItemCategory.freshCheck:
+      case ItemCategory.callAlert:
         return _FabConfig(
-          label: AppStrings.addFoodGrocery.trSafe(),
-          color: AppColors.freshCheckColor,
-          onTap: () => context.push(
-            AppRoutes.addItem,
-            extra: {'subcategory': ItemSubcategory.grocery},
-          ),
+          label: AppStrings.addCallAlert.trSafe(),
+          color: AppColors.callAlertColor,
+          onTap: () => context.push(AppRoutes.callAdd),
         );
       case ItemCategory.docAlert:
         return _FabConfig(
@@ -995,10 +1043,10 @@ class _HomePageState extends State<HomePage> {
         description = AppStrings.noLifePocketDesc.trSafe();
         icon = Icons.receipt_long_rounded;
         break;
-      case ItemCategory.freshCheck:
-        title = AppStrings.noFreshCheckTitle.trSafe();
-        description = AppStrings.noFreshCheckDesc.trSafe();
-        icon = Icons.kitchen_rounded;
+      case ItemCategory.callAlert:
+        title = AppStrings.noCallAlertsTitle.trSafe();
+        description = AppStrings.noCallAlertsDesc.trSafe();
+        icon = Icons.call_rounded;
         break;
       case ItemCategory.docAlert:
         title = AppStrings.noDocAlertTitle.trSafe();
@@ -1019,6 +1067,71 @@ class _HomePageState extends State<HomePage> {
       actionLabel: AppStrings.addFirstItem.trSafe(),
       actionIcon: Icons.add_rounded,
       onAction: _getFabConfig().onTap,
+    );
+  }
+
+  Widget _buildCallAlertHomeSection(
+    BuildContext context,
+    List<CallReminderEntity> allCalls,
+    CallState? callState,
+  ) {
+    if (callState is CallLoading || callState is CallInitial) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 28),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                AppStrings.categoryItemsCount.trSafe({
+                  'category': AppStrings.callAlert.trSafe(),
+                  'count': '${allCalls.length}',
+                }),
+                style: AppText.h3.copyWith(fontSize: 16),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (allCalls.isNotEmpty)
+              TextButton(
+                onPressed: () => context.push(AppRoutes.callAlert),
+                child: Text(AppStrings.viewAll.trSafe()),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (allCalls.isEmpty)
+          _buildEmptyState()
+        else
+          ...allCalls.map((call) {
+            return CallReminderCard(
+              key: ValueKey('home_call_${call.id}'),
+              call: call,
+              onCallTap: () => triggerDialpadWithFeedback(
+                context,
+                () => context.read<CallCubit>().openDialpadForCall(call),
+                call.phoneNumber,
+              ),
+              onMarkCalled: () => context.read<CallCubit>().markCalled(call.id),
+              onToggleActive: () => context
+                  .read<CallCubit>()
+                  .toggleActiveStatus(call.id, !call.isActive),
+              onEdit: () => context.push(AppRoutes.callAdd, extra: call),
+              onDelete: () =>
+                  context.read<CallCubit>().deleteCallReminder(call.id),
+            )
+                .animate(key: ValueKey('anim_home_call_${call.id}'))
+                .fadeIn(duration: 220.ms)
+                .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic);
+          }),
+      ],
     );
   }
 

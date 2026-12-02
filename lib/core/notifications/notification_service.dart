@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import '../../features/medicine_care/services/native_alarm_bridge.dart';
 import '../constants/app_constants.dart';
 import '../localization/app_strings.dart';
 
@@ -72,10 +74,7 @@ class NotificationService {
 
       await _notificationsPlugin.initialize(
         initSettings,
-        onDidReceiveNotificationResponse: (response) {
-          debugPrint(
-              '[NotificationService] Response received: ${response.payload}');
-        },
+        onDidReceiveNotificationResponse: handleNotificationResponse,
       );
 
       // Register Android Notification Channels
@@ -85,6 +84,45 @@ class NotificationService {
     } catch (e, st) {
       debugPrint('[NotificationService] Init error: $e\n$st');
       rethrow;
+    }
+  }
+
+  /// Handles notification taps and action buttons (e.g. CallAlert direct dial).
+  Future<void> handleNotificationResponse(
+      NotificationResponse response) async {
+    debugPrint(
+        '[NotificationService] Response received: action=${response.actionId}, payload=${response.payload}');
+    final payload = response.payload;
+    if (payload == null || payload.isEmpty) return;
+
+    try {
+      final decoded = jsonDecode(payload);
+      if (decoded is Map<String, dynamic> &&
+          decoded['type'] == 'call_reminder') {
+        final phone = (decoded['phoneNumber'] as String?)?.trim() ?? '';
+        if (phone.isNotEmpty &&
+            (response.actionId == null ||
+                response.actionId!.isEmpty ||
+                response.actionId == 'action_call_now')) {
+          await NativeAlarmBridge().openDialpad(phone);
+        }
+      }
+    } catch (e) {
+      debugPrint('[NotificationService] Payload parse notice: $e');
+    }
+  }
+
+  /// Handles cold-start app launch triggered directly from a notification tap/action.
+  Future<void> handleLaunchNotificationIfAny() async {
+    try {
+      final details =
+          await _notificationsPlugin.getNotificationAppLaunchDetails();
+      final response = details?.notificationResponse;
+      if ((details?.didNotificationLaunchApp ?? false) && response != null) {
+        await handleNotificationResponse(response);
+      }
+    } catch (e) {
+      debugPrint('[NotificationService] Launch details notice: $e');
     }
   }
 
@@ -127,9 +165,20 @@ class NotificationService {
         enableLights: true,
       );
 
+      final callChannel = AndroidNotificationChannel(
+        'call_reminders',
+        AppStrings.callChannelName.trSafe(),
+        description: AppStrings.callChannelDescription.trSafe(),
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        enableLights: true,
+      );
+
       await androidPlugin?.createNotificationChannel(reminderChannel);
       await androidPlugin?.createNotificationChannel(medicineChannel);
       await androidPlugin?.createNotificationChannel(caregiverChannel);
+      await androidPlugin?.createNotificationChannel(callChannel);
     } catch (e) {
       debugPrint('[NotificationService] Channel sync notice: $e');
     }

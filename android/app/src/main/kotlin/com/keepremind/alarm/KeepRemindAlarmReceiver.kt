@@ -74,6 +74,8 @@ class KeepRemindAlarmReceiver : BroadcastReceiver() {
             putExtra(KeepRemindAlarmService.EXTRA_MAX_DURATION_MINUTES, validatedAlarm.maxDurationMinutes)
             putExtra(KeepRemindAlarmService.EXTRA_VIBRATION, validatedAlarm.vibrationEnabled)
             putExtra(KeepRemindAlarmService.EXTRA_SOUND_URI, validatedAlarm.soundUri)
+            putExtra(KeepRemindAlarmService.EXTRA_ALARM_KIND, validatedAlarm.alarmKind)
+            putExtra(KeepRemindAlarmService.EXTRA_PHONE_NUMBER, validatedAlarm.phoneNumber ?: "")
         }
 
         try {

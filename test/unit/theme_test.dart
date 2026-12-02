@@ -78,9 +78,9 @@ void main() {
       expect(AppColors.cardBorderOf(capturedContext),
           equals(const Color(0xFFE2E8F0)));
       expect(capturedContext.scaffoldGradient.colors.first,
-          equals(const Color(0xFFEEF4FF)));
+          equals(const Color(0xFFDFECFF)));
       expect(capturedContext.scaffoldGradient.colors.last,
-          equals(const Color(0xFFF8FAFC)));
+          equals(const Color(0xFFD5F1EE)));
     });
 
     testWidgets(
@@ -115,9 +115,9 @@ void main() {
       expect(AppColors.cardBorderOf(capturedContext),
           equals(const Color(0xFF334155)));
       expect(capturedContext.scaffoldGradient.colors.first,
-          equals(const Color(0xFF131D33)));
+          equals(const Color(0xFF172554)));
       expect(capturedContext.scaffoldGradient.colors.last,
-          equals(const Color(0xFF0F172A)));
+          equals(const Color(0xFF0B2933)));
     });
   });
 }

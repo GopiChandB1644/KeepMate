@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -28,6 +29,8 @@ class KeepRemindAlarmActivity : Activity() {
     private var mealInstruction: String = ""
     private var doseTime: String = ""
     private var snoozeMinutes: Int = 5
+    private var alarmKind: String = "medicine"
+    private var phoneNumber: String = ""
 
     private val stopReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -87,6 +90,8 @@ class KeepRemindAlarmActivity : Activity() {
         mealInstruction = intent.getStringExtra(KeepRemindAlarmService.EXTRA_MEAL_INSTRUCTION) ?: ""
         doseTime = intent.getStringExtra(KeepRemindAlarmService.EXTRA_DOSE_TIME) ?: ""
         snoozeMinutes = intent.getIntExtra(KeepRemindAlarmService.EXTRA_SNOOZE_MINUTES, 5)
+        alarmKind = intent.getStringExtra(KeepRemindAlarmService.EXTRA_ALARM_KIND) ?: "medicine"
+        phoneNumber = intent.getStringExtra(KeepRemindAlarmService.EXTRA_PHONE_NUMBER) ?: ""
     }
 
     private fun bindViews() {
@@ -100,25 +105,43 @@ class KeepRemindAlarmActivity : Activity() {
         val btnSnooze = findViewById<Button>(R.id.btn_snooze)
         val btnStop = findViewById<Button>(R.id.btn_stop)
 
-        tvHeader.text = storage.getAlarmString("headerTitle", "TIME FOR YOUR MEDICINE")
+        val isCallAlarm = alarmKind == "call"
         tvTime.text = formatDoseTime(doseTime, storage)
         tvMedName.text = medicineName
-        tvMedDetails.text = if (dosage.isNotEmpty() && mealInstruction.isNotEmpty()) {
-            "$dosage • $mealInstruction"
-        } else if (dosage.isNotEmpty()) {
-            dosage
-        } else {
-            mealInstruction
-        }
         tvRingingStatus.text = storage.getAlarmString("ringingStatus", "🔔 Alarm is ringing...")
 
-        btnTaken.text = storage.getAlarmString("btnTaken", "✓ MARK AS TAKEN")
+        if (isCallAlarm) {
+            tvHeader.text = storage.getAlarmString("callHeaderTitle", "SCHEDULED CALL REMINDER")
+            tvMedDetails.text = if (mealInstruction.isNotEmpty()) {
+                "$phoneNumber • $mealInstruction"
+            } else {
+                phoneNumber
+            }
+            btnTaken.text = storage.getAlarmString("callBtnCallNow", "📞 CALL NOW")
+            btnTaken.backgroundTintList = ColorStateList.valueOf(0xFF059669.toInt())
+        } else {
+            tvHeader.text = storage.getAlarmString("headerTitle", "TIME FOR YOUR MEDICINE")
+            tvMedDetails.text = if (dosage.isNotEmpty() && mealInstruction.isNotEmpty()) {
+                "$dosage • $mealInstruction"
+            } else if (dosage.isNotEmpty()) {
+                dosage
+            } else {
+                mealInstruction
+            }
+            btnTaken.text = storage.getAlarmString("btnTaken", "✓ MARK AS TAKEN")
+            btnTaken.backgroundTintList = ColorStateList.valueOf(0xFF2563EB.toInt())
+        }
+
         btnSnooze.text = storage.getAlarmString("btnSnoozeWithMins", "⏰ SNOOZE ({mins} min)")
             .replace("{mins}", snoozeMinutes.toString())
         btnStop.text = storage.getAlarmString("btnStop", "SILENCE / STOP")
 
         btnTaken.setOnClickListener {
-            handleActionTaken()
+            if (isCallAlarm) {
+                handleActionCallNow()
+            } else {
+                handleActionTaken()
+            }
         }
 
         btnSnooze.setOnClickListener {
@@ -153,6 +176,22 @@ class KeepRemindAlarmActivity : Activity() {
         }
     }
 
+    private fun handleActionCallNow() {
+        Log.d(TAG, "Action: CALL NOW for call reminder $medicineId ($phoneNumber)")
+        stopAlarmService()
+
+        val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        KeepRemindAlarmStorage(this).queuePendingAction(
+            action = "called",
+            medicineId = medicineId,
+            doseTime = doseTime,
+            scheduledDate = todayStr
+        )
+
+        KeepRemindAlarmScheduler.openDialpad(this, phoneNumber)
+        finish()
+    }
+
     private fun handleActionTaken() {
         Log.d(TAG, "Action: MARK AS TAKEN for medicine $medicineId ($medicineName)")
         // 1. Stop service
@@ -172,7 +211,7 @@ class KeepRemindAlarmActivity : Activity() {
     }
 
     private fun handleActionSnooze() {
-        Log.d(TAG, "Action: SNOOZE for $snoozeMinutes minutes for medicine $medicineId")
+        Log.d(TAG, "Action: SNOOZE for $snoozeMinutes minutes for $medicineId")
         // 1. Stop active ringing
         stopAlarmService()
 
@@ -185,7 +224,9 @@ class KeepRemindAlarmActivity : Activity() {
             dosage = dosage,
             mealInstruction = mealInstruction,
             doseTime = doseTime,
-            snoozeMinutes = snoozeMinutes
+            snoozeMinutes = snoozeMinutes,
+            alarmKind = alarmKind,
+            phoneNumber = phoneNumber.ifEmpty { null }
         )
 
         // 3. Finish activity

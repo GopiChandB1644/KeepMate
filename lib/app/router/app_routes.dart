@@ -9,7 +9,8 @@ class AppRoutes {
   static const String language = '/settings/language';
 
   static const String lifePocket = '/life-pocket';
-  static const String freshCheck = '/fresh-check';
+  static const String callAlert = '/call-alert';
+  static const String callAdd = '/call-alert/add';
   static const String docAlert = '/doc-alert';
   static const String medicineCare = '/medicine-care';
   static const String medicineAdd = '/medicine-care/add';

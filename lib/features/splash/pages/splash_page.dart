@@ -267,8 +267,8 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
         tiltZ: -0.22,
       ),
       _OrbitalTokenData(
-        icon: Icons.eco_rounded,
-        color: AppColors.freshCheckColor,
+        icon: Icons.call_rounded,
+        color: AppColors.callAlertColor,
         baseAngle: 0.25 + math.pi * 0.5,
         radiusX: 112,
         radiusY: 44,
@@ -669,7 +669,7 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
             children: const [
               _MiniModuleDot(color: AppColors.lifePocketColor),
               SizedBox(width: 8),
-              _MiniModuleDot(color: AppColors.freshCheckColor),
+              _MiniModuleDot(color: AppColors.callAlertColor),
               SizedBox(width: 8),
               _MiniModuleDot(color: AppColors.docAlertColor),
               SizedBox(width: 8),

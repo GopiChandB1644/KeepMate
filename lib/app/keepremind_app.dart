@@ -16,6 +16,9 @@ import '../features/medicine_care/cubit/medicine_cubit.dart';
 import '../features/medicine_care/data/repositories/medicine_repository_impl.dart';
 import '../features/medicine_care/services/medicine_notification_service.dart';
 import '../features/medicine_care/services/native_alarm_bridge.dart';
+import '../features/call_alert/cubit/call_cubit.dart';
+import '../features/call_alert/data/repositories/call_reminder_repository_impl.dart';
+import '../features/call_alert/services/call_notification_service.dart';
 import '../features/settings/cubit/settings_cubit.dart';
 import '../features/settings/cubit/settings_state.dart';
 import '../shared/widgets/app_toast.dart';
@@ -73,10 +76,22 @@ class _KeepRemindAppState extends State<KeepRemindApp>
       final allMeds = await repo.getAllMedicines();
       await notifService.reconcileMedicines(allMeds);
 
+      final callRepo = CallReminderRepositoryImpl(db: widget.database);
+      final callNotif = CallNotificationService(
+        notificationService: widget.notificationService,
+      );
+      final allCalls = await callRepo.getAllCallReminders();
+      await callNotif.reconcileCallReminders(allCalls);
+
       final navContext = rootNavigatorKey.currentContext;
       if (navContext != null && navContext.mounted) {
+        final medCubit = navContext.read<MedicineCubit>();
+        final callCubit = navContext.read<CallCubit>();
         try {
-          await navContext.read<MedicineCubit>().syncPendingNativeActions();
+          await medCubit.syncPendingNativeActions();
+        } catch (_) {}
+        try {
+          await callCubit.loadCalls();
         } catch (_) {}
       }
     } catch (_) {}

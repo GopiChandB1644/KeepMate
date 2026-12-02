@@ -17,6 +17,8 @@ import 'features/medicine_care/data/repositories/medicine_repository_impl.dart';
 import 'features/medicine_care/domain/entities/dose_log_entity.dart';
 import 'features/medicine_care/services/medicine_notification_service.dart';
 import 'features/medicine_care/services/native_alarm_bridge.dart';
+import 'features/call_alert/data/repositories/call_reminder_repository_impl.dart';
+import 'features/call_alert/services/call_notification_service.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -28,6 +30,7 @@ Future<void> main() async {
   try {
     await notificationService.init();
     await notificationService.requestPermissions();
+    await notificationService.handleLaunchNotificationIfAny();
   } catch (e, st) {
     debugPrint(
         '[KeepRemind] Local notifications initialization error: $e\n$st');
@@ -61,11 +64,14 @@ Future<void> main() async {
       ReminderRecoveryService(database: database, scheduler: reminderScheduler);
   await recoveryService.reconcileAll();
 
-  // 5. Re-synchronize and schedule all active medicine alarms with accurate local timezone
+  // 5. Re-synchronize and schedule all active medicine & call alarms with accurate local timezone
   try {
     final medicineRepo = MedicineRepositoryImpl(db: database);
     final medicineNotificationService =
         MedicineNotificationService(notificationService: notificationService);
+    final callRepo = CallReminderRepositoryImpl(db: database);
+    final callNotificationService =
+        CallNotificationService(notificationService: notificationService);
 
     // Sync any offline/background native alarm actions first
     final pendingActions = await NativeAlarmBridge().getPendingAlarmActions();
@@ -86,6 +92,8 @@ Future<void> main() async {
           scheduledTime: doseTime,
           status: DoseStatus.taken,
         );
+      } else if (action == 'called' && medicineId != null) {
+        await callRepo.markCalled(medicineId, calledAt: DateTime.now());
       }
       if (actionId != null) {
         await NativeAlarmBridge().removePendingAlarmAction(actionId);
@@ -94,8 +102,11 @@ Future<void> main() async {
 
     final allMeds = await medicineRepo.getAllMedicines();
     await medicineNotificationService.reconcileMedicines(allMeds);
+
+    final allCalls = await callRepo.getAllCallReminders();
+    await callNotificationService.reconcileCallReminders(allCalls);
   } catch (e) {
-    debugPrint('[KeepRemind] Medicine notification recovery note: $e');
+    debugPrint('[KeepRemind] Medicine & call notification recovery note: $e');
   }
 
   // 6. Inspect pending notifications on startup

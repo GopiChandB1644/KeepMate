@@ -17,6 +17,10 @@ import '../../medicine_care/cubit/medicine_cubit.dart';
 import '../../medicine_care/data/repositories/medicine_repository_impl.dart';
 import '../../medicine_care/services/medicine_notification_service.dart';
 import '../../medicine_care/services/native_alarm_bridge.dart';
+import '../../call_alert/cubit/call_cubit.dart';
+import '../../call_alert/cubit/call_state.dart';
+import '../../call_alert/data/repositories/call_reminder_repository_impl.dart';
+import '../../call_alert/services/call_notification_service.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -461,15 +465,29 @@ class SettingsPage extends StatelessWidget {
                             await MedicineNotificationService(
                               notificationService: notif,
                             ).reconcileMedicines(allMeds);
+
+                            final callRepo = CallReminderRepositoryImpl(db: db);
+                            final allCalls = await callRepo.getAllCallReminders();
+                            await CallNotificationService(
+                              notificationService: notif,
+                            ).reconcileCallReminders(allCalls);
                           } catch (_) {
                             try {
                               if (!context.mounted) return;
                               final medCubit = context.read<MedicineCubit>();
+                              final callCubit = context.read<CallCubit>();
                               final medNotif = MedicineNotificationService(
                                 notificationService: notif,
                               );
                               await medNotif.reconcileMedicines(
                                   medCubit.state.medicines);
+
+                              final callState = callCubit.state;
+                              if (callState is CallLoaded) {
+                                await CallNotificationService(
+                                  notificationService: notif,
+                                ).reconcileCallReminders(callState.calls);
+                              }
                             } catch (_) {}
                           }
 

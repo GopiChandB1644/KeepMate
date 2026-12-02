@@ -22,6 +22,10 @@ import 'features/medicine_care/cubit/medicine_cubit.dart';
 import 'features/medicine_care/data/repositories/medicine_repository_impl.dart';
 import 'features/medicine_care/domain/repositories/medicine_repository.dart';
 import 'features/medicine_care/services/medicine_notification_service.dart';
+import 'features/call_alert/cubit/call_cubit.dart';
+import 'features/call_alert/data/repositories/call_reminder_repository_impl.dart';
+import 'features/call_alert/domain/repositories/call_reminder_repository.dart';
+import 'features/call_alert/services/call_notification_service.dart';
 
 class AppStateInjector {
   AppStateInjector._();
@@ -65,6 +69,10 @@ class AppStateInjector {
     final medicineNotifications =
         MedicineNotificationService(notificationService: notificationService);
 
+    final callRepo = CallReminderRepositoryImpl(db: database);
+    final callNotifications =
+        CallNotificationService(notificationService: notificationService);
+
     return [
       RepositoryProvider<AppDatabase>.value(value: database),
       RepositoryProvider<NotificationService>.value(value: notificationService),
@@ -78,6 +86,9 @@ class AppStateInjector {
       RepositoryProvider<MedicineRepository>.value(value: medicineRepo),
       RepositoryProvider<MedicineNotificationService>.value(
           value: medicineNotifications),
+      RepositoryProvider<CallReminderRepository>.value(value: callRepo),
+      RepositoryProvider<CallNotificationService>.value(
+          value: callNotifications),
     ];
   }
 
@@ -116,6 +127,12 @@ class AppStateInjector {
             repository: context.read<MedicineRepository>(),
             notificationService: context.read<MedicineNotificationService>(),
           ),
+        ),
+        BlocProvider<CallCubit>(
+          create: (context) => CallCubit(
+            repository: context.read<CallReminderRepository>(),
+            notificationService: context.read<CallNotificationService>(),
+          )..loadCalls(),
         ),
       ];
 }

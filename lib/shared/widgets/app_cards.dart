@@ -49,8 +49,8 @@ class _ItemSummaryCardState extends State<ItemSummaryCard> {
     switch (widget.item.category) {
       case ItemCategory.lifePocket:
         return AppColors.lifePocketColor;
-      case ItemCategory.freshCheck:
-        return AppColors.freshCheckColor;
+      case ItemCategory.callAlert:
+        return AppColors.callAlertColor;
       case ItemCategory.docAlert:
         return AppColors.docAlertColor;
       case ItemCategory.medicineCare:

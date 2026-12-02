@@ -214,7 +214,7 @@ void main() {
       // Top segmented pills exist
       expect(find.text('LifePocket'),
           findsNWidgets(2)); // in pill and section header
-      expect(find.text('FreshCheck'), findsOneWidget);
+      expect(find.text('CallAlert'), findsOneWidget);
       expect(find.text('DocAlert'), findsOneWidget);
 
       // Category Header
@@ -241,36 +241,30 @@ void main() {
     });
 
     testWidgets(
-        'Switching to FreshCheck tab updates feature cards, FAB, and items',
+        'Switching to CallAlert tab updates feature cards, FAB, and call empty state',
         (tester) async {
       await tester.pumpWidget(buildTestableHome());
       await tester.pumpAndSettle();
 
-      // Tap 'FreshCheck' segmented pill
-      await tester.tap(find.text('FreshCheck'));
+      // Tap 'CallAlert' segmented pill
+      await tester.tap(find.text('CallAlert'));
       await tester.pumpAndSettle();
 
-      // Category Header for FreshCheck
-      expect(find.text('FOOD EXPIRIES & PANTRY ORGANIZER'), findsOneWidget);
+      // Category Header for CallAlert
+      expect(find.text('SCHEDULED CALLS & TIMELY FOLLOW-UPS'), findsOneWidget);
 
-      // FreshCheck 2x2 Feature Cards
-      expect(find.text('Dairy & Fridge'), findsOneWidget);
-      expect(find.text('Milk & perishables'), findsOneWidget);
-      expect(find.text('Pantry & Staples'), findsOneWidget);
-      expect(find.text('Grains & snacks'), findsOneWidget);
-      expect(find.text('Fruits & Veggies'), findsOneWidget);
-      expect(find.text('Fresh farm produce'), findsOneWidget);
-      expect(find.text('Medicines & Care'), findsOneWidget);
-      expect(find.text('Tablets & syrups'), findsOneWidget);
+      // CallAlert 2x2 Feature Cards
+      expect(find.text('Family Calls'), findsOneWidget);
+      expect(find.text('Parents & check-ins'), findsOneWidget);
+      expect(find.text('Doctor & Clinic'), findsOneWidget);
+      expect(find.text('Appointments & follow-ups'), findsOneWidget);
+      expect(find.text('Work & Clients'), findsOneWidget);
+      expect(find.text('Meetings & callbacks'), findsOneWidget);
+      expect(find.text('One-Time Call'), findsOneWidget);
+      expect(find.text('Specific date reminder'), findsOneWidget);
 
-      // Dynamic FAB for FreshCheck
-      expect(find.text('Add Food / Grocery'), findsOneWidget);
-
-      // Only FreshCheck items listed
-      await tester.scrollUntilVisible(find.text('Fresh Almond Milk'), 100);
-      expect(find.text('Fresh Almond Milk'), findsOneWidget);
-      expect(find.text('Electricity Bill'), findsNothing);
-      expect(find.text('Driving Licence (DL-12345)'), findsNothing);
+      // Dynamic FAB for CallAlert
+      expect(find.text('Add Call Alert'), findsOneWidget);
     });
 
     testWidgets(

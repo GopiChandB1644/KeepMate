@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseLockedException
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import java.io.File
@@ -44,6 +45,21 @@ object KeepRemindAlarmScheduler {
         }
     }
 
+    fun openDialpad(context: Context, rawPhoneNumber: String): Boolean {
+        val sanitized = rawPhoneNumber.trim().replace(Regex("[\\s()-]+"), "")
+        if (sanitized.isEmpty()) return false
+        return try {
+            val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(sanitized)}")).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(dialIntent)
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to open dialpad for number", e)
+            false
+        }
+    }
+
     fun scheduleSnooze(
         context: Context,
         alarmId: Int,
@@ -52,7 +68,9 @@ object KeepRemindAlarmScheduler {
         dosage: String,
         mealInstruction: String,
         doseTime: String,
-        snoozeMinutes: Int
+        snoozeMinutes: Int,
+        alarmKind: String = "medicine",
+        phoneNumber: String? = null
     ): Boolean {
         return try {
             val snoozeAlarmId = computeSnoozeAlarmId(alarmId)
@@ -68,11 +86,13 @@ object KeepRemindAlarmScheduler {
                 triggerTimestamp = triggerTimestamp,
                 snoozeMinutes = snoozeMinutes,
                 isSnooze = true,
-                isOneShot = true
+                isOneShot = true,
+                alarmKind = alarmKind,
+                phoneNumber = phoneNumber
             )
 
             scheduleAlarm(context, snoozeAlarm)
-            Log.d(TAG, "Successfully scheduled Snooze Alarm for medicine $medicineName in $snoozeMinutes mins (ID: $snoozeAlarmId)")
+            Log.d(TAG, "Successfully scheduled Snooze Alarm for $medicineName in $snoozeMinutes mins (ID: $snoozeAlarmId)")
             true
         } catch (e: Exception) {
             Log.e(TAG, "Failed to schedule snooze alarm", e)
@@ -94,6 +114,8 @@ object KeepRemindAlarmScheduler {
             putExtra(KeepRemindAlarmService.EXTRA_MAX_DURATION_MINUTES, alarm.maxDurationMinutes)
             putExtra(KeepRemindAlarmService.EXTRA_VIBRATION, alarm.vibrationEnabled)
             putExtra(KeepRemindAlarmService.EXTRA_SOUND_URI, alarm.soundUri)
+            putExtra(KeepRemindAlarmService.EXTRA_ALARM_KIND, alarm.alarmKind)
+            putExtra(KeepRemindAlarmService.EXTRA_PHONE_NUMBER, alarm.phoneNumber ?: "")
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -234,50 +256,10 @@ object KeepRemindAlarmScheduler {
         var db: SQLiteDatabase? = null
         try {
             db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY)
-            db.rawQuery(
-                "SELECT is_active, deleted_at, start_date, end_date FROM medicines WHERE id = ?",
-                arrayOf(alarm.medicineId)
-            ).use { cursor ->
-                if (!cursor.moveToFirst()) {
-                    Log.w(TAG, "Medicine ${alarm.medicineId} not found in SQLite. Invalidating alarm ${alarm.id}.")
-                    return null
-                }
-                val isActive = cursor.getInt(0) == 1
-                val deletedAt = if (cursor.isNull(1)) null else cursor.getString(1)
-                val dbStartDate = if (cursor.isNull(2)) null else cursor.getString(2)?.takeIf { it.isNotEmpty() }
-                val dbEndDate = if (cursor.isNull(3)) null else cursor.getString(3)?.takeIf { it.isNotEmpty() }
-
-                if (!isActive || !deletedAt.isNullOrEmpty()) {
-                    Log.w(TAG, "Medicine ${alarm.medicineId} is inactive/deleted (isActive=$isActive, deletedAt=$deletedAt). Invalidating alarm ${alarm.id}.")
-                    return null
-                }
-
-                var updatedDays = alarm.daysOfWeek
-                if (!alarm.isSnooze) {
-                    db.rawQuery(
-                        "SELECT reminder_enabled, days_of_week FROM medicine_schedules WHERE medicine_id = ? AND dose_time = ?",
-                        arrayOf(alarm.medicineId, alarm.doseTime)
-                    ).use { schedCursor ->
-                        if (!schedCursor.moveToFirst()) {
-                            Log.w(TAG, "Schedule ${alarm.doseTime} for ${alarm.medicineId} not found in SQLite. Invalidating alarm ${alarm.id}.")
-                            return null
-                        }
-                        val reminderEnabled = schedCursor.getInt(0) == 1
-                        if (!reminderEnabled) {
-                            Log.w(TAG, "Schedule ${alarm.doseTime} for ${alarm.medicineId} is disabled. Invalidating alarm ${alarm.id}.")
-                            return null
-                        }
-                        if (!schedCursor.isNull(1)) {
-                            updatedDays = schedCursor.getString(1)?.takeIf { it.isNotEmpty() } ?: updatedDays
-                        }
-                    }
-                }
-
-                return alarm.copy(
-                    startDate = dbStartDate ?: alarm.startDate,
-                    endDate = dbEndDate,
-                    daysOfWeek = updatedDays
-                )
+            return if (alarm.alarmKind == "call") {
+                syncCallAlarmBounds(db, alarm)
+            } else {
+                syncMedicineAlarmBounds(db, alarm)
             }
         } catch (e: SQLiteDatabaseLockedException) {
             Log.w(TAG, "SQLite temporarily locked for alarm ${alarm.id}, keeping stored bounds: ${e.message}")
@@ -289,6 +271,100 @@ object KeepRemindAlarmScheduler {
             try {
                 db?.close()
             } catch (_: Exception) {}
+        }
+    }
+
+    private fun syncCallAlarmBounds(
+        db: SQLiteDatabase,
+        alarm: KeepRemindAlarmModel
+    ): KeepRemindAlarmModel? {
+        db.rawQuery(
+            "SELECT is_active, deleted_at, schedule_type, scheduled_date, days_of_week, phone_number FROM call_reminders WHERE id = ?",
+            arrayOf(alarm.medicineId)
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) {
+                Log.w(TAG, "CallReminder ${alarm.medicineId} not found in SQLite. Invalidating alarm ${alarm.id}.")
+                return null
+            }
+            val isActive = cursor.getInt(0) == 1
+            val deletedAt = if (cursor.isNull(1)) null else cursor.getString(1)
+            val scheduleType = if (cursor.isNull(2)) "daily" else cursor.getString(2)
+            val scheduledDate = if (cursor.isNull(3)) null else cursor.getString(3)?.takeIf { it.isNotEmpty() }
+            val daysOfWeek = if (cursor.isNull(4)) alarm.daysOfWeek else (cursor.getString(4)?.takeIf { it.isNotEmpty() } ?: alarm.daysOfWeek)
+            val phoneNumber = if (cursor.isNull(5)) alarm.phoneNumber else (cursor.getString(5)?.takeIf { it.isNotEmpty() } ?: alarm.phoneNumber)
+
+            if (!isActive || !deletedAt.isNullOrEmpty()) {
+                Log.w(TAG, "CallReminder ${alarm.medicineId} is inactive/deleted. Invalidating alarm ${alarm.id}.")
+                return null
+            }
+
+            return if (scheduleType == "one_time") {
+                if (scheduledDate == null) return null
+                alarm.copy(
+                    startDate = scheduledDate,
+                    endDate = scheduledDate,
+                    daysOfWeek = "1,2,3,4,5,6,7",
+                    phoneNumber = phoneNumber
+                )
+            } else {
+                alarm.copy(
+                    startDate = null,
+                    endDate = null,
+                    daysOfWeek = daysOfWeek,
+                    phoneNumber = phoneNumber
+                )
+            }
+        }
+    }
+
+    private fun syncMedicineAlarmBounds(
+        db: SQLiteDatabase,
+        alarm: KeepRemindAlarmModel
+    ): KeepRemindAlarmModel? {
+        db.rawQuery(
+            "SELECT is_active, deleted_at, start_date, end_date FROM medicines WHERE id = ?",
+            arrayOf(alarm.medicineId)
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) {
+                Log.w(TAG, "Medicine ${alarm.medicineId} not found in SQLite. Invalidating alarm ${alarm.id}.")
+                return null
+            }
+            val isActive = cursor.getInt(0) == 1
+            val deletedAt = if (cursor.isNull(1)) null else cursor.getString(1)
+            val dbStartDate = if (cursor.isNull(2)) null else cursor.getString(2)?.takeIf { it.isNotEmpty() }
+            val dbEndDate = if (cursor.isNull(3)) null else cursor.getString(3)?.takeIf { it.isNotEmpty() }
+
+            if (!isActive || !deletedAt.isNullOrEmpty()) {
+                Log.w(TAG, "Medicine ${alarm.medicineId} is inactive/deleted (isActive=$isActive, deletedAt=$deletedAt). Invalidating alarm ${alarm.id}.")
+                return null
+            }
+
+            var updatedDays = alarm.daysOfWeek
+            if (!alarm.isSnooze) {
+                db.rawQuery(
+                    "SELECT reminder_enabled, days_of_week FROM medicine_schedules WHERE medicine_id = ? AND dose_time = ?",
+                    arrayOf(alarm.medicineId, alarm.doseTime)
+                ).use { schedCursor ->
+                    if (!schedCursor.moveToFirst()) {
+                        Log.w(TAG, "Schedule ${alarm.doseTime} for ${alarm.medicineId} not found in SQLite. Invalidating alarm ${alarm.id}.")
+                        return null
+                    }
+                    val reminderEnabled = schedCursor.getInt(0) == 1
+                    if (!reminderEnabled) {
+                        Log.w(TAG, "Schedule ${alarm.doseTime} for ${alarm.medicineId} is disabled. Invalidating alarm ${alarm.id}.")
+                        return null
+                    }
+                    if (!schedCursor.isNull(1)) {
+                        updatedDays = schedCursor.getString(1)?.takeIf { it.isNotEmpty() } ?: updatedDays
+                    }
+                }
+            }
+
+            return alarm.copy(
+                startDate = dbStartDate ?: alarm.startDate,
+                endDate = dbEndDate,
+                daysOfWeek = updatedDays
+            )
         }
     }
 

@@ -7948,6 +7948,902 @@ class CaregiverContactsCompanion extends UpdateCompanion<CaregiverContact> {
   }
 }
 
+class $CallRemindersTable extends CallReminders
+    with TableInfo<$CallRemindersTable, CallReminder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CallRemindersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contactNameMeta =
+      const VerificationMeta('contactName');
+  @override
+  late final GeneratedColumn<String> contactName = GeneratedColumn<String>(
+      'contact_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _phoneNumberMeta =
+      const VerificationMeta('phoneNumber');
+  @override
+  late final GeneratedColumn<String> phoneNumber = GeneratedColumn<String>(
+      'phone_number', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _callTimeMeta =
+      const VerificationMeta('callTime');
+  @override
+  late final GeneratedColumn<String> callTime = GeneratedColumn<String>(
+      'call_time', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _scheduleTypeMeta =
+      const VerificationMeta('scheduleType');
+  @override
+  late final GeneratedColumn<String> scheduleType = GeneratedColumn<String>(
+      'schedule_type', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('daily'));
+  static const VerificationMeta _scheduledDateMeta =
+      const VerificationMeta('scheduledDate');
+  @override
+  late final GeneratedColumn<String> scheduledDate = GeneratedColumn<String>(
+      'scheduled_date', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _daysOfWeekMeta =
+      const VerificationMeta('daysOfWeek');
+  @override
+  late final GeneratedColumn<String> daysOfWeek = GeneratedColumn<String>(
+      'days_of_week', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('1,2,3,4,5,6,7'));
+  static const VerificationMeta _reminderModeMeta =
+      const VerificationMeta('reminderMode');
+  @override
+  late final GeneratedColumn<String> reminderMode = GeneratedColumn<String>(
+      'reminder_mode', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('notification'));
+  static const VerificationMeta _isActiveMeta =
+      const VerificationMeta('isActive');
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+      'is_active', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_active" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _isCompletedMeta =
+      const VerificationMeta('isCompleted');
+  @override
+  late final GeneratedColumn<bool> isCompleted = GeneratedColumn<bool>(
+      'is_completed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_completed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _lastCalledAtMeta =
+      const VerificationMeta('lastCalledAt');
+  @override
+  late final GeneratedColumn<String> lastCalledAt = GeneratedColumn<String>(
+      'last_called_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _snoozeDurationMinutesMeta =
+      const VerificationMeta('snoozeDurationMinutes');
+  @override
+  late final GeneratedColumn<int> snoozeDurationMinutes = GeneratedColumn<int>(
+      'snooze_duration_minutes', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(5));
+  static const VerificationMeta _maximumRingingDurationMinutesMeta =
+      const VerificationMeta('maximumRingingDurationMinutes');
+  @override
+  late final GeneratedColumn<int> maximumRingingDurationMinutes =
+      GeneratedColumn<int>(
+          'maximum_ringing_duration_minutes', aliasedName, false,
+          type: DriftSqlType.int,
+          requiredDuringInsert: false,
+          defaultValue: const Constant(10));
+  static const VerificationMeta _vibrationEnabledMeta =
+      const VerificationMeta('vibrationEnabled');
+  @override
+  late final GeneratedColumn<bool> vibrationEnabled = GeneratedColumn<bool>(
+      'vibration_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("vibration_enabled" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<String> deletedAt = GeneratedColumn<String>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        contactName,
+        phoneNumber,
+        notes,
+        callTime,
+        scheduleType,
+        scheduledDate,
+        daysOfWeek,
+        reminderMode,
+        isActive,
+        isCompleted,
+        lastCalledAt,
+        snoozeDurationMinutes,
+        maximumRingingDurationMinutes,
+        vibrationEnabled,
+        createdAt,
+        updatedAt,
+        deletedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'call_reminders';
+  @override
+  VerificationContext validateIntegrity(Insertable<CallReminder> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('contact_name')) {
+      context.handle(
+          _contactNameMeta,
+          contactName.isAcceptableOrUnknown(
+              data['contact_name']!, _contactNameMeta));
+    } else if (isInserting) {
+      context.missing(_contactNameMeta);
+    }
+    if (data.containsKey('phone_number')) {
+      context.handle(
+          _phoneNumberMeta,
+          phoneNumber.isAcceptableOrUnknown(
+              data['phone_number']!, _phoneNumberMeta));
+    } else if (isInserting) {
+      context.missing(_phoneNumberMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('call_time')) {
+      context.handle(_callTimeMeta,
+          callTime.isAcceptableOrUnknown(data['call_time']!, _callTimeMeta));
+    } else if (isInserting) {
+      context.missing(_callTimeMeta);
+    }
+    if (data.containsKey('schedule_type')) {
+      context.handle(
+          _scheduleTypeMeta,
+          scheduleType.isAcceptableOrUnknown(
+              data['schedule_type']!, _scheduleTypeMeta));
+    }
+    if (data.containsKey('scheduled_date')) {
+      context.handle(
+          _scheduledDateMeta,
+          scheduledDate.isAcceptableOrUnknown(
+              data['scheduled_date']!, _scheduledDateMeta));
+    }
+    if (data.containsKey('days_of_week')) {
+      context.handle(
+          _daysOfWeekMeta,
+          daysOfWeek.isAcceptableOrUnknown(
+              data['days_of_week']!, _daysOfWeekMeta));
+    }
+    if (data.containsKey('reminder_mode')) {
+      context.handle(
+          _reminderModeMeta,
+          reminderMode.isAcceptableOrUnknown(
+              data['reminder_mode']!, _reminderModeMeta));
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(_isActiveMeta,
+          isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta));
+    }
+    if (data.containsKey('is_completed')) {
+      context.handle(
+          _isCompletedMeta,
+          isCompleted.isAcceptableOrUnknown(
+              data['is_completed']!, _isCompletedMeta));
+    }
+    if (data.containsKey('last_called_at')) {
+      context.handle(
+          _lastCalledAtMeta,
+          lastCalledAt.isAcceptableOrUnknown(
+              data['last_called_at']!, _lastCalledAtMeta));
+    }
+    if (data.containsKey('snooze_duration_minutes')) {
+      context.handle(
+          _snoozeDurationMinutesMeta,
+          snoozeDurationMinutes.isAcceptableOrUnknown(
+              data['snooze_duration_minutes']!, _snoozeDurationMinutesMeta));
+    }
+    if (data.containsKey('maximum_ringing_duration_minutes')) {
+      context.handle(
+          _maximumRingingDurationMinutesMeta,
+          maximumRingingDurationMinutes.isAcceptableOrUnknown(
+              data['maximum_ringing_duration_minutes']!,
+              _maximumRingingDurationMinutesMeta));
+    }
+    if (data.containsKey('vibration_enabled')) {
+      context.handle(
+          _vibrationEnabledMeta,
+          vibrationEnabled.isAcceptableOrUnknown(
+              data['vibration_enabled']!, _vibrationEnabledMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CallReminder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CallReminder(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      contactName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}contact_name'])!,
+      phoneNumber: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}phone_number'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      callTime: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}call_time'])!,
+      scheduleType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}schedule_type'])!,
+      scheduledDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}scheduled_date']),
+      daysOfWeek: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}days_of_week'])!,
+      reminderMode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}reminder_mode'])!,
+      isActive: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_active'])!,
+      isCompleted: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_completed'])!,
+      lastCalledAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}last_called_at']),
+      snoozeDurationMinutes: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}snooze_duration_minutes'])!,
+      maximumRingingDurationMinutes: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}maximum_ringing_duration_minutes'])!,
+      vibrationEnabled: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}vibration_enabled'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}deleted_at']),
+    );
+  }
+
+  @override
+  $CallRemindersTable createAlias(String alias) {
+    return $CallRemindersTable(attachedDatabase, alias);
+  }
+}
+
+class CallReminder extends DataClass implements Insertable<CallReminder> {
+  final String id;
+  final String contactName;
+  final String phoneNumber;
+  final String? notes;
+
+  /// Wall-clock time in 24h `HH:mm` format.
+  final String callTime;
+
+  /// `'daily'` or `'one_time'`.
+  final String scheduleType;
+
+  /// Required when [scheduleType] == `'one_time'` (`YYYY-MM-DD`).
+  final String? scheduledDate;
+
+  /// Comma-separated ISO weekdays (`1` = Monday .. `7` = Sunday).
+  final String daysOfWeek;
+
+  /// `'notification'` or `'alarm'`.
+  final String reminderMode;
+  final bool isActive;
+  final bool isCompleted;
+  final String? lastCalledAt;
+  final int snoozeDurationMinutes;
+  final int maximumRingingDurationMinutes;
+  final bool vibrationEnabled;
+  final String createdAt;
+  final String updatedAt;
+  final String? deletedAt;
+  const CallReminder(
+      {required this.id,
+      required this.contactName,
+      required this.phoneNumber,
+      this.notes,
+      required this.callTime,
+      required this.scheduleType,
+      this.scheduledDate,
+      required this.daysOfWeek,
+      required this.reminderMode,
+      required this.isActive,
+      required this.isCompleted,
+      this.lastCalledAt,
+      required this.snoozeDurationMinutes,
+      required this.maximumRingingDurationMinutes,
+      required this.vibrationEnabled,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['contact_name'] = Variable<String>(contactName);
+    map['phone_number'] = Variable<String>(phoneNumber);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['call_time'] = Variable<String>(callTime);
+    map['schedule_type'] = Variable<String>(scheduleType);
+    if (!nullToAbsent || scheduledDate != null) {
+      map['scheduled_date'] = Variable<String>(scheduledDate);
+    }
+    map['days_of_week'] = Variable<String>(daysOfWeek);
+    map['reminder_mode'] = Variable<String>(reminderMode);
+    map['is_active'] = Variable<bool>(isActive);
+    map['is_completed'] = Variable<bool>(isCompleted);
+    if (!nullToAbsent || lastCalledAt != null) {
+      map['last_called_at'] = Variable<String>(lastCalledAt);
+    }
+    map['snooze_duration_minutes'] = Variable<int>(snoozeDurationMinutes);
+    map['maximum_ringing_duration_minutes'] =
+        Variable<int>(maximumRingingDurationMinutes);
+    map['vibration_enabled'] = Variable<bool>(vibrationEnabled);
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<String>(deletedAt);
+    }
+    return map;
+  }
+
+  CallRemindersCompanion toCompanion(bool nullToAbsent) {
+    return CallRemindersCompanion(
+      id: Value(id),
+      contactName: Value(contactName),
+      phoneNumber: Value(phoneNumber),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      callTime: Value(callTime),
+      scheduleType: Value(scheduleType),
+      scheduledDate: scheduledDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scheduledDate),
+      daysOfWeek: Value(daysOfWeek),
+      reminderMode: Value(reminderMode),
+      isActive: Value(isActive),
+      isCompleted: Value(isCompleted),
+      lastCalledAt: lastCalledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastCalledAt),
+      snoozeDurationMinutes: Value(snoozeDurationMinutes),
+      maximumRingingDurationMinutes: Value(maximumRingingDurationMinutes),
+      vibrationEnabled: Value(vibrationEnabled),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory CallReminder.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CallReminder(
+      id: serializer.fromJson<String>(json['id']),
+      contactName: serializer.fromJson<String>(json['contactName']),
+      phoneNumber: serializer.fromJson<String>(json['phoneNumber']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      callTime: serializer.fromJson<String>(json['callTime']),
+      scheduleType: serializer.fromJson<String>(json['scheduleType']),
+      scheduledDate: serializer.fromJson<String?>(json['scheduledDate']),
+      daysOfWeek: serializer.fromJson<String>(json['daysOfWeek']),
+      reminderMode: serializer.fromJson<String>(json['reminderMode']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      isCompleted: serializer.fromJson<bool>(json['isCompleted']),
+      lastCalledAt: serializer.fromJson<String?>(json['lastCalledAt']),
+      snoozeDurationMinutes:
+          serializer.fromJson<int>(json['snoozeDurationMinutes']),
+      maximumRingingDurationMinutes:
+          serializer.fromJson<int>(json['maximumRingingDurationMinutes']),
+      vibrationEnabled: serializer.fromJson<bool>(json['vibrationEnabled']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+      deletedAt: serializer.fromJson<String?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'contactName': serializer.toJson<String>(contactName),
+      'phoneNumber': serializer.toJson<String>(phoneNumber),
+      'notes': serializer.toJson<String?>(notes),
+      'callTime': serializer.toJson<String>(callTime),
+      'scheduleType': serializer.toJson<String>(scheduleType),
+      'scheduledDate': serializer.toJson<String?>(scheduledDate),
+      'daysOfWeek': serializer.toJson<String>(daysOfWeek),
+      'reminderMode': serializer.toJson<String>(reminderMode),
+      'isActive': serializer.toJson<bool>(isActive),
+      'isCompleted': serializer.toJson<bool>(isCompleted),
+      'lastCalledAt': serializer.toJson<String?>(lastCalledAt),
+      'snoozeDurationMinutes': serializer.toJson<int>(snoozeDurationMinutes),
+      'maximumRingingDurationMinutes':
+          serializer.toJson<int>(maximumRingingDurationMinutes),
+      'vibrationEnabled': serializer.toJson<bool>(vibrationEnabled),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+      'deletedAt': serializer.toJson<String?>(deletedAt),
+    };
+  }
+
+  CallReminder copyWith(
+          {String? id,
+          String? contactName,
+          String? phoneNumber,
+          Value<String?> notes = const Value.absent(),
+          String? callTime,
+          String? scheduleType,
+          Value<String?> scheduledDate = const Value.absent(),
+          String? daysOfWeek,
+          String? reminderMode,
+          bool? isActive,
+          bool? isCompleted,
+          Value<String?> lastCalledAt = const Value.absent(),
+          int? snoozeDurationMinutes,
+          int? maximumRingingDurationMinutes,
+          bool? vibrationEnabled,
+          String? createdAt,
+          String? updatedAt,
+          Value<String?> deletedAt = const Value.absent()}) =>
+      CallReminder(
+        id: id ?? this.id,
+        contactName: contactName ?? this.contactName,
+        phoneNumber: phoneNumber ?? this.phoneNumber,
+        notes: notes.present ? notes.value : this.notes,
+        callTime: callTime ?? this.callTime,
+        scheduleType: scheduleType ?? this.scheduleType,
+        scheduledDate:
+            scheduledDate.present ? scheduledDate.value : this.scheduledDate,
+        daysOfWeek: daysOfWeek ?? this.daysOfWeek,
+        reminderMode: reminderMode ?? this.reminderMode,
+        isActive: isActive ?? this.isActive,
+        isCompleted: isCompleted ?? this.isCompleted,
+        lastCalledAt:
+            lastCalledAt.present ? lastCalledAt.value : this.lastCalledAt,
+        snoozeDurationMinutes:
+            snoozeDurationMinutes ?? this.snoozeDurationMinutes,
+        maximumRingingDurationMinutes:
+            maximumRingingDurationMinutes ?? this.maximumRingingDurationMinutes,
+        vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+      );
+  CallReminder copyWithCompanion(CallRemindersCompanion data) {
+    return CallReminder(
+      id: data.id.present ? data.id.value : this.id,
+      contactName:
+          data.contactName.present ? data.contactName.value : this.contactName,
+      phoneNumber:
+          data.phoneNumber.present ? data.phoneNumber.value : this.phoneNumber,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      callTime: data.callTime.present ? data.callTime.value : this.callTime,
+      scheduleType: data.scheduleType.present
+          ? data.scheduleType.value
+          : this.scheduleType,
+      scheduledDate: data.scheduledDate.present
+          ? data.scheduledDate.value
+          : this.scheduledDate,
+      daysOfWeek:
+          data.daysOfWeek.present ? data.daysOfWeek.value : this.daysOfWeek,
+      reminderMode: data.reminderMode.present
+          ? data.reminderMode.value
+          : this.reminderMode,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      isCompleted:
+          data.isCompleted.present ? data.isCompleted.value : this.isCompleted,
+      lastCalledAt: data.lastCalledAt.present
+          ? data.lastCalledAt.value
+          : this.lastCalledAt,
+      snoozeDurationMinutes: data.snoozeDurationMinutes.present
+          ? data.snoozeDurationMinutes.value
+          : this.snoozeDurationMinutes,
+      maximumRingingDurationMinutes: data.maximumRingingDurationMinutes.present
+          ? data.maximumRingingDurationMinutes.value
+          : this.maximumRingingDurationMinutes,
+      vibrationEnabled: data.vibrationEnabled.present
+          ? data.vibrationEnabled.value
+          : this.vibrationEnabled,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CallReminder(')
+          ..write('id: $id, ')
+          ..write('contactName: $contactName, ')
+          ..write('phoneNumber: $phoneNumber, ')
+          ..write('notes: $notes, ')
+          ..write('callTime: $callTime, ')
+          ..write('scheduleType: $scheduleType, ')
+          ..write('scheduledDate: $scheduledDate, ')
+          ..write('daysOfWeek: $daysOfWeek, ')
+          ..write('reminderMode: $reminderMode, ')
+          ..write('isActive: $isActive, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('lastCalledAt: $lastCalledAt, ')
+          ..write('snoozeDurationMinutes: $snoozeDurationMinutes, ')
+          ..write(
+              'maximumRingingDurationMinutes: $maximumRingingDurationMinutes, ')
+          ..write('vibrationEnabled: $vibrationEnabled, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      contactName,
+      phoneNumber,
+      notes,
+      callTime,
+      scheduleType,
+      scheduledDate,
+      daysOfWeek,
+      reminderMode,
+      isActive,
+      isCompleted,
+      lastCalledAt,
+      snoozeDurationMinutes,
+      maximumRingingDurationMinutes,
+      vibrationEnabled,
+      createdAt,
+      updatedAt,
+      deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CallReminder &&
+          other.id == this.id &&
+          other.contactName == this.contactName &&
+          other.phoneNumber == this.phoneNumber &&
+          other.notes == this.notes &&
+          other.callTime == this.callTime &&
+          other.scheduleType == this.scheduleType &&
+          other.scheduledDate == this.scheduledDate &&
+          other.daysOfWeek == this.daysOfWeek &&
+          other.reminderMode == this.reminderMode &&
+          other.isActive == this.isActive &&
+          other.isCompleted == this.isCompleted &&
+          other.lastCalledAt == this.lastCalledAt &&
+          other.snoozeDurationMinutes == this.snoozeDurationMinutes &&
+          other.maximumRingingDurationMinutes ==
+              this.maximumRingingDurationMinutes &&
+          other.vibrationEnabled == this.vibrationEnabled &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class CallRemindersCompanion extends UpdateCompanion<CallReminder> {
+  final Value<String> id;
+  final Value<String> contactName;
+  final Value<String> phoneNumber;
+  final Value<String?> notes;
+  final Value<String> callTime;
+  final Value<String> scheduleType;
+  final Value<String?> scheduledDate;
+  final Value<String> daysOfWeek;
+  final Value<String> reminderMode;
+  final Value<bool> isActive;
+  final Value<bool> isCompleted;
+  final Value<String?> lastCalledAt;
+  final Value<int> snoozeDurationMinutes;
+  final Value<int> maximumRingingDurationMinutes;
+  final Value<bool> vibrationEnabled;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  final Value<String?> deletedAt;
+  final Value<int> rowid;
+  const CallRemindersCompanion({
+    this.id = const Value.absent(),
+    this.contactName = const Value.absent(),
+    this.phoneNumber = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.callTime = const Value.absent(),
+    this.scheduleType = const Value.absent(),
+    this.scheduledDate = const Value.absent(),
+    this.daysOfWeek = const Value.absent(),
+    this.reminderMode = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.lastCalledAt = const Value.absent(),
+    this.snoozeDurationMinutes = const Value.absent(),
+    this.maximumRingingDurationMinutes = const Value.absent(),
+    this.vibrationEnabled = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CallRemindersCompanion.insert({
+    required String id,
+    required String contactName,
+    required String phoneNumber,
+    this.notes = const Value.absent(),
+    required String callTime,
+    this.scheduleType = const Value.absent(),
+    this.scheduledDate = const Value.absent(),
+    this.daysOfWeek = const Value.absent(),
+    this.reminderMode = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.lastCalledAt = const Value.absent(),
+    this.snoozeDurationMinutes = const Value.absent(),
+    this.maximumRingingDurationMinutes = const Value.absent(),
+    this.vibrationEnabled = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        contactName = Value(contactName),
+        phoneNumber = Value(phoneNumber),
+        callTime = Value(callTime),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<CallReminder> custom({
+    Expression<String>? id,
+    Expression<String>? contactName,
+    Expression<String>? phoneNumber,
+    Expression<String>? notes,
+    Expression<String>? callTime,
+    Expression<String>? scheduleType,
+    Expression<String>? scheduledDate,
+    Expression<String>? daysOfWeek,
+    Expression<String>? reminderMode,
+    Expression<bool>? isActive,
+    Expression<bool>? isCompleted,
+    Expression<String>? lastCalledAt,
+    Expression<int>? snoozeDurationMinutes,
+    Expression<int>? maximumRingingDurationMinutes,
+    Expression<bool>? vibrationEnabled,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+    Expression<String>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (contactName != null) 'contact_name': contactName,
+      if (phoneNumber != null) 'phone_number': phoneNumber,
+      if (notes != null) 'notes': notes,
+      if (callTime != null) 'call_time': callTime,
+      if (scheduleType != null) 'schedule_type': scheduleType,
+      if (scheduledDate != null) 'scheduled_date': scheduledDate,
+      if (daysOfWeek != null) 'days_of_week': daysOfWeek,
+      if (reminderMode != null) 'reminder_mode': reminderMode,
+      if (isActive != null) 'is_active': isActive,
+      if (isCompleted != null) 'is_completed': isCompleted,
+      if (lastCalledAt != null) 'last_called_at': lastCalledAt,
+      if (snoozeDurationMinutes != null)
+        'snooze_duration_minutes': snoozeDurationMinutes,
+      if (maximumRingingDurationMinutes != null)
+        'maximum_ringing_duration_minutes': maximumRingingDurationMinutes,
+      if (vibrationEnabled != null) 'vibration_enabled': vibrationEnabled,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CallRemindersCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? contactName,
+      Value<String>? phoneNumber,
+      Value<String?>? notes,
+      Value<String>? callTime,
+      Value<String>? scheduleType,
+      Value<String?>? scheduledDate,
+      Value<String>? daysOfWeek,
+      Value<String>? reminderMode,
+      Value<bool>? isActive,
+      Value<bool>? isCompleted,
+      Value<String?>? lastCalledAt,
+      Value<int>? snoozeDurationMinutes,
+      Value<int>? maximumRingingDurationMinutes,
+      Value<bool>? vibrationEnabled,
+      Value<String>? createdAt,
+      Value<String>? updatedAt,
+      Value<String?>? deletedAt,
+      Value<int>? rowid}) {
+    return CallRemindersCompanion(
+      id: id ?? this.id,
+      contactName: contactName ?? this.contactName,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      notes: notes ?? this.notes,
+      callTime: callTime ?? this.callTime,
+      scheduleType: scheduleType ?? this.scheduleType,
+      scheduledDate: scheduledDate ?? this.scheduledDate,
+      daysOfWeek: daysOfWeek ?? this.daysOfWeek,
+      reminderMode: reminderMode ?? this.reminderMode,
+      isActive: isActive ?? this.isActive,
+      isCompleted: isCompleted ?? this.isCompleted,
+      lastCalledAt: lastCalledAt ?? this.lastCalledAt,
+      snoozeDurationMinutes:
+          snoozeDurationMinutes ?? this.snoozeDurationMinutes,
+      maximumRingingDurationMinutes:
+          maximumRingingDurationMinutes ?? this.maximumRingingDurationMinutes,
+      vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (contactName.present) {
+      map['contact_name'] = Variable<String>(contactName.value);
+    }
+    if (phoneNumber.present) {
+      map['phone_number'] = Variable<String>(phoneNumber.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (callTime.present) {
+      map['call_time'] = Variable<String>(callTime.value);
+    }
+    if (scheduleType.present) {
+      map['schedule_type'] = Variable<String>(scheduleType.value);
+    }
+    if (scheduledDate.present) {
+      map['scheduled_date'] = Variable<String>(scheduledDate.value);
+    }
+    if (daysOfWeek.present) {
+      map['days_of_week'] = Variable<String>(daysOfWeek.value);
+    }
+    if (reminderMode.present) {
+      map['reminder_mode'] = Variable<String>(reminderMode.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (isCompleted.present) {
+      map['is_completed'] = Variable<bool>(isCompleted.value);
+    }
+    if (lastCalledAt.present) {
+      map['last_called_at'] = Variable<String>(lastCalledAt.value);
+    }
+    if (snoozeDurationMinutes.present) {
+      map['snooze_duration_minutes'] =
+          Variable<int>(snoozeDurationMinutes.value);
+    }
+    if (maximumRingingDurationMinutes.present) {
+      map['maximum_ringing_duration_minutes'] =
+          Variable<int>(maximumRingingDurationMinutes.value);
+    }
+    if (vibrationEnabled.present) {
+      map['vibration_enabled'] = Variable<bool>(vibrationEnabled.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<String>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CallRemindersCompanion(')
+          ..write('id: $id, ')
+          ..write('contactName: $contactName, ')
+          ..write('phoneNumber: $phoneNumber, ')
+          ..write('notes: $notes, ')
+          ..write('callTime: $callTime, ')
+          ..write('scheduleType: $scheduleType, ')
+          ..write('scheduledDate: $scheduledDate, ')
+          ..write('daysOfWeek: $daysOfWeek, ')
+          ..write('reminderMode: $reminderMode, ')
+          ..write('isActive: $isActive, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('lastCalledAt: $lastCalledAt, ')
+          ..write('snoozeDurationMinutes: $snoozeDurationMinutes, ')
+          ..write(
+              'maximumRingingDurationMinutes: $maximumRingingDurationMinutes, ')
+          ..write('vibrationEnabled: $vibrationEnabled, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7978,6 +8874,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $MedicineDoseLogsTable(this);
   late final $CaregiverContactsTable caregiverContacts =
       $CaregiverContactsTable(this);
+  late final $CallRemindersTable callReminders = $CallRemindersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8000,7 +8897,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         medicines,
         medicineSchedules,
         medicineDoseLogs,
-        caregiverContacts
+        caregiverContacts,
+        callReminders
       ];
 }
 
@@ -11950,6 +12848,385 @@ typedef $$CaregiverContactsTableProcessedTableManager = ProcessedTableManager<
     ),
     CaregiverContact,
     PrefetchHooks Function()>;
+typedef $$CallRemindersTableCreateCompanionBuilder = CallRemindersCompanion
+    Function({
+  required String id,
+  required String contactName,
+  required String phoneNumber,
+  Value<String?> notes,
+  required String callTime,
+  Value<String> scheduleType,
+  Value<String?> scheduledDate,
+  Value<String> daysOfWeek,
+  Value<String> reminderMode,
+  Value<bool> isActive,
+  Value<bool> isCompleted,
+  Value<String?> lastCalledAt,
+  Value<int> snoozeDurationMinutes,
+  Value<int> maximumRingingDurationMinutes,
+  Value<bool> vibrationEnabled,
+  required String createdAt,
+  required String updatedAt,
+  Value<String?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$CallRemindersTableUpdateCompanionBuilder = CallRemindersCompanion
+    Function({
+  Value<String> id,
+  Value<String> contactName,
+  Value<String> phoneNumber,
+  Value<String?> notes,
+  Value<String> callTime,
+  Value<String> scheduleType,
+  Value<String?> scheduledDate,
+  Value<String> daysOfWeek,
+  Value<String> reminderMode,
+  Value<bool> isActive,
+  Value<bool> isCompleted,
+  Value<String?> lastCalledAt,
+  Value<int> snoozeDurationMinutes,
+  Value<int> maximumRingingDurationMinutes,
+  Value<bool> vibrationEnabled,
+  Value<String> createdAt,
+  Value<String> updatedAt,
+  Value<String?> deletedAt,
+  Value<int> rowid,
+});
+
+class $$CallRemindersTableFilterComposer
+    extends Composer<_$AppDatabase, $CallRemindersTable> {
+  $$CallRemindersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contactName => $composableBuilder(
+      column: $table.contactName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get phoneNumber => $composableBuilder(
+      column: $table.phoneNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get callTime => $composableBuilder(
+      column: $table.callTime, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get scheduleType => $composableBuilder(
+      column: $table.scheduleType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get scheduledDate => $composableBuilder(
+      column: $table.scheduledDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get daysOfWeek => $composableBuilder(
+      column: $table.daysOfWeek, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reminderMode => $composableBuilder(
+      column: $table.reminderMode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastCalledAt => $composableBuilder(
+      column: $table.lastCalledAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get snoozeDurationMinutes => $composableBuilder(
+      column: $table.snoozeDurationMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get maximumRingingDurationMinutes => $composableBuilder(
+      column: $table.maximumRingingDurationMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get vibrationEnabled => $composableBuilder(
+      column: $table.vibrationEnabled,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$CallRemindersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CallRemindersTable> {
+  $$CallRemindersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contactName => $composableBuilder(
+      column: $table.contactName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get phoneNumber => $composableBuilder(
+      column: $table.phoneNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get callTime => $composableBuilder(
+      column: $table.callTime, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get scheduleType => $composableBuilder(
+      column: $table.scheduleType,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get scheduledDate => $composableBuilder(
+      column: $table.scheduledDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get daysOfWeek => $composableBuilder(
+      column: $table.daysOfWeek, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reminderMode => $composableBuilder(
+      column: $table.reminderMode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+      column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastCalledAt => $composableBuilder(
+      column: $table.lastCalledAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get snoozeDurationMinutes => $composableBuilder(
+      column: $table.snoozeDurationMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get maximumRingingDurationMinutes => $composableBuilder(
+      column: $table.maximumRingingDurationMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get vibrationEnabled => $composableBuilder(
+      column: $table.vibrationEnabled,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CallRemindersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CallRemindersTable> {
+  $$CallRemindersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get contactName => $composableBuilder(
+      column: $table.contactName, builder: (column) => column);
+
+  GeneratedColumn<String> get phoneNumber => $composableBuilder(
+      column: $table.phoneNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get callTime =>
+      $composableBuilder(column: $table.callTime, builder: (column) => column);
+
+  GeneratedColumn<String> get scheduleType => $composableBuilder(
+      column: $table.scheduleType, builder: (column) => column);
+
+  GeneratedColumn<String> get scheduledDate => $composableBuilder(
+      column: $table.scheduledDate, builder: (column) => column);
+
+  GeneratedColumn<String> get daysOfWeek => $composableBuilder(
+      column: $table.daysOfWeek, builder: (column) => column);
+
+  GeneratedColumn<String> get reminderMode => $composableBuilder(
+      column: $table.reminderMode, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => column);
+
+  GeneratedColumn<String> get lastCalledAt => $composableBuilder(
+      column: $table.lastCalledAt, builder: (column) => column);
+
+  GeneratedColumn<int> get snoozeDurationMinutes => $composableBuilder(
+      column: $table.snoozeDurationMinutes, builder: (column) => column);
+
+  GeneratedColumn<int> get maximumRingingDurationMinutes => $composableBuilder(
+      column: $table.maximumRingingDurationMinutes,
+      builder: (column) => column);
+
+  GeneratedColumn<bool> get vibrationEnabled => $composableBuilder(
+      column: $table.vibrationEnabled, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$CallRemindersTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $CallRemindersTable,
+    CallReminder,
+    $$CallRemindersTableFilterComposer,
+    $$CallRemindersTableOrderingComposer,
+    $$CallRemindersTableAnnotationComposer,
+    $$CallRemindersTableCreateCompanionBuilder,
+    $$CallRemindersTableUpdateCompanionBuilder,
+    (
+      CallReminder,
+      BaseReferences<_$AppDatabase, $CallRemindersTable, CallReminder>
+    ),
+    CallReminder,
+    PrefetchHooks Function()> {
+  $$CallRemindersTableTableManager(_$AppDatabase db, $CallRemindersTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CallRemindersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CallRemindersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CallRemindersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> contactName = const Value.absent(),
+            Value<String> phoneNumber = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<String> callTime = const Value.absent(),
+            Value<String> scheduleType = const Value.absent(),
+            Value<String?> scheduledDate = const Value.absent(),
+            Value<String> daysOfWeek = const Value.absent(),
+            Value<String> reminderMode = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+            Value<bool> isCompleted = const Value.absent(),
+            Value<String?> lastCalledAt = const Value.absent(),
+            Value<int> snoozeDurationMinutes = const Value.absent(),
+            Value<int> maximumRingingDurationMinutes = const Value.absent(),
+            Value<bool> vibrationEnabled = const Value.absent(),
+            Value<String> createdAt = const Value.absent(),
+            Value<String> updatedAt = const Value.absent(),
+            Value<String?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CallRemindersCompanion(
+            id: id,
+            contactName: contactName,
+            phoneNumber: phoneNumber,
+            notes: notes,
+            callTime: callTime,
+            scheduleType: scheduleType,
+            scheduledDate: scheduledDate,
+            daysOfWeek: daysOfWeek,
+            reminderMode: reminderMode,
+            isActive: isActive,
+            isCompleted: isCompleted,
+            lastCalledAt: lastCalledAt,
+            snoozeDurationMinutes: snoozeDurationMinutes,
+            maximumRingingDurationMinutes: maximumRingingDurationMinutes,
+            vibrationEnabled: vibrationEnabled,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String contactName,
+            required String phoneNumber,
+            Value<String?> notes = const Value.absent(),
+            required String callTime,
+            Value<String> scheduleType = const Value.absent(),
+            Value<String?> scheduledDate = const Value.absent(),
+            Value<String> daysOfWeek = const Value.absent(),
+            Value<String> reminderMode = const Value.absent(),
+            Value<bool> isActive = const Value.absent(),
+            Value<bool> isCompleted = const Value.absent(),
+            Value<String?> lastCalledAt = const Value.absent(),
+            Value<int> snoozeDurationMinutes = const Value.absent(),
+            Value<int> maximumRingingDurationMinutes = const Value.absent(),
+            Value<bool> vibrationEnabled = const Value.absent(),
+            required String createdAt,
+            required String updatedAt,
+            Value<String?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CallRemindersCompanion.insert(
+            id: id,
+            contactName: contactName,
+            phoneNumber: phoneNumber,
+            notes: notes,
+            callTime: callTime,
+            scheduleType: scheduleType,
+            scheduledDate: scheduledDate,
+            daysOfWeek: daysOfWeek,
+            reminderMode: reminderMode,
+            isActive: isActive,
+            isCompleted: isCompleted,
+            lastCalledAt: lastCalledAt,
+            snoozeDurationMinutes: snoozeDurationMinutes,
+            maximumRingingDurationMinutes: maximumRingingDurationMinutes,
+            vibrationEnabled: vibrationEnabled,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$CallRemindersTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $CallRemindersTable,
+    CallReminder,
+    $$CallRemindersTableFilterComposer,
+    $$CallRemindersTableOrderingComposer,
+    $$CallRemindersTableAnnotationComposer,
+    $$CallRemindersTableCreateCompanionBuilder,
+    $$CallRemindersTableUpdateCompanionBuilder,
+    (
+      CallReminder,
+      BaseReferences<_$AppDatabase, $CallRemindersTable, CallReminder>
+    ),
+    CallReminder,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11990,4 +13267,6 @@ class $AppDatabaseManager {
       $$MedicineDoseLogsTableTableManager(_db, _db.medicineDoseLogs);
   $$CaregiverContactsTableTableManager get caregiverContacts =>
       $$CaregiverContactsTableTableManager(_db, _db.caregiverContacts);
+  $$CallRemindersTableTableManager get callReminders =>
+      $$CallRemindersTableTableManager(_db, _db.callReminders);
 }

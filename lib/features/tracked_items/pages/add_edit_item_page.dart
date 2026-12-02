@@ -183,7 +183,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
       case ItemSubcategory.purchase:
         return ItemCategory.lifePocket;
       case ItemSubcategory.grocery:
-        return ItemCategory.freshCheck;
+        return ItemCategory.lifePocket;
       case ItemSubcategory.document:
         return ItemCategory.docAlert;
     }
@@ -193,8 +193,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     switch (_categoryForSubcategory) {
       case ItemCategory.lifePocket:
         return AppColors.lifePocketColor;
-      case ItemCategory.freshCheck:
-        return AppColors.freshCheckColor;
+      case ItemCategory.callAlert:
+        return AppColors.callAlertColor;
       case ItemCategory.docAlert:
         return AppColors.docAlertColor;
       case ItemCategory.medicineCare:

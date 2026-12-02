@@ -18,7 +18,9 @@ data class KeepRemindAlarmModel(
     val startDate: String? = null,
     val endDate: String? = null,
     val daysOfWeek: String = "1,2,3,4,5,6,7",
-    val isOneShot: Boolean = false
+    val isOneShot: Boolean = false,
+    val alarmKind: String = "medicine",
+    val phoneNumber: String? = null
 ) {
     fun toJson(): JSONObject {
         val json = JSONObject()
@@ -38,6 +40,8 @@ data class KeepRemindAlarmModel(
         json.put("endDate", endDate ?: "")
         json.put("daysOfWeek", daysOfWeek)
         json.put("isOneShot", isOneShot)
+        json.put("alarmKind", alarmKind)
+        json.put("phoneNumber", phoneNumber ?: "")
         return json
     }
 
@@ -59,7 +63,9 @@ data class KeepRemindAlarmModel(
                 startDate = json.optString("startDate").takeIf { it.isNotEmpty() },
                 endDate = json.optString("endDate").takeIf { it.isNotEmpty() },
                 daysOfWeek = json.optString("daysOfWeek").takeIf { it.isNotEmpty() } ?: "1,2,3,4,5,6,7",
-                isOneShot = json.optBoolean("isOneShot", false)
+                isOneShot = json.optBoolean("isOneShot", false),
+                alarmKind = json.optString("alarmKind").takeIf { it.isNotEmpty() } ?: "medicine",
+                phoneNumber = json.optString("phoneNumber").takeIf { it.isNotEmpty() }
             )
         }
     }

@@ -121,6 +121,7 @@ class BackupImportService {
       await database.delete(database.reminderRules).go();
       await database.delete(database.scheduledReminders).go();
       await database.delete(database.itemHistory).go();
+      await database.delete(database.callReminders).go();
 
       // Populate items
       final rawItems = preview.dbData['trackedItems'] as List<dynamic>? ?? [];
@@ -305,6 +306,38 @@ class BackupImportService {
               eventType: map['eventType'] as String,
               eventDataJson: Value(map['eventDataJson'] as String? ?? '{}'),
               eventAt: map['eventAt'] as String,
+            ));
+      }
+
+      // Populate call reminders
+      for (final json
+          in (preview.dbData['callReminders'] as List<dynamic>? ?? [])) {
+        final map = json as Map<String, dynamic>;
+        await database
+            .into(database.callReminders)
+            .insert(CallRemindersCompanion.insert(
+              id: map['id'] as String,
+              contactName: map['contactName'] as String,
+              phoneNumber: map['phoneNumber'] as String,
+              notes: Value(map['notes'] as String?),
+              callTime: map['callTime'] as String,
+              scheduleType: Value(map['scheduleType'] as String? ?? 'daily'),
+              scheduledDate: Value(map['scheduledDate'] as String?),
+              daysOfWeek: Value(map['daysOfWeek'] as String? ?? '1,2,3,4,5,6,7'),
+              reminderMode:
+                  Value(map['reminderMode'] as String? ?? 'notification'),
+              isActive: Value(map['isActive'] as bool? ?? true),
+              isCompleted: Value(map['isCompleted'] as bool? ?? false),
+              lastCalledAt: Value(map['lastCalledAt'] as String?),
+              snoozeDurationMinutes:
+                  Value(map['snoozeDurationMinutes'] as int? ?? 5),
+              maximumRingingDurationMinutes:
+                  Value(map['maximumRingingDurationMinutes'] as int? ?? 10),
+              vibrationEnabled:
+                  Value(map['vibrationEnabled'] as bool? ?? true),
+              createdAt: map['createdAt'] as String,
+              updatedAt: map['updatedAt'] as String,
+              deletedAt: Value(map['deletedAt'] as String?),
             ));
       }
     });

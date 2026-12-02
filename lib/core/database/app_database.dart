@@ -6,6 +6,7 @@ import 'tables/item_documents_table.dart';
 import 'tables/reminder_tables.dart';
 import 'tables/app_meta_tables.dart';
 import 'tables/medicine_tables.dart';
+import 'tables/call_reminder_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -28,13 +29,14 @@ part 'app_database.g.dart';
   MedicineSchedules,
   MedicineDoseLogs,
   CaregiverContacts,
+  CallReminders,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e])
       : super(e ?? driftDatabase(name: 'keepremind'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -55,6 +57,9 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(medicines, medicines.vibrationEnabled);
           await m.addColumn(medicines, medicines.snoozeDurationMinutes);
           await m.addColumn(medicines, medicines.maximumRingingDurationMinutes);
+        }
+        if (from < 4) {
+          await m.createTable(callReminders);
         }
       },
       beforeOpen: (details) async {

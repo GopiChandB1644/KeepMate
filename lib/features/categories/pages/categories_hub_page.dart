@@ -7,14 +7,26 @@ import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../call_alert/cubit/call_cubit.dart';
+import '../../call_alert/cubit/call_state.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
 
 class CategoriesHubPage extends StatelessWidget {
   const CategoriesHubPage({super.key});
 
+  CallState? _safeCallState(BuildContext context) {
+    try {
+      return context.watch<CallCubit>().state;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final callState = _safeCallState(context);
+    final callAlertCount = callState is CallLoaded ? callState.calls.length : 0;
     return AppScaffold(
       appBar: KeepRemindAppBar(
         title: AppStrings.categories.trSafe(),
@@ -25,9 +37,6 @@ class CategoriesHubPage extends StatelessWidget {
         builder: (context, state) {
           final lifePocketCount = state.items
               .where((e) => e.category == ItemCategory.lifePocket)
-              .length;
-          final freshCheckCount = state.items
-              .where((e) => e.category == ItemCategory.freshCheck)
               .length;
           final docAlertCount = state.items
               .where((e) => e.category == ItemCategory.docAlert)
@@ -53,12 +62,12 @@ class CategoriesHubPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _CategoryCard(
-                title: AppStrings.freshCheck.trSafe(),
-                subtitle: AppStrings.freshCheckCardDesc.trSafe(),
-                count: freshCheckCount,
-                color: AppColors.freshCheckColor,
-                icon: Icons.kitchen_rounded,
-                onTap: () => context.push(AppRoutes.freshCheck),
+                title: AppStrings.callAlert.trSafe(),
+                subtitle: AppStrings.callAlertCardDesc.trSafe(),
+                count: callAlertCount,
+                color: AppColors.callAlertColor,
+                icon: Icons.call_rounded,
+                onTap: () => context.push(AppRoutes.callAlert),
               ),
               const SizedBox(height: 16),
               _CategoryCard(

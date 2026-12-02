@@ -27,6 +27,8 @@ class NativeAlarmBridge {
     String? endDate,
     String daysOfWeek = '1,2,3,4,5,6,7',
     bool isOneShot = false,
+    String alarmKind = 'medicine',
+    String? phoneNumber,
   }) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       debugPrint(
@@ -51,6 +53,8 @@ class NativeAlarmBridge {
         'endDate': endDate,
         'daysOfWeek': daysOfWeek,
         'isOneShot': isOneShot,
+        'alarmKind': alarmKind,
+        'phoneNumber': phoneNumber,
       });
       debugPrint(
           '[NativeAlarmBridge] scheduleAlarm ID $id ($medicineName at $doseTime, $triggerDateTime) returned: $success');
@@ -235,6 +239,13 @@ class NativeAlarmBridge {
         'defaultMedicine': AppStrings.alarmDefaultMedicine.trSafe(),
         'amLabel': AppStrings.amLabel.trSafe(),
         'pmLabel': AppStrings.pmLabel.trSafe(),
+        'callHeaderTitle': AppStrings.callAlarmHeaderTitle.trSafe(),
+        'callBtnCallNow': AppStrings.callAlarmBtnCallNow.trSafe(),
+        'callNotifTitle':
+            AppStrings.callAlarmNotifTitle.trSafe({'name': '{name}'}),
+        'callNotifText':
+            AppStrings.callAlarmNotifText.trSafe({'phone': '{phone}'}),
+        'callNotifActionCall': AppStrings.callAlarmNotifActionCall.trSafe(),
       };
       final success = await _channel.invokeMethod<bool>(
         'syncAlarmStrings',
@@ -243,6 +254,23 @@ class NativeAlarmBridge {
       return success ?? false;
     } catch (e) {
       debugPrint('[NativeAlarmBridge] syncAlarmStrings error: $e');
+      return false;
+    }
+  }
+
+  /// Opens the native Android dialpad pre-filled with [phoneNumber] without dialing automatically.
+  Future<bool> openDialpad(String phoneNumber) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+    final clean = phoneNumber.trim();
+    if (clean.isEmpty) return false;
+    try {
+      final opened = await _channel.invokeMethod<bool>(
+        'openDialpad',
+        {'phoneNumber': clean},
+      );
+      return opened ?? false;
+    } catch (e) {
+      debugPrint('[NativeAlarmBridge] openDialpad error: $e');
       return false;
     }
   }

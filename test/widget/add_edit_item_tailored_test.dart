@@ -97,7 +97,7 @@ void main() {
       expect(find.text('Track food expiry & storage location'), findsOneWidget);
 
       // Category & Type badge
-      expect(find.text('FRESHCHECK'), findsOneWidget);
+      expect(find.text('LIFEPOCKET'), findsOneWidget);
       expect(find.text('Grocery / Food'), findsOneWidget);
 
       // Pre-filled Title

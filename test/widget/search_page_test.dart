@@ -305,13 +305,12 @@ void main() {
       // Filter chips
       expect(find.text('All Items'), findsOneWidget);
       expect(find.text('LifePocket'), findsOneWidget);
-      expect(find.text('FreshCheck'), findsOneWidget);
+      expect(find.text('CallAlert'), findsOneWidget);
       expect(find.text('DocAlert'), findsOneWidget);
       expect(find.text('Due Soon / Urgent'), findsOneWidget);
 
-      // Initial list shows all 3 items
+      // Initial list shows bills & documents
       expect(find.text('Electricity Bill - BESCOM'), findsOneWidget);
-      expect(find.text('Organic Almond Milk'), findsOneWidget);
       expect(find.text('Driving Licence (DL-9988)'), findsOneWidget);
     });
 
@@ -320,21 +319,19 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(child: const SearchPage()));
       await tester.pumpAndSettle();
 
-      // Enter search query 'Almond'
-      await tester.enterText(find.byType(TextField), 'Almond');
+      // Enter search query 'BESCOM'
+      await tester.enterText(find.byType(TextField), 'BESCOM');
       await tester.pumpAndSettle();
 
-      expect(find.text('Organic Almond Milk'), findsOneWidget);
-      expect(find.text('Electricity Bill - BESCOM'), findsNothing);
+      expect(find.text('Electricity Bill - BESCOM'), findsOneWidget);
       expect(find.text('Driving Licence (DL-9988)'), findsNothing);
-      expect(find.text('1 result for "almond"'), findsOneWidget);
+      expect(find.text('1 result for "bescom"'), findsOneWidget);
 
       // Enter doc number 'DL-9988'
       await tester.enterText(find.byType(TextField), 'DL-9988');
       await tester.pumpAndSettle();
 
       expect(find.text('Driving Licence (DL-9988)'), findsOneWidget);
-      expect(find.text('Organic Almond Milk'), findsNothing);
       expect(find.text('Electricity Bill - BESCOM'), findsNothing);
     });
 
@@ -342,20 +339,18 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(child: const SearchPage()));
       await tester.pumpAndSettle();
 
-      // Tap 'FreshCheck' filter chip
-      await tester.tap(find.text('FreshCheck'));
+      // Tap 'DocAlert' filter chip
+      await tester.tap(find.text('DocAlert'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Organic Almond Milk'), findsOneWidget);
+      expect(find.text('Driving Licence (DL-9988)'), findsOneWidget);
       expect(find.text('Electricity Bill - BESCOM'), findsNothing);
-      expect(find.text('Driving Licence (DL-9988)'), findsNothing);
 
       // Tap 'LifePocket' filter chip
       await tester.tap(find.text('LifePocket'));
       await tester.pumpAndSettle();
 
       expect(find.text('Electricity Bill - BESCOM'), findsOneWidget);
-      expect(find.text('Organic Almond Milk'), findsNothing);
       expect(find.text('Driving Licence (DL-9988)'), findsNothing);
     });
 

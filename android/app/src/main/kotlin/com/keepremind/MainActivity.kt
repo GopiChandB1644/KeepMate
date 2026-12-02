@@ -77,6 +77,8 @@ class MainActivity : FlutterActivity() {
                         val endDate = call.argument<String>("endDate")
                         val daysOfWeek = call.argument<String>("daysOfWeek") ?: "1,2,3,4,5,6,7"
                         val isOneShot = call.argument<Boolean>("isOneShot") ?: false
+                        val alarmKind = call.argument<String>("alarmKind") ?: "medicine"
+                        val phoneNumber = call.argument<String>("phoneNumber")
 
                         val model = KeepRemindAlarmModel(
                             id = id,
@@ -93,7 +95,9 @@ class MainActivity : FlutterActivity() {
                             startDate = startDate,
                             endDate = endDate,
                             daysOfWeek = daysOfWeek,
-                            isOneShot = isOneShot
+                            isOneShot = isOneShot,
+                            alarmKind = alarmKind,
+                            phoneNumber = phoneNumber
                         )
                         val success = KeepRemindAlarmScheduler.scheduleAlarm(this, model)
                         result.success(success)
@@ -189,6 +193,11 @@ class MainActivity : FlutterActivity() {
                     KeepRemindAlarmStorage(this).saveAlarmStrings(clean)
                     KeepRemindAlarmService.syncNotificationChannel(this)
                     result.success(true)
+                }
+                "openDialpad" -> {
+                    val phoneNumber = call.argument<String>("phoneNumber") ?: ""
+                    val opened = KeepRemindAlarmScheduler.openDialpad(this, phoneNumber)
+                    result.success(opened)
                 }
                 else -> result.notImplemented()
             }

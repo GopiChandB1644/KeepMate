@@ -28,7 +28,13 @@ import 'package:keepremind/features/categories/pages/categories_hub_page.dart';
 import 'package:keepremind/features/doc_alert/pages/doc_alert_page.dart';
 import 'package:keepremind/features/document_vault/cubit/vault_cubit.dart';
 import 'package:keepremind/features/document_vault/pages/vault_page.dart';
-import 'package:keepremind/features/fresh_check/pages/fresh_check_page.dart';
+import 'package:keepremind/features/call_alert/cubit/call_cubit.dart';
+import 'package:keepremind/features/call_alert/data/repositories/call_reminder_repository_impl.dart';
+import 'package:keepremind/features/call_alert/domain/entities/call_reminder_entity.dart'
+    as call_domain;
+import 'package:keepremind/features/call_alert/presentation/add_edit_call_page.dart';
+import 'package:keepremind/features/call_alert/presentation/call_alert_page.dart';
+import 'package:keepremind/features/call_alert/services/call_notification_service.dart';
 import 'package:keepremind/features/home/pages/home_page.dart';
 import 'package:keepremind/features/life_pocket/pages/life_pocket_page.dart';
 import 'package:keepremind/features/medicine_care/cubit/medicine_cubit.dart';
@@ -239,6 +245,8 @@ void main() {
     late AppDatabase db;
     late MedicineRepositoryImpl medRepo;
     late MedicineCubit medCubit;
+    late CallReminderRepositoryImpl callRepo;
+    late CallCubit callCubit;
     late _FakeItemRepository itemRepo;
     late ItemsCubit itemsCubit;
     late SettingsCubit settingsCubit;
@@ -248,6 +256,7 @@ void main() {
     late NotificationService notifService;
     late List<TrackedItemEntity> sampleItems;
     late MedicineEntity sampleMedicine;
+    late call_domain.CallReminderEntity sampleCall;
     late List<DoseLogEntity> sampleHistory;
 
     setUp(() async {
@@ -256,6 +265,26 @@ void main() {
       notifService = NotificationService();
       medRepo = MedicineRepositoryImpl(db: db);
       medCubit = MedicineCubit(repository: medRepo);
+      callRepo = CallReminderRepositoryImpl(db: db);
+      callCubit = CallCubit(
+        repository: callRepo,
+        notificationService:
+            CallNotificationService(notificationService: notifService),
+      );
+      final nowUtc = DateTime.now().toUtc().toIso8601String();
+      sampleCall = call_domain.CallReminderEntity(
+        id: 'call-sample-1',
+        contactName: 'Amma (Mother)',
+        phoneNumber: '+91 98765 43210',
+        notes: 'Evening wellness check-in call',
+        callTime: '19:30',
+        frequency: call_domain.CallFrequency.daily,
+        reminderMode: call_domain.ReminderMode.alarm,
+        createdAt: nowUtc,
+        updatedAt: nowUtc,
+      );
+      await callRepo.saveCallReminder(sampleCall);
+      await callCubit.loadCalls();
       settingsCubit = SettingsCubit(database: db, fileStorage: fileStorage);
       vaultCubit = VaultCubit(database: db, fileStorage: fileStorage);
       backupCubit = BackupCubit(
@@ -420,6 +449,7 @@ void main() {
       await itemsCubit.close();
       itemRepo.dispose();
       await medCubit.close();
+      await callCubit.close();
       await settingsCubit.close();
       await vaultCubit.close();
       await backupCubit.close();
@@ -452,6 +482,7 @@ void main() {
                 providers: [
                   BlocProvider<ItemsCubit>.value(value: itemsCubit),
                   BlocProvider<MedicineCubit>.value(value: medCubit),
+                  BlocProvider<CallCubit>.value(value: callCubit),
                   BlocProvider<SettingsCubit>.value(value: settingsCubit),
                   BlocProvider<VaultCubit>.value(value: vaultCubit),
                   BlocProvider<BackupCubit>.value(value: backupCubit),
@@ -591,6 +622,7 @@ void main() {
                       providers: [
                         BlocProvider<ItemsCubit>.value(value: itemsCubit),
                         BlocProvider<MedicineCubit>.value(value: medCubit),
+                        BlocProvider<CallCubit>.value(value: callCubit),
                         BlocProvider<SettingsCubit>.value(value: settingsCubit),
                         BlocProvider<VaultCubit>.value(value: vaultCubit),
                         BlocProvider<BackupCubit>.value(value: backupCubit),
@@ -623,11 +655,15 @@ void main() {
 
           // Tap through all 4 Home tabs
           for (final tabKey in [
-            AppStrings.freshCheck,
+            AppStrings.callAlert,
             AppStrings.docAlert,
             AppStrings.medicineCare,
             AppStrings.lifePocket,
           ]) {
+            if (shellErrors.isNotEmpty) {
+              fail('Shell errors before $tabKey in ${lang.languageCode}: '
+                  '${shellErrors.map((e) => e.exceptionAsString()).join('\n')}');
+            }
             await tester.tap(find.text(expected(tabKey)).first);
             await tester.pumpAndSettle();
           }
@@ -680,12 +716,18 @@ void main() {
           const LifePocketPage(),
         );
 
-        // 6. FreshCheckPage
+        // 6. CallAlertPage & AddEditCallPage
         await pumpAndAssertNoErrors(
           tester,
           locale,
-          'FreshCheckPage',
-          const FreshCheckPage(),
+          'CallAlertPage',
+          const CallAlertPage(),
+        );
+        await pumpAndAssertNoErrors(
+          tester,
+          locale,
+          'AddEditCallPage',
+          AddEditCallPage(existingCall: sampleCall),
         );
 
         // 7. DocAlertPage

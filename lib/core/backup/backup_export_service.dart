@@ -46,6 +46,7 @@ class BackupExportService {
     final scheduled = await database.select(database.scheduledReminders).get();
     final history = await database.select(database.itemHistory).get();
     final settings = await database.select(database.appSettings).get();
+    final callReminders = await database.select(database.callReminders).get();
 
     final dbData = {
       'trackedItems': items.map((e) => e.toJson()).toList(),
@@ -61,6 +62,7 @@ class BackupExportService {
       'scheduledReminders': scheduled.map((e) => e.toJson()).toList(),
       'itemHistory': history.map((e) => e.toJson()).toList(),
       'appSettings': settings.map((e) => e.toJson()).toList(),
+      'callReminders': callReminders.map((e) => e.toJson()).toList(),
     };
 
     fileMap[BackupConstants.databaseFileName] =

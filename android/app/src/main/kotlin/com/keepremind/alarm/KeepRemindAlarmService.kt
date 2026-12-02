@@ -39,6 +39,8 @@ class KeepRemindAlarmService : Service() {
         const val EXTRA_MAX_DURATION_MINUTES = "max_duration_minutes"
         const val EXTRA_VIBRATION = "vibration_enabled"
         const val EXTRA_SOUND_URI = "sound_uri"
+        const val EXTRA_ALARM_KIND = "alarm_kind"
+        const val EXTRA_PHONE_NUMBER = "phone_number"
 
         var isRunning = false
             private set
@@ -88,6 +90,8 @@ class KeepRemindAlarmService : Service() {
     private var currentDoseTime: String = ""
     private var currentSnoozeMinutes: Int = 5
     private var currentMaxDurationMinutes: Int = 10
+    private var currentAlarmKind: String = "medicine"
+    private var currentPhoneNumber: String = ""
 
     override fun onCreate() {
         super.onCreate()
@@ -125,6 +129,8 @@ class KeepRemindAlarmService : Service() {
             currentMaxDurationMinutes = intent.getIntExtra(EXTRA_MAX_DURATION_MINUTES, 10)
             val vibration = intent.getBooleanExtra(EXTRA_VIBRATION, true)
             val soundUri = intent.getStringExtra(EXTRA_SOUND_URI)
+            currentAlarmKind = intent.getStringExtra(EXTRA_ALARM_KIND) ?: "medicine"
+            currentPhoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: ""
 
             acquireWakeLock()
             isRunning = true
@@ -189,6 +195,8 @@ class KeepRemindAlarmService : Service() {
                 putExtra(EXTRA_MEAL_INSTRUCTION, currentMealInstruction)
                 putExtra(EXTRA_DOSE_TIME, currentDoseTime)
                 putExtra(EXTRA_SNOOZE_MINUTES, currentSnoozeMinutes)
+                putExtra(EXTRA_ALARM_KIND, currentAlarmKind)
+                putExtra(EXTRA_PHONE_NUMBER, currentPhoneNumber)
             }
             startActivity(activityIntent)
             Log.d(TAG, "Launched KeepRemindAlarmActivity from Service")
@@ -208,6 +216,8 @@ class KeepRemindAlarmService : Service() {
             putExtra(EXTRA_MEAL_INSTRUCTION, currentMealInstruction)
             putExtra(EXTRA_DOSE_TIME, currentDoseTime)
             putExtra(EXTRA_SNOOZE_MINUTES, currentSnoozeMinutes)
+            putExtra(EXTRA_ALARM_KIND, currentAlarmKind)
+            putExtra(EXTRA_PHONE_NUMBER, currentPhoneNumber)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
@@ -216,17 +226,25 @@ class KeepRemindAlarmService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Notification Action: Mark Taken
-        val takenIntent = Intent(this, KeepRemindAlarmActionReceiver::class.java).apply {
-            action = KeepRemindAlarmActionReceiver.ACTION_TAKEN
+        val isCallAlarm = currentAlarmKind == "call"
+
+        // Notification Action: Primary (Mark Taken for medicine, Call Now for call alerts)
+        val primaryIntent = Intent(this, KeepRemindAlarmActionReceiver::class.java).apply {
+            action = if (isCallAlarm) {
+                KeepRemindAlarmActionReceiver.ACTION_CALL_NOW
+            } else {
+                KeepRemindAlarmActionReceiver.ACTION_TAKEN
+            }
             putExtra(EXTRA_ALARM_ID, currentAlarmId)
             putExtra(EXTRA_MEDICINE_ID, currentMedicineId)
             putExtra(EXTRA_DOSE_TIME, currentDoseTime)
+            putExtra(EXTRA_ALARM_KIND, currentAlarmKind)
+            putExtra(EXTRA_PHONE_NUMBER, currentPhoneNumber)
         }
-        val takenPendingIntent = PendingIntent.getBroadcast(
+        val primaryPendingIntent = PendingIntent.getBroadcast(
             this,
             currentAlarmId + 1000,
-            takenIntent,
+            primaryIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -240,6 +258,8 @@ class KeepRemindAlarmService : Service() {
             putExtra(EXTRA_MEAL_INSTRUCTION, currentMealInstruction)
             putExtra(EXTRA_DOSE_TIME, currentDoseTime)
             putExtra(EXTRA_SNOOZE_MINUTES, currentSnoozeMinutes)
+            putExtra(EXTRA_ALARM_KIND, currentAlarmKind)
+            putExtra(EXTRA_PHONE_NUMBER, currentPhoneNumber)
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(
             this,
@@ -261,9 +281,17 @@ class KeepRemindAlarmService : Service() {
         )
 
         val storage = KeepRemindAlarmStorage(this)
-        val notifTitle = storage.getAlarmString("notifTitle", "⏰ Alarm: {name}")
-            .replace("{name}", currentMedicineName)
-        val notifBody = if (currentDosage.isNotEmpty()) {
+        val notifTitle = if (isCallAlarm) {
+            storage.getAlarmString("callNotifTitle", "📞 Call Alarm: {name}")
+                .replace("{name}", currentMedicineName)
+        } else {
+            storage.getAlarmString("notifTitle", "⏰ Alarm: {name}")
+                .replace("{name}", currentMedicineName)
+        }
+        val notifBody = if (isCallAlarm) {
+            storage.getAlarmString("callNotifText", "{phone} • Tap Call Now to dial")
+                .replace("{phone}", currentPhoneNumber)
+        } else if (currentDosage.isNotEmpty()) {
             storage.getAlarmString("notifText", "{dosage} • {instruction} (Tap to open)")
                 .replace("{dosage}", currentDosage)
                 .replace("{instruction}", currentMealInstruction)
@@ -271,7 +299,11 @@ class KeepRemindAlarmService : Service() {
             storage.getAlarmString("notifTextNoDosage", "{instruction} (Tap to open)")
                 .replace("{instruction}", currentMealInstruction)
         }
-        val actionTakenLabel = storage.getAlarmString("notifActionTaken", "✓ TAKEN")
+        val actionPrimaryLabel = if (isCallAlarm) {
+            storage.getAlarmString("callNotifActionCall", "📞 CALL NOW")
+        } else {
+            storage.getAlarmString("notifActionTaken", "✓ TAKEN")
+        }
         val actionSnoozeLabel = storage.getAlarmString("notifActionSnooze", "⏰ SNOOZE")
         val actionStopLabel = storage.getAlarmString("notifActionStop", "✕ STOP")
 
@@ -280,13 +312,13 @@ class KeepRemindAlarmService : Service() {
             .setContentTitle(notifTitle)
             .setContentText(notifBody)
             .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setCategory(if (isCallAlarm) NotificationCompat.CATEGORY_CALL else NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(fullScreenPendingIntent)
             .setFullScreenIntent(fullScreenPendingIntent, true)
-            .addAction(0, actionTakenLabel, takenPendingIntent)
+            .addAction(0, actionPrimaryLabel, primaryPendingIntent)
             .addAction(0, actionSnoozeLabel, snoozePendingIntent)
             .addAction(0, actionStopLabel, stopPendingIntent)
             .build()

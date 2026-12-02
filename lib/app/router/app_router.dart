@@ -5,7 +5,9 @@ import '../../features/backup_restore/pages/backup_restore_page.dart';
 import '../../features/categories/pages/categories_hub_page.dart';
 import '../../features/doc_alert/pages/doc_alert_page.dart';
 import '../../features/document_vault/pages/vault_page.dart';
-import '../../features/fresh_check/pages/fresh_check_page.dart';
+import '../../features/call_alert/domain/entities/call_reminder_entity.dart';
+import '../../features/call_alert/presentation/add_edit_call_page.dart';
+import '../../features/call_alert/presentation/call_alert_page.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/life_pocket/pages/life_pocket_page.dart';
 import '../../features/search/pages/search_page.dart';
@@ -98,9 +100,25 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
         builder: (context, state) => const LifePocketPage(),
       ),
       GoRoute(
-        path: AppRoutes.freshCheck,
+        path: AppRoutes.callAlert,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) => const FreshCheckPage(),
+        builder: (context, state) => const CallAlertPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.callAdd,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is CallReminderEntity) {
+            return AddEditCallPage(existingCall: extra);
+          } else if (extra is Map<String, dynamic>) {
+            return AddEditCallPage(
+              initialFrequency: extra['frequency'] as CallFrequency?,
+              initialNotePreset: extra['note'] as String?,
+            );
+          }
+          return const AddEditCallPage();
+        },
       ),
       GoRoute(
         path: AppRoutes.docAlert,

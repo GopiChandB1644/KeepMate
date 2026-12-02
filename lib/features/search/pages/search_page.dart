@@ -7,6 +7,10 @@ import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../call_alert/cubit/call_cubit.dart';
+import '../../call_alert/cubit/call_state.dart';
+import '../../call_alert/domain/entities/call_reminder_entity.dart';
+import '../../call_alert/presentation/widgets/call_reminder_card.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
 
@@ -28,8 +32,20 @@ class _SearchPageState extends State<SearchPage> {
     super.dispose();
   }
 
+  CallState? _safeCallState(BuildContext context) {
+    try {
+      return context.watch<CallCubit>().state;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final callState = _safeCallState(context);
+    final allCalls =
+        callState is CallLoaded ? callState.calls : const <CallReminderEntity>[];
+
     return AppScaffold(
       appBar: KeepRemindAppBar(
         title: AppStrings.search.trSafe(),
@@ -40,51 +56,75 @@ class _SearchPageState extends State<SearchPage> {
         builder: (context, state) {
           final query = _searchController.text.trim().toLowerCase();
 
-          final filtered = state.items.where((item) {
-            // 1. Filter by category if selected
-            if (_selectedCategory != null &&
-                item.category != _selectedCategory) {
-              return false;
-            }
+          final filtered = _selectedCategory == ItemCategory.callAlert
+              ? const <dynamic>[]
+              : state.items.where((item) {
+                  // 1. Filter by category if selected
+                  if (_selectedCategory != null &&
+                      item.category != _selectedCategory) {
+                    return false;
+                  }
 
-            // 2. Filter by urgent status if toggled
-            if (_showUrgentOnly &&
-                item.status != ItemStatus.dueToday &&
-                item.status != ItemStatus.upcoming &&
-                item.status != ItemStatus.expired) {
-              return false;
-            }
+                  // 2. Filter by urgent status if toggled
+                  if (_showUrgentOnly &&
+                      item.status != ItemStatus.dueToday &&
+                      item.status != ItemStatus.upcoming &&
+                      item.status != ItemStatus.expired) {
+                    return false;
+                  }
 
-            // 3. Search query matching across title, subcategory, description, provider, doc number, vehicle
-            if (query.isNotEmpty) {
-              final titleMatch = item.title.toLowerCase().contains(query);
-              final descMatch =
-                  item.description?.toLowerCase().contains(query) ?? false;
-              final subMatch = item.subcategory.displayName
-                      .toLowerCase()
-                      .contains(query) ||
-                  item.subcategory.localizedName.toLowerCase().contains(query);
-              final catMatch =
-                  item.category.displayName.toLowerCase().contains(query) ||
-                      item.category.localizedName.toLowerCase().contains(query);
-              final docNumMatch =
-                  item.documentNumber?.toLowerCase().contains(query) ?? false;
-              final providerMatch =
-                  item.providerOrSeller?.toLowerCase().contains(query) ?? false;
-              final vehicleMatch =
-                  item.vehicleNumber?.toLowerCase().contains(query) ?? false;
+                  // 3. Search query matching across title, subcategory, description, provider, doc number, vehicle
+                  if (query.isNotEmpty) {
+                    final titleMatch = item.title.toLowerCase().contains(query);
+                    final descMatch =
+                        item.description?.toLowerCase().contains(query) ??
+                            false;
+                    final subMatch = item.subcategory.displayName
+                            .toLowerCase()
+                            .contains(query) ||
+                        item.subcategory.localizedName
+                            .toLowerCase()
+                            .contains(query);
+                    final catMatch = item.category.displayName
+                            .toLowerCase()
+                            .contains(query) ||
+                        item.category.localizedName
+                            .toLowerCase()
+                            .contains(query);
+                    final docNumMatch =
+                        item.documentNumber?.toLowerCase().contains(query) ??
+                            false;
+                    final providerMatch =
+                        item.providerOrSeller?.toLowerCase().contains(query) ??
+                            false;
+                    final vehicleMatch =
+                        item.vehicleNumber?.toLowerCase().contains(query) ??
+                            false;
 
-              return titleMatch ||
-                  descMatch ||
-                  subMatch ||
-                  catMatch ||
-                  docNumMatch ||
-                  providerMatch ||
-                  vehicleMatch;
-            }
+                    return titleMatch ||
+                        descMatch ||
+                        subMatch ||
+                        catMatch ||
+                        docNumMatch ||
+                        providerMatch ||
+                        vehicleMatch;
+                  }
 
-            return true;
-          }).toList();
+                  return true;
+                }).toList();
+
+          final includeCalls = _selectedCategory == null ||
+              _selectedCategory == ItemCategory.callAlert;
+          final filteredCalls = (!includeCalls || _showUrgentOnly)
+              ? const <CallReminderEntity>[]
+              : allCalls.where((call) {
+                  if (query.isEmpty) return true;
+                  return call.contactName.toLowerCase().contains(query) ||
+                      call.phoneNumber.toLowerCase().contains(query) ||
+                      (call.notes?.toLowerCase().contains(query) ?? false);
+                }).toList();
+
+          final totalCount = filtered.length + filteredCalls.length;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,16 +196,16 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                     const SizedBox(width: 8),
                     _filterChip(
-                      label: AppStrings.freshCheck.trSafe(),
-                      icon: Icons.apple_rounded,
-                      color: AppColors.freshCheckColor,
-                      isSelected: _selectedCategory == ItemCategory.freshCheck,
+                      label: AppStrings.callAlert.trSafe(),
+                      icon: Icons.call_rounded,
+                      color: AppColors.callAlertColor,
+                      isSelected: _selectedCategory == ItemCategory.callAlert,
                       onTap: () {
                         setState(() {
                           _selectedCategory =
-                              _selectedCategory == ItemCategory.freshCheck
+                              _selectedCategory == ItemCategory.callAlert
                                   ? null
-                                  : ItemCategory.freshCheck;
+                                  : ItemCategory.callAlert;
                         });
                       },
                     ),
@@ -206,20 +246,20 @@ class _SearchPageState extends State<SearchPage> {
                 child: Text(
                   query.isEmpty
                       ? (_selectedCategory != null || _showUrgentOnly
-                          ? (filtered.length == 1
+                          ? (totalCount == 1
                               ? AppStrings.filteredItemSingle
-                                  .trSafe({'count': '${filtered.length}'})
+                                  .trSafe({'count': '$totalCount'})
                               : AppStrings.filteredItemsCount
-                                  .trSafe({'count': '${filtered.length}'}))
+                                  .trSafe({'count': '$totalCount'}))
                           : AppStrings.allTrackedItemsCount
-                              .trSafe({'count': '${filtered.length}'}))
-                      : (filtered.length == 1
+                              .trSafe({'count': '$totalCount'}))
+                      : (totalCount == 1
                           ? AppStrings.resultSingleForQuery.trSafe({
-                              'count': '${filtered.length}',
+                              'count': '$totalCount',
                               'query': query,
                             })
                           : AppStrings.resultsForQuery.trSafe({
-                              'count': '${filtered.length}',
+                              'count': '$totalCount',
                               'query': query,
                             })),
                   style: AppText.bodyMedium.copyWith(
@@ -233,7 +273,7 @@ class _SearchPageState extends State<SearchPage> {
 
               // Results List or Empty State
               Expanded(
-                child: filtered.isEmpty
+                child: totalCount == 0
                     ? (query.isNotEmpty
                         ? EmptyStateView(
                             icon: Icons.search_off_rounded,
@@ -265,13 +305,38 @@ class _SearchPageState extends State<SearchPage> {
                           ))
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
-                        itemCount: filtered.length,
+                        itemCount: totalCount,
                         itemBuilder: (context, index) {
-                          final item = filtered[index];
-                          return ItemSummaryCard(
-                            item: item,
-                            onTap: () =>
-                                context.push(AppRoutes.itemDetail, extra: item),
+                          if (index < filtered.length) {
+                            final item = filtered[index];
+                            return ItemSummaryCard(
+                              item: item,
+                              onTap: () => context.push(AppRoutes.itemDetail,
+                                  extra: item),
+                            );
+                          }
+                          final call = filteredCalls[index - filtered.length];
+                          return CallReminderCard(
+                            call: call,
+                            onCallTap: () => triggerDialpadWithFeedback(
+                              context,
+                              () => context
+                                  .read<CallCubit>()
+                                  .openDialpadForCall(call),
+                              call.phoneNumber,
+                            ),
+                            onMarkCalled: () =>
+                                context.read<CallCubit>().markCalled(call.id),
+                            onToggleActive: () => context
+                                .read<CallCubit>()
+                                .toggleActiveStatus(call.id, !call.isActive),
+                            onEdit: () => context.push(
+                              AppRoutes.callAdd,
+                              extra: call,
+                            ),
+                            onDelete: () => context
+                                .read<CallCubit>()
+                                .deleteCallReminder(call.id),
                           );
                         },
                       ),

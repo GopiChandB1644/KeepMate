@@ -139,7 +139,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('LifePocket'), findsNWidgets(2)); // tab + header
-      expect(find.text('FreshCheck'), findsOneWidget);
+      expect(find.text('CallAlert'), findsOneWidget);
       expect(find.text('DocAlert'), findsOneWidget);
       expect(find.text('MedicineCare'), findsOneWidget);
     });
@@ -159,10 +159,10 @@ void main() {
       expect(
           find.text('MEDICINE SCHEDULES & FAMILY REMINDERS'), findsOneWidget);
 
-      // 4 Feature Cards for MedicineCare
+      // 4 Feature Cards for MedicineCare + FAB
       expect(find.text("Today's Doses"), findsOneWidget);
       expect(find.text('Next & pending pills'), findsOneWidget);
-      expect(find.text('Add Medicine'), findsOneWidget);
+      expect(find.text('Add Medicine'), findsNWidgets(2)); // 2x2 card + FAB
       expect(find.text('Prescription & timings'), findsOneWidget);
       expect(find.text('Dose History'), findsOneWidget);
       expect(find.text('Adherence logs'), findsOneWidget);
@@ -174,8 +174,9 @@ void main() {
       expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Unconfirmed'), findsOneWidget);
 
-      // Dynamic FAB updates to '+ Add Medicine'
-      expect(find.text('Add Medicine'), findsOneWidget);
+      // Dynamic FAB updates to 'Add Medicine'
+      expect(find.widgetWithText(FloatingActionButton, 'Add Medicine'),
+          findsOneWidget);
     });
 
     testWidgets(
