@@ -15,6 +15,7 @@ import '../cubit/medicine_cubit.dart';
 import '../cubit/medicine_state.dart';
 import '../domain/entities/dose_log_entity.dart';
 import '../domain/entities/medicine_entity.dart';
+import 'medicine_detail_page.dart';
 
 class TodaySchedulePage extends StatefulWidget {
   const TodaySchedulePage({super.key});
@@ -537,15 +538,25 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
   Widget _buildPrescriptionCard(BuildContext context, MedicineEntity med) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.surfaceColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: context.cardBorderColor),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.push(
+            AppRoutes.medicineDetail,
+            extra: MedicineDetailArgs(medicine: med),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -718,52 +729,57 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Divider(
-            height: 1,
-            color: context.cardBorderColor.withValues(alpha: 0.6),
-          ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.dangerRed,
-                  ),
-                  onPressed: () => _confirmDeleteMedicine(context, med),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 17),
-                  label: Text(AppStrings.delete.trSafe()),
-                ),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: BorderSide(
-                      color: AppColors.primary.withValues(alpha: 0.4),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  ),
-                  onPressed: () =>
-                      context.push(AppRoutes.medicineAdd, extra: med),
-                  icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: Text(
-                    AppStrings.editSchedule.trSafe(),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 13),
-                  ),
-                ),
-              ],
+          if (med.isActive) ...[
+            const SizedBox(height: 14),
+            Divider(
+              height: 1,
+              color: context.cardBorderColor.withValues(alpha: 0.6),
             ),
-          ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.dangerRed,
+                    ),
+                    onPressed: () => _confirmDeleteMedicine(context, med),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                    label: Text(AppStrings.delete.trSafe()),
+                  ),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: BorderSide(
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                    ),
+                    onPressed: () =>
+                        context.push(AppRoutes.medicineAdd, extra: med),
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: Text(
+                      AppStrings.editSchedule.trSafe(),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
+      ),
+          ),
+        ),
       ),
     );
   }
@@ -772,7 +788,6 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
     final cubit = context.read<MedicineCubit>();
 
     return Container(
-      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: context.surfaceColor,
         borderRadius: BorderRadius.circular(18),
@@ -781,9 +796,20 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
           width: 1.5,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => context.push(
+            AppRoutes.medicineDetail,
+            extra: MedicineDetailArgs(medicine: dose.medicine, dose: dose),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           Row(
             children: [
               Expanded(
@@ -939,6 +965,9 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
           ),
         ],
       ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -997,15 +1026,25 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: context.surfaceColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: context.cardBorderColor),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.push(
+            AppRoutes.medicineDetail,
+            extra: MedicineDetailArgs(medicine: dose.medicine, dose: dose),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           Row(
             children: [
               Container(
@@ -1172,6 +1211,9 @@ class _TodaySchedulePageState extends State<TodaySchedulePage> {
             ),
           ],
         ],
+      ),
+          ),
+        ),
       ),
     );
   }

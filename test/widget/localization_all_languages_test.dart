@@ -26,6 +26,7 @@ import 'package:keepremind/features/backup_restore/cubit/backup_cubit.dart';
 import 'package:keepremind/features/backup_restore/pages/backup_restore_page.dart';
 import 'package:keepremind/features/categories/pages/categories_hub_page.dart';
 import 'package:keepremind/features/doc_alert/pages/doc_alert_page.dart';
+import 'package:keepremind/features/doc_alert/pages/doc_detail_page.dart';
 import 'package:keepremind/features/document_vault/cubit/vault_cubit.dart';
 import 'package:keepremind/features/document_vault/pages/vault_page.dart';
 import 'package:keepremind/features/call_alert/cubit/call_cubit.dart';
@@ -34,6 +35,7 @@ import 'package:keepremind/features/call_alert/domain/entities/call_reminder_ent
     as call_domain;
 import 'package:keepremind/features/call_alert/presentation/add_edit_call_page.dart';
 import 'package:keepremind/features/call_alert/presentation/call_alert_page.dart';
+import 'package:keepremind/features/call_alert/presentation/call_detail_page.dart';
 import 'package:keepremind/features/call_alert/services/call_notification_service.dart';
 import 'package:keepremind/features/home/pages/home_page.dart';
 import 'package:keepremind/features/life_pocket/pages/life_pocket_page.dart';
@@ -44,11 +46,13 @@ import 'package:keepremind/features/medicine_care/domain/entities/medicine_entit
 import 'package:keepremind/features/medicine_care/domain/repositories/medicine_repository.dart';
 import 'package:keepremind/features/medicine_care/presentation/add_edit_medicine_page.dart';
 import 'package:keepremind/features/medicine_care/presentation/caregiver_contacts_page.dart';
+import 'package:keepremind/features/medicine_care/presentation/medicine_detail_page.dart';
 import 'package:keepremind/features/medicine_care/presentation/medicine_history_page.dart';
 import 'package:keepremind/features/medicine_care/presentation/today_schedule_page.dart';
 import 'package:keepremind/features/medicine_care/services/medicine_voice_service.dart';
 import 'package:keepremind/features/search/pages/search_page.dart';
 import 'package:keepremind/features/settings/cubit/settings_cubit.dart';
+import 'package:keepremind/features/settings/pages/faq_page.dart';
 import 'package:keepremind/features/settings/pages/language_page.dart';
 import 'package:keepremind/features/settings/pages/settings_page.dart';
 import 'package:keepremind/features/tracked_items/cubit/items_cubit.dart';
@@ -716,7 +720,7 @@ void main() {
           const LifePocketPage(),
         );
 
-        // 6. CallAlertPage & AddEditCallPage
+        // 6. CallAlertPage, CallDetailPage & AddEditCallPage
         await pumpAndAssertNoErrors(
           tester,
           locale,
@@ -726,16 +730,28 @@ void main() {
         await pumpAndAssertNoErrors(
           tester,
           locale,
+          'CallDetailPage',
+          CallDetailPage(call: sampleCall),
+        );
+        await pumpAndAssertNoErrors(
+          tester,
+          locale,
           'AddEditCallPage',
           AddEditCallPage(existingCall: sampleCall),
         );
 
-        // 7. DocAlertPage
+        // 7. DocAlertPage & DocDetailPage
         await pumpAndAssertNoErrors(
           tester,
           locale,
           'DocAlertPage',
           const DocAlertPage(),
+        );
+        await pumpAndAssertNoErrors(
+          tester,
+          locale,
+          'DocDetailPage',
+          DocDetailPage(item: sampleItems[2]),
         );
 
         // 8. BackupRestorePage
@@ -805,12 +821,21 @@ void main() {
           },
         );
 
-        // 13. MedicineHistoryPage
+        // 13. MedicineHistoryPage & MedicineDetailPage
         await pumpAndAssertNoErrors(
           tester,
           locale,
           'MedicineHistoryPage',
           MedicineHistoryPage(historyFuture: Future.value(sampleHistory)),
+        );
+        await pumpAndAssertNoErrors(
+          tester,
+          locale,
+          'MedicineDetailPage',
+          MedicineDetailPage(
+            medicine: sampleMedicine,
+            dose: sampleHistory.first,
+          ),
         );
 
         // 14. CaregiverContactsPage (+ Add dialog)
@@ -821,6 +846,32 @@ void main() {
           const CaregiverContactsPage(),
           afterPump: (t) async {
             await t.tap(find.byIcon(Icons.person_add_rounded));
+          },
+        );
+
+        // 15. FaqPage (scroll all categories & expand an FAQ item)
+        await pumpAndAssertNoErrors(
+          tester,
+          locale,
+          'FaqPage',
+          const FaqPage(),
+          afterPump: (t) async {
+            expect(find.text(expected(AppStrings.faqHeroTitle)), findsOneWidget);
+            expect(find.text(expected(AppStrings.lifePocket)), findsOneWidget);
+            await t.scrollUntilVisible(
+              find.text(expected(AppStrings.callAlert)),
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+            expect(find.text(expected(AppStrings.callAlert)), findsOneWidget);
+            await t.scrollUntilVisible(
+              find.byKey(const Key('faq_question_1')),
+              250,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await t.ensureVisible(find.byKey(const Key('faq_question_1')));
+            await t.pumpAndSettle();
+            await t.tap(find.byKey(const Key('faq_question_1')));
           },
         );
       });

@@ -4,13 +4,16 @@ import '../../core/enums/item_enums.dart';
 import '../../features/backup_restore/pages/backup_restore_page.dart';
 import '../../features/categories/pages/categories_hub_page.dart';
 import '../../features/doc_alert/pages/doc_alert_page.dart';
+import '../../features/doc_alert/pages/doc_detail_page.dart';
 import '../../features/document_vault/pages/vault_page.dart';
 import '../../features/call_alert/domain/entities/call_reminder_entity.dart';
 import '../../features/call_alert/presentation/add_edit_call_page.dart';
 import '../../features/call_alert/presentation/call_alert_page.dart';
+import '../../features/call_alert/presentation/call_detail_page.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/life_pocket/pages/life_pocket_page.dart';
 import '../../features/search/pages/search_page.dart';
+import '../../features/settings/pages/faq_page.dart';
 import '../../features/settings/pages/language_page.dart';
 import '../../features/settings/pages/settings_page.dart';
 import '../../features/splash/pages/splash_page.dart';
@@ -19,6 +22,7 @@ import '../../features/tracked_items/pages/add_edit_item_page.dart';
 import '../../features/tracked_items/pages/item_detail_page.dart';
 import '../../features/tracked_items/pages/renewal_flow_page.dart';
 import '../../features/medicine_care/presentation/add_edit_medicine_page.dart';
+import '../../features/medicine_care/presentation/medicine_detail_page.dart';
 import '../../features/medicine_care/presentation/today_schedule_page.dart';
 import '../../features/medicine_care/presentation/medicine_history_page.dart';
 import '../../features/medicine_care/presentation/caregiver_contacts_page.dart';
@@ -105,6 +109,14 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
         builder: (context, state) => const CallAlertPage(),
       ),
       GoRoute(
+        path: AppRoutes.callDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final call = state.extra as CallReminderEntity;
+          return CallDetailPage(call: call);
+        },
+      ),
+      GoRoute(
         path: AppRoutes.callAdd,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
@@ -126,6 +138,14 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
         builder: (context, state) => const DocAlertPage(),
       ),
       GoRoute(
+        path: AppRoutes.docDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final item = state.extra as TrackedItemEntity;
+          return DocDetailPage(item: item);
+        },
+      ),
+      GoRoute(
         path: AppRoutes.backupRestore,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const BackupRestorePage(),
@@ -134,6 +154,11 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
         path: AppRoutes.language,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const LanguagePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.faq,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const FaqPage(),
       ),
       GoRoute(
         path: AppRoutes.search,
@@ -155,6 +180,7 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
               initialTitle: extra['title'] as String?,
               initialStorageLocation:
                   extra['storageLocation'] as StorageLocation?,
+              initialNoExpiry: extra['noExpiry'] as bool? ?? false,
             );
           }
           return const AddEditItemPage();
@@ -165,7 +191,9 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final item = state.extra as TrackedItemEntity;
-          return ItemDetailPage(item: item);
+          return item.category == ItemCategory.docAlert
+              ? DocDetailPage(item: item)
+              : ItemDetailPage(item: item);
         },
       ),
       GoRoute(
@@ -184,6 +212,21 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
           return AddEditMedicinePage(
             existingMedicine: extra is MedicineEntity ? extra : null,
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.medicineDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is MedicineDetailArgs) {
+            return MedicineDetailPage(
+              medicine: extra.medicine,
+              dose: extra.dose,
+            );
+          }
+          final med = extra as MedicineEntity;
+          return MedicineDetailPage(medicine: med);
         },
       ),
       GoRoute(

@@ -2,10 +2,12 @@ import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/design_system/app_colors.dart';
 import '../../core/enums/item_enums.dart';
 import '../../core/localization/app_strings.dart';
+import '../../features/settings/cubit/settings_cubit.dart';
 
 class MainShell extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -245,10 +247,17 @@ class _MainShellState extends State<MainShell> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => widget.navigationShell.goBranch(
-            index,
-            initialLocation: index == widget.navigationShell.currentIndex,
-          ),
+          onTap: () {
+            if (index == 2) {
+              try {
+                context.read<SettingsCubit>().refreshStorageStats();
+              } catch (_) {}
+            }
+            widget.navigationShell.goBranch(
+              index,
+              initialLocation: index == widget.navigationShell.currentIndex,
+            );
+          },
           borderRadius: BorderRadius.circular(999),
           splashColor: AppColors.primary.withValues(alpha: 0.14),
           child: Center(

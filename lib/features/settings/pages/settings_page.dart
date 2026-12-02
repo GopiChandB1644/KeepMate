@@ -599,6 +599,46 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
 
+              const SizedBox(height: 20),
+
+              // 6. Help & FAQ Section
+              Text(
+                AppStrings.helpAndFaqSection.trSafe(),
+                style: AppText.h3.copyWith(fontSize: 16),
+              ),
+              const SizedBox(height: 8),
+              Material(
+                color: context.surfaceColor,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: context.cardBorderColor),
+                  ),
+                  child: ListTile(
+                    key: const Key('settings_faq_tile'),
+                    leading: const Icon(
+                      Icons.help_outline_rounded,
+                      color: AppColors.primary,
+                    ),
+                    title: Text(
+                      AppStrings.faqTitle.trSafe(),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      AppStrings.faqSubtitle.trSafe(),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push(AppRoutes.faq),
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 40),
             ],
           );

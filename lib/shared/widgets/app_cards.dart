@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/design_system/app_colors.dart';
 import '../../core/design_system/app_text.dart';
 import '../../core/enums/item_enums.dart';
+import '../../core/localization/app_strings.dart';
 import '../../features/tracked_items/domain/entities/tracked_item_entity.dart';
 import 'status_chip.dart';
 
@@ -10,6 +11,8 @@ class ItemSummaryCard extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onQuickAction;
   final String? quickActionLabel;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   const ItemSummaryCard({
     super.key,
@@ -17,6 +20,8 @@ class ItemSummaryCard extends StatefulWidget {
     required this.onTap,
     this.onQuickAction,
     this.quickActionLabel,
+    this.onEdit,
+    this.onDelete,
   });
 
   @override
@@ -147,9 +152,59 @@ class _ItemSummaryCardState extends State<ItemSummaryCard> {
                       ),
                       const SizedBox(width: 8),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 150),
+                        constraints: const BoxConstraints(maxWidth: 132),
                         child: StatusChip(status: item.status),
                       ),
+                      if (widget.onEdit != null || widget.onDelete != null)
+                        PopupMenuButton<String>(
+                          icon: Icon(
+                            Icons.more_vert_rounded,
+                            size: 20,
+                            color: context.textSecondaryColor,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 28,
+                            minHeight: 28,
+                          ),
+                          tooltip: AppStrings.options.trSafe(),
+                          onSelected: (val) {
+                            if (val == 'edit') {
+                              widget.onEdit?.call();
+                            } else if (val == 'delete') {
+                              widget.onDelete?.call();
+                            }
+                          },
+                          itemBuilder: (ctx) => [
+                            if (widget.onEdit != null)
+                              PopupMenuItem(
+                                value: 'edit',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.edit_outlined, size: 18),
+                                    const SizedBox(width: 8),
+                                    Text(AppStrings.edit.trSafe()),
+                                  ],
+                                ),
+                              ),
+                            if (widget.onDelete != null)
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.delete_outline_rounded,
+                                        size: 18, color: AppColors.dangerRed),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      AppStrings.delete.trSafe(),
+                                      style: const TextStyle(
+                                          color: AppColors.dangerRed),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -179,7 +234,12 @@ class _ItemSummaryCardState extends State<ItemSummaryCard> {
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                item.relativeTimeLabel,
+                                item.targetDate != null
+                                    ? item.relativeTimeLabel
+                                    : (item.subcategory ==
+                                            ItemSubcategory.document
+                                        ? AppStrings.noExpiryLifetime.trSafe()
+                                        : item.relativeTimeLabel),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -193,7 +253,8 @@ class _ItemSummaryCardState extends State<ItemSummaryCard> {
                             ),
                           ],
                         ),
-                        if (widget.onQuickAction != null &&
+                        if (!item.isTerminalStatus &&
+                            widget.onQuickAction != null &&
                             widget.quickActionLabel != null)
                           TextButton.icon(
                             onPressed: widget.onQuickAction,

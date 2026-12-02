@@ -180,6 +180,10 @@ class _CallAlertPageState extends State<CallAlertPage> {
                           final call = filtered[index];
                           return CallReminderCard(
                             call: call,
+                            onTap: () => context.push(
+                              AppRoutes.callDetail,
+                              extra: call,
+                            ),
                             onCallTap: () => triggerDialpadWithFeedback(
                               context,
                               () => context

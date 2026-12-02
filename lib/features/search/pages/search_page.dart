@@ -6,6 +6,7 @@ import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../shared/widgets/detail_components.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../call_alert/cubit/call_cubit.dart';
 import '../../call_alert/cubit/call_state.dart';
@@ -311,13 +312,22 @@ class _SearchPageState extends State<SearchPage> {
                             final item = filtered[index];
                             return ItemSummaryCard(
                               item: item,
-                              onTap: () => context.push(AppRoutes.itemDetail,
+                              onTap: () => context.push(
+                                  AppRoutes.detailForItem(item),
                                   extra: item),
+                              onEdit: () =>
+                                  context.push(AppRoutes.addItem, extra: item),
+                              onDelete: () =>
+                                  confirmDeleteTrackedItem(context, item),
                             );
                           }
                           final call = filteredCalls[index - filtered.length];
                           return CallReminderCard(
                             call: call,
+                            onTap: () => context.push(
+                              AppRoutes.callDetail,
+                              extra: call,
+                            ),
                             onCallTap: () => triggerDialpadWithFeedback(
                               context,
                               () => context

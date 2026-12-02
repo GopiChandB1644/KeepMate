@@ -57,6 +57,15 @@ class TrackedItemEntity {
     return AppDateUtils.deriveStatus(targetDate: targetDate);
   }
 
+  /// Whether the item is in a final/completed state where no action buttons should appear.
+  bool get isTerminalStatus {
+    final s = status;
+    return s == ItemStatus.completed ||
+        s == ItemStatus.consumed ||
+        s == ItemStatus.discarded ||
+        s == ItemStatus.archived;
+  }
+
   int? get daysRemaining {
     final t = targetDate;
     if (t == null) return null;

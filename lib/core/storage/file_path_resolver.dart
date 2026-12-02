@@ -7,19 +7,18 @@ class FilePathResolver {
   static Directory? _appDocDir;
 
   static Future<Directory> get baseDirectory async {
-    if (_appDocDir != null) return _appDocDir!;
-    _appDocDir = await getApplicationDocumentsDirectory();
+    _appDocDir ??= await getApplicationDocumentsDirectory();
     final oldDir = Directory(p.join(_appDocDir!.path, 'KeepMate'));
     final newDir = Directory(p.join(_appDocDir!.path, 'KeepRemind'));
-    if (await oldDir.exists() && !await newDir.exists()) {
+    if (oldDir.existsSync() && !newDir.existsSync()) {
       try {
-        await oldDir.rename(newDir.path);
+        oldDir.renameSync(newDir.path);
       } catch (_) {
         return oldDir;
       }
     }
-    if (!await newDir.exists()) {
-      await newDir.create(recursive: true);
+    if (!newDir.existsSync()) {
+      newDir.createSync(recursive: true);
     }
     return newDir;
   }
@@ -27,8 +26,8 @@ class FilePathResolver {
   static Future<Directory> get documentsDirectory async {
     final base = await baseDirectory;
     final docDir = Directory(p.join(base.path, AppConstants.documentsDirName));
-    if (!await docDir.exists()) {
-      await docDir.create(recursive: true);
+    if (!docDir.existsSync()) {
+      docDir.createSync(recursive: true);
     }
     return docDir;
   }

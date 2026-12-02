@@ -8,6 +8,7 @@ import '../../domain/entities/call_reminder_entity.dart';
 
 class CallReminderCard extends StatelessWidget {
   final CallReminderEntity call;
+  final VoidCallback onTap;
   final VoidCallback onCallTap;
   final VoidCallback onMarkCalled;
   final VoidCallback onToggleActive;
@@ -17,6 +18,7 @@ class CallReminderCard extends StatelessWidget {
   const CallReminderCard({
     super.key,
     required this.call,
+    required this.onTap,
     required this.onCallTap,
     required this.onMarkCalled,
     required this.onToggleActive,
@@ -67,7 +69,7 @@ class CallReminderCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: onEdit,
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -269,32 +271,32 @@ class CallReminderCard extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: onCallTap,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.callAlertColor,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(0, 44),
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+              if (!call.isCompleted) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: onCallTap,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.callAlertColor,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(Icons.call_rounded, size: 18),
+                        label: Text(
+                          AppStrings.callNow.trSafe(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
-                      icon: const Icon(Icons.call_rounded, size: 18),
-                      label: Text(
-                        AppStrings.callNow.trSafe(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
                     ),
-                  ),
-                  if (!call.isCompleted) ...[
                     const SizedBox(width: 8),
                     Flexible(
                       child: OutlinedButton.icon(
@@ -321,8 +323,8 @@ class CallReminderCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                ],
-              ),
+                ),
+              ],
             ],
           ),
         ),

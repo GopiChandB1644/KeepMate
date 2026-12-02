@@ -6,6 +6,7 @@ import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../shared/widgets/detail_components.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -187,16 +188,21 @@ class _LifePocketPageState extends State<LifePocketPage> {
                           final item = displayed[index];
                           return ItemSummaryCard(
                             item: item,
-                            onTap: () =>
-                                context.push(AppRoutes.itemDetail, extra: item),
+                            onTap: () => context.push(
+                                AppRoutes.detailForItem(item),
+                                extra: item),
+                            onEdit: () =>
+                                context.push(AppRoutes.addItem, extra: item),
+                            onDelete: () =>
+                                confirmDeleteTrackedItem(context, item),
                             quickActionLabel:
                                 item.subcategory == ItemSubcategory.bill &&
-                                        item.status != ItemStatus.completed
+                                        !item.isTerminalStatus
                                     ? AppStrings.markPaid.trSafe()
                                     : null,
                             onQuickAction: item.subcategory ==
                                         ItemSubcategory.bill &&
-                                    item.status != ItemStatus.completed
+                                    !item.isTerminalStatus
                                 ? () =>
                                     context.read<ItemsCubit>().markPaid(item.id)
                                 : null,

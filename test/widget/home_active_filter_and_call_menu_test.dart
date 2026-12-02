@@ -185,6 +185,7 @@ void main() {
                 CallReminderCard(
                   key: const ValueKey('ot_card'),
                   call: oneTimeCall,
+                  onTap: () {},
                   onCallTap: () {},
                   onMarkCalled: () {},
                   onToggleActive: () {},
@@ -194,6 +195,7 @@ void main() {
                 CallReminderCard(
                   key: const ValueKey('daily_card'),
                   call: dailyCall,
+                  onTap: () {},
                   onCallTap: () {},
                   onMarkCalled: () {},
                   onToggleActive: () {},

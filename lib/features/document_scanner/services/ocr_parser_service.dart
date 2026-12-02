@@ -19,6 +19,7 @@ class ParsedOcrResult {
   final DateTime? expiryDate;
   final double? amount;
   final ItemSubcategory? detectedSubcategory;
+  final bool noExpiryDocument;
   final double confidence; // 0.0 to 1.0
   final List<String> detectedFields;
 
@@ -32,6 +33,7 @@ class ParsedOcrResult {
     this.expiryDate,
     this.amount,
     this.detectedSubcategory,
+    this.noExpiryDocument = false,
     this.confidence = 0.8,
     this.detectedFields = const [],
   });
@@ -523,6 +525,7 @@ class OcrParserService {
     DateTime? detectedExpiry;
     double? detectedAmount;
     ItemSubcategory? detectedSubcategory;
+    bool noExpiryDocument = false;
 
     final lowerFullText = text.toLowerCase();
 
@@ -636,10 +639,12 @@ class OcrParserService {
       detectedProvider ??= 'Passport Seva';
     } else if (isPanCard) {
       detectedSubcategory = ItemSubcategory.document;
+      noExpiryDocument = true;
       detectedTitle = AppStrings.ocrPanCardTitle.trSafe();
       detectedProvider ??= AppStrings.ocrIncomeTaxDept.trSafe();
     } else if (isAadhaar) {
       detectedSubcategory = ItemSubcategory.document;
+      noExpiryDocument = true;
       detectedTitle = AppStrings.ocrAadhaarCardTitle.trSafe();
       detectedProvider ??= 'UIDAI';
     } else if (lowerFullText.contains('electricity') ||
@@ -937,110 +942,89 @@ class OcrParserService {
       }
     }
 
-    // 4. Detect Dates with contextual expiry / due date prioritization and 2-digit year expansion
-    for (var i = 0; i < lines.length; i++) {
-      final line = lines[i];
-      final lineLower = line.toLowerCase();
-
-      final isDobKeyword = lineLower.contains('dob') ||
-          lineLower.contains('date of birth') ||
-          lineLower.contains('birth date') ||
-          lineLower.contains('d.o.b');
-
-      final isExpiryKeyword = lineLower.contains('fitness') ||
-          lineLower.contains('regn upto') ||
-          lineLower.contains('reg. upto') ||
-          lineLower.contains('reg upto') ||
-          lineLower.contains('tax upto') ||
-          lineLower.contains('valid upto') ||
-          lineLower.contains('valid till') ||
-          lineLower.contains('valid to') ||
-          lineLower.contains('valid until') ||
-          lineLower.contains('validity') ||
-          lineLower.contains('expiry') ||
-          lineLower.contains('due') ||
-          lineLower.contains('exp') ||
-          lineLower.contains('disconnection') ||
-          lineLower.contains('pay by') ||
-          lineLower.contains('best before') ||
-          lineLower.contains('use by');
-
-      final isStartKeyword = !isDobKeyword &&
-          (lineLower.contains('regn date') ||
-              lineLower.contains('date of regn') ||
-              lineLower.contains('reg. date') ||
-              lineLower.contains('reg date') ||
-              lineLower.contains('date of registration') ||
-              lineLower.contains('registration date') ||
-              lineLower.contains('issue date') ||
-              lineLower.contains('date of issue') ||
-              lineLower.contains('doi') ||
-              lineLower.contains('issued on') ||
-              lineLower.contains('issue') ||
-              lineLower.contains('start') ||
-              lineLower.contains('from') ||
-              lineLower.contains('bill date') ||
-              lineLower.contains('mfg') ||
-              lineLower.contains('invoice date') ||
-              lineLower.contains('purchase date'));
-
-      // Look for text-month, numeric, and month-year dates
-      final match = _textMonthDateRegex.firstMatch(line) ??
-          _numericDateRegex.firstMatch(line) ??
-          _monthYearDateRegex.firstMatch(line);
-
-      DateTime? parsedDate;
-      if (match != null) {
-        parsedDate = _parseAnyDate(match.group(1)!);
-      } else if (i + 1 < lines.length) {
-        // Check adjacent line if current line has date label
-        if (isExpiryKeyword ||
-            isStartKeyword ||
-            isDobKeyword ||
-            lineLower.contains('due date') ||
-            lineLower.contains('expiry') ||
-            lineLower.contains('valid till') ||
-            lineLower.contains('validity') ||
-            lineLower.contains('bill date') ||
-            lineLower.contains('invoice date') ||
-            lineLower.contains('fitness') ||
-            lineLower.contains('upto') ||
-            lineLower.contains('regn')) {
-          final nextMatch = _numericDateRegex.firstMatch(lines[i + 1]) ??
-              _textMonthDateRegex.firstMatch(lines[i + 1]) ??
-              _monthYearDateRegex.firstMatch(lines[i + 1]);
-          if (nextMatch != null) {
-            parsedDate = _parseAnyDate(nextMatch.group(1)!);
-          }
+    // 4. Detect Dates with per-date segment & multi-column table classification
+    void recordParsedDate({
+      required DateTime parsedDate,
+      required _DateKind kind,
+      bool allowUnlabeledFutureAsExpiry = true,
+    }) {
+      final formattedDate = DateFormat('dd/MM/yyyy').format(parsedDate);
+      if (kind == _DateKind.dob) {
+        detected.add(AppStrings.ocrDobField.trSafe({'date': formattedDate}));
+        return;
+      }
+      if (kind == _DateKind.expiry) {
+        if (detectedExpiry == null) {
+          detectedExpiry = parsedDate;
+          detected.add(
+              AppStrings.ocrDueExpiryField.trSafe({'date': formattedDate}));
         }
+        return;
+      }
+      if (kind == _DateKind.start) {
+        if (detectedStart == null) {
+          detectedStart = parsedDate;
+          detected.add(
+              AppStrings.ocrBillStartField.trSafe({'date': formattedDate}));
+        }
+        return;
       }
 
-      if (parsedDate != null) {
-        final formattedDate = DateFormat('dd/MM/yyyy').format(parsedDate);
-        if (isDobKeyword) {
-          // Record DOB without misinterpreting as start or expiry date
-          detected.add(AppStrings.ocrDobField.trSafe({'date': formattedDate}));
-          continue;
-        }
+      // Unlabeled fallback: future dates default to target/expiry except on permanent IDs
+      if (allowUnlabeledFutureAsExpiry &&
+          !noExpiryDocument &&
+          detectedExpiry == null &&
+          parsedDate.isAfter(DateTime.now())) {
+        detectedExpiry = parsedDate;
+        detected
+            .add(AppStrings.ocrTargetDateField.trSafe({'date': formattedDate}));
+      } else if (detectedStart == null) {
+        detectedStart = parsedDate;
+        detected.add(AppStrings.ocrDateField.trSafe({'date': formattedDate}));
+      }
+    }
 
-        if (isExpiryKeyword && detectedExpiry == null) {
-          detectedExpiry = parsedDate;
-          detected
-              .add(AppStrings.ocrDueExpiryField.trSafe({'date': formattedDate}));
-        } else if (isStartKeyword && detectedStart == null) {
-          detectedStart = parsedDate;
-          detected
-              .add(AppStrings.ocrBillStartField.trSafe({'date': formattedDate}));
-        } else if (detectedExpiry == null) {
-          // If future date, prioritize as due/expiry date
-          if (parsedDate.isAfter(DateTime.now())) {
-            detectedExpiry = parsedDate;
-            detected.add(
-                AppStrings.ocrTargetDateField.trSafe({'date': formattedDate}));
-          } else if (detectedStart == null) {
-            detectedStart = parsedDate;
-            detected
-                .add(AppStrings.ocrDateField.trSafe({'date': formattedDate}));
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i];
+      final lineMatches = _extractLineDateMatches(line);
+
+      if (lineMatches.isNotEmpty) {
+        if (lineMatches.length == 1) {
+          final kind = _classifyDateKind(line);
+          recordParsedDate(parsedDate: lineMatches.first.date, kind: kind);
+        } else {
+          // Multiple dates on the same row (e.g. DL PDF columns merged onto 1 line):
+          // pair each date with the label segment immediately preceding it.
+          for (var idx = 0; idx < lineMatches.length; idx++) {
+            final current = lineMatches[idx];
+            final prevEnd = idx == 0 ? 0 : lineMatches[idx - 1].end;
+            final labelSlice = line.substring(prevEnd, current.start);
+            var kind = _classifyDateKind(labelSlice);
+            if (kind == _DateKind.unknown && idx == 0) {
+              // If first date precedes any trailing label, inspect full line cautiously
+              kind = _DateKind.unknown;
+            }
+            recordParsedDate(
+              parsedDate: current.date,
+              kind: kind,
+              allowUnlabeledFutureAsExpiry: kind == _DateKind.unknown &&
+                  !_hasKeywordConflict(line),
+            );
+          }
+        }
+      } else if (i + 1 < lines.length) {
+        // Label-only header row above a value row (including multi-column tables)
+        final orderedKinds = _extractOrderedLabelKinds(line);
+        if (orderedKinds.isNotEmpty) {
+          final nextMatches = _extractLineDateMatches(lines[i + 1]);
+          if (nextMatches.isNotEmpty) {
+            for (var idx = 0; idx < nextMatches.length; idx++) {
+              final kind = idx < orderedKinds.length
+                  ? orderedKinds[idx]
+                  : orderedKinds.last;
+              recordParsedDate(parsedDate: nextMatches[idx].date, kind: kind);
+            }
+            i++; // Next row consumed as part of this table pair
           }
         }
       }
@@ -1104,9 +1088,159 @@ class OcrParserService {
       expiryDate: detectedExpiry,
       amount: detectedAmount,
       detectedSubcategory: detectedSubcategory,
+      noExpiryDocument: noExpiryDocument,
       confidence: confidence,
       detectedFields: detected,
     );
+  }
+
+  static final RegExp _orderedLabelPattern = RegExp(
+    r'(date\s+of\s+birth|birth\s+date|year\s+of\s+birth|d\.o\.b|\bdob\b|\byob\b|'
+    r'valid\s+from|date\s+of\s+issue|issue\s+date|issued\s+(?:on|date)|first\s+issue|\bdoi\b|'
+    r'date\s+of\s+commencement|commencement|regn\.?\s+date|date\s+of\s+reg(?:n|istration)?|'
+    r'registration\s+date|bill\s+date|invoice\s+date|purchase\s+date|download\s+date|generated\s+on|\bmfg\b|'
+    r'fitness(?:\s+valid)?\s+upto|fitness|regn\.?\s+upto|reg\.?\s+upto|tax\s+(?:valid\s+)?upto|'
+    r'valid\s+(?:upto|till|to|until)|validity(?:\s*\([^)]*\))?|expiry(?:\s+date)?|due\s+date|disconnection(?:\s+date)?|pay\s+by|best\s+before|use\s+by|\bexp\b)',
+    caseSensitive: false,
+  );
+
+  static _DateKind _classifyDateKind(String segment) {
+    final s = segment.toLowerCase();
+    final isDob = s.contains('dob') ||
+        s.contains('date of birth') ||
+        s.contains('birth date') ||
+        s.contains('year of birth') ||
+        RegExp(r'\byob\b').hasMatch(s) ||
+        s.contains('d.o.b');
+    if (isDob) return _DateKind.dob;
+
+    // Check explicit start phrases first ("valid from", "issue date", "commencement", etc.)
+    final isExplicitStart = s.contains('valid from') ||
+        s.contains('regn date') ||
+        s.contains('date of regn') ||
+        s.contains('reg. date') ||
+        s.contains('reg date') ||
+        s.contains('date of registration') ||
+        s.contains('registration date') ||
+        s.contains('issue date') ||
+        s.contains('date of issue') ||
+        s.contains('issued on') ||
+        s.contains('issued date') ||
+        s.contains('first issue') ||
+        RegExp(r'\bdoi\b').hasMatch(s) ||
+        s.contains('commencement') ||
+        s.contains('bill date') ||
+        s.contains('invoice date') ||
+        s.contains('purchase date') ||
+        s.contains('download date') ||
+        s.contains('generated on') ||
+        s.contains('mfg');
+
+    final isExpiry = s.contains('fitness') ||
+        s.contains('regn upto') ||
+        s.contains('reg. upto') ||
+        s.contains('reg upto') ||
+        s.contains('tax upto') ||
+        s.contains('valid upto') ||
+        s.contains('valid till') ||
+        s.contains('valid to') ||
+        s.contains('valid until') ||
+        s.contains('validity') ||
+        s.contains('expiry') ||
+        s.contains('expires') ||
+        s.contains('due') ||
+        RegExp(r'\bexp\b').hasMatch(s) ||
+        s.contains('disconnection') ||
+        s.contains('pay by') ||
+        s.contains('best before') ||
+        s.contains('use by');
+
+    if (isExplicitStart && !isExpiry) return _DateKind.start;
+    if (isExpiry && !isExplicitStart) return _DateKind.expiry;
+    if (isExplicitStart && isExpiry) {
+      // Both keywords appear in one segment: pick whichever comes last (closest to the date)
+      final lastStart = _lastKeywordOffset(s, [
+        'valid from',
+        'issue date',
+        'date of issue',
+        'doi',
+        'regn date',
+        'date of regn',
+        'commencement',
+        'bill date',
+        'invoice date',
+      ]);
+      final lastExpiry = _lastKeywordOffset(s, [
+        'validity',
+        'valid upto',
+        'valid till',
+        'valid to',
+        'valid until',
+        'expiry',
+        'due',
+        'fitness',
+        'regn upto',
+      ]);
+      return lastExpiry >= lastStart ? _DateKind.expiry : _DateKind.start;
+    }
+
+    if (s.contains('issue') || s.contains('start') || s.contains('from')) {
+      return _DateKind.start;
+    }
+    return _DateKind.unknown;
+  }
+
+  static int _lastKeywordOffset(String text, List<String> keywords) {
+    var best = -1;
+    for (final kw in keywords) {
+      final idx = text.lastIndexOf(kw);
+      if (idx > best) best = idx;
+    }
+    return best;
+  }
+
+  static bool _hasKeywordConflict(String line) {
+    final s = line.toLowerCase();
+    return s.contains('issue') || s.contains('validity') || s.contains('valid');
+  }
+
+  static List<_DateKind> _extractOrderedLabelKinds(String line) {
+    final kinds = <_DateKind>[];
+    for (final m in _orderedLabelPattern.allMatches(line)) {
+      final kind = _classifyDateKind(m.group(0)!);
+      if (kind != _DateKind.unknown) {
+        kinds.add(kind);
+      }
+    }
+    return kinds;
+  }
+
+  static List<_DateToken> _extractLineDateMatches(String line) {
+    final raw = <({int start, int end, DateTime date})>[];
+
+    void addMatches(RegExp regex) {
+      for (final m in regex.allMatches(line)) {
+        final overlaps = raw.any(
+          (existing) => !(m.end <= existing.start || m.start >= existing.end),
+        );
+        if (overlaps) continue;
+        final text = m.group(1);
+        if (text == null) continue;
+        final parsed = _parseAnyDate(text);
+        if (parsed != null) {
+          raw.add((start: m.start, end: m.end, date: parsed));
+        }
+      }
+    }
+
+    addMatches(_textMonthDateRegex);
+    addMatches(_numericDateRegex);
+    addMatches(_monthYearDateRegex);
+
+    raw.sort((a, b) => a.start.compareTo(b.start));
+    return raw
+        .map((e) => _DateToken(start: e.start, end: e.end, date: e.date))
+        .toList();
   }
 
   static String? _findProviderName(List<String> lines, List<String> keywords) {
@@ -1186,4 +1320,18 @@ class OcrParserService {
     }
     return null;
   }
+}
+
+enum _DateKind { dob, start, expiry, unknown }
+
+class _DateToken {
+  final int start;
+  final int end;
+  final DateTime date;
+
+  const _DateToken({
+    required this.start,
+    required this.end,
+    required this.date,
+  });
 }

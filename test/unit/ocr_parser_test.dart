@@ -311,5 +311,71 @@ Premium Amount: ₹ 14,250.00
       expect(result.startDate?.year, equals(2021));
       expect(result.expiryDate?.year, equals(2026));
     });
+
+    test(
+        'Parses Driving Licence PDF where Issue Date and Validity share one merged row',
+        () {
+      const mergedPdfDl = '''
+INDIAN UNION DRIVING LICENCE
+TRANSPORT DEPARTMENT GOVERNMENT OF ANDHRA PRADESH
+DL No: AP07 20190009999
+DOB: 10-05-1995   Issue Date: 15-03-2021   Validity (NT): 14-03-2041
+COV: LMV, MCWG
+''';
+
+      final result = parser.parse(
+        text: mergedPdfDl,
+        expectedSubcategory: ItemSubcategory.document,
+      );
+
+      expect(result.detectedSubcategory, equals(ItemSubcategory.document));
+      expect(result.startDate?.year, equals(2021));
+      expect(result.startDate?.month, equals(3));
+      expect(result.startDate?.day, equals(15));
+      expect(result.expiryDate?.year, equals(2041));
+      expect(result.expiryDate?.month, equals(3));
+      expect(result.expiryDate?.day, equals(14));
+      expect(result.noExpiryDocument, isFalse);
+    });
+
+    test('Parses Driving Licence PDF table header row above multi-date value row',
+        () {
+      const tabularPdfDl = '''
+INDIAN UNION DRIVING LICENCE
+SARATHI PARIVAHAN
+DL No: KA01 20200012345
+Date of Issue     Validity (NT)     Validity (TR)
+15/03/2021        14/03/2041        14/03/2026
+''';
+
+      final result = parser.parse(text: tabularPdfDl);
+
+      expect(result.detectedSubcategory, equals(ItemSubcategory.document));
+      expect(result.startDate?.year, equals(2021));
+      expect(result.startDate?.month, equals(3));
+      expect(result.startDate?.day, equals(15));
+      expect(result.expiryDate?.year, equals(2041));
+      expect(result.expiryDate?.month, equals(3));
+      expect(result.expiryDate?.day, equals(14));
+    });
+
+    test('Parses Aadhaar Card with noExpiryDocument=true and no fake expiry date',
+        () {
+      const aadhaarText = '''
+UNIQUE IDENTIFICATION AUTHORITY OF INDIA
+UIDAI GOVERNMENT OF INDIA
+Aadhaar No: 1234 5678 9012
+DOB: 12/08/1994
+Issue Date: 10/01/2020
+Download Date: 05/06/2026
+''';
+
+      final result = parser.parse(text: aadhaarText);
+
+      expect(result.detectedSubcategory, equals(ItemSubcategory.document));
+      expect(result.noExpiryDocument, isTrue);
+      expect(result.expiryDate, isNull);
+      expect(result.startDate?.year, equals(2020));
+    });
   });
 }

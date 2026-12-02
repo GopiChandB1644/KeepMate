@@ -8,11 +8,13 @@ import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../shared/widgets/detail_components.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../medicine_care/cubit/medicine_cubit.dart';
 import '../../medicine_care/cubit/medicine_state.dart';
 import '../../medicine_care/domain/entities/dose_log_entity.dart';
 import '../../medicine_care/domain/entities/medicine_entity.dart';
+import '../../medicine_care/presentation/medicine_detail_page.dart';
 import '../../call_alert/cubit/call_cubit.dart';
 import '../../call_alert/cubit/call_state.dart';
 import '../../call_alert/domain/entities/call_reminder_entity.dart';
@@ -340,20 +342,29 @@ class _HomePageState extends State<HomePage> {
                           key: ValueKey(
                               'urgent_${_selectedCategory.name}_${item.id}'),
                           item: item,
-                          onTap: () =>
-                              context.push(AppRoutes.itemDetail, extra: item),
-                          quickActionLabel:
-                              item.subcategory == ItemSubcategory.bill
-                                  ? AppStrings.markPaid.trSafe()
-                                  : item.subcategory == ItemSubcategory.grocery
-                                      ? AppStrings.usedUp.trSafe()
-                                      : null,
-                          onQuickAction:
-                              item.subcategory == ItemSubcategory.bill
-                                  ? () => cubit.markPaid(item.id)
-                                  : item.subcategory == ItemSubcategory.grocery
-                                      ? () => cubit.markConsumed(item.id)
-                                      : null,
+                          onTap: () => context.push(
+                              AppRoutes.detailForItem(item),
+                              extra: item),
+                          onEdit: () =>
+                              context.push(AppRoutes.addItem, extra: item),
+                          onDelete: () =>
+                              confirmDeleteTrackedItem(context, item),
+                          quickActionLabel: !item.isTerminalStatus &&
+                                  item.subcategory == ItemSubcategory.bill
+                              ? AppStrings.markPaid.trSafe()
+                              : !item.isTerminalStatus &&
+                                      item.subcategory ==
+                                          ItemSubcategory.grocery
+                                  ? AppStrings.usedUp.trSafe()
+                                  : null,
+                          onQuickAction: !item.isTerminalStatus &&
+                                  item.subcategory == ItemSubcategory.bill
+                              ? () => cubit.markPaid(item.id)
+                              : !item.isTerminalStatus &&
+                                      item.subcategory ==
+                                          ItemSubcategory.grocery
+                                  ? () => cubit.markConsumed(item.id)
+                                  : null,
                         )
                             .animate(
                               key: ValueKey(
@@ -413,22 +424,27 @@ class _HomePageState extends State<HomePage> {
                           key: ValueKey(
                               'all_${_selectedCategory.name}_${item.id}'),
                           item: item,
-                          onTap: () =>
-                              context.push(AppRoutes.itemDetail, extra: item),
-                          quickActionLabel: item.subcategory ==
-                                      ItemSubcategory.bill &&
-                                  item.status != ItemStatus.completed
+                          onTap: () => context.push(
+                              AppRoutes.detailForItem(item),
+                              extra: item),
+                          onEdit: () =>
+                              context.push(AppRoutes.addItem, extra: item),
+                          onDelete: () =>
+                              confirmDeleteTrackedItem(context, item),
+                          quickActionLabel: !item.isTerminalStatus &&
+                                  item.subcategory == ItemSubcategory.bill
                               ? AppStrings.markPaid.trSafe()
-                              : item.subcategory == ItemSubcategory.grocery &&
-                                      item.status != ItemStatus.consumed
+                              : !item.isTerminalStatus &&
+                                      item.subcategory ==
+                                          ItemSubcategory.grocery
                                   ? AppStrings.usedUp.trSafe()
                                   : null,
-                          onQuickAction: item.subcategory ==
-                                      ItemSubcategory.bill &&
-                                  item.status != ItemStatus.completed
+                          onQuickAction: !item.isTerminalStatus &&
+                                  item.subcategory == ItemSubcategory.bill
                               ? () => cubit.markPaid(item.id)
-                              : item.subcategory == ItemSubcategory.grocery &&
-                                      item.status != ItemStatus.consumed
+                              : !item.isTerminalStatus &&
+                                      item.subcategory ==
+                                          ItemSubcategory.grocery
                                   ? () => cubit.markConsumed(item.id)
                                   : null,
                         )
@@ -963,6 +979,7 @@ class _HomePageState extends State<HomePage> {
               extra: {
                 'subcategory': ItemSubcategory.document,
                 'title': AppStrings.identityCardTitle.trSafe(),
+                'noExpiry': true,
               },
             ),
           ),
@@ -1135,6 +1152,7 @@ class _HomePageState extends State<HomePage> {
             return CallReminderCard(
               key: ValueKey('home_call_${call.id}'),
               call: call,
+              onTap: () => context.push(AppRoutes.callDetail, extra: call),
               onCallTap: () => triggerDialpadWithFeedback(
                 context,
                 () => context.read<CallCubit>().openDialpadForCall(call),
@@ -1172,7 +1190,6 @@ class _HomePageState extends State<HomePage> {
         // Next Dose Hero Banner if exists
         if (nextDose != null) ...[
           Container(
-            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: context.surfaceColor,
               borderRadius: BorderRadius.circular(16),
@@ -1181,7 +1198,21 @@ class _HomePageState extends State<HomePage> {
                 width: 1.2,
               ),
             ),
-            child: Column(
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => context.push(
+                  AppRoutes.medicineDetail,
+                  extra: MedicineDetailArgs(
+                    medicine: nextDose.medicine,
+                    dose: nextDose,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
@@ -1291,6 +1322,9 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 18),
         ],
@@ -1388,13 +1422,26 @@ class _HomePageState extends State<HomePage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: context.surfaceColor,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: context.cardBorderColor),
       ),
-      child: Row(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => context.push(
+            AppRoutes.medicineDetail,
+            extra: MedicineDetailArgs(
+              medicine: dose.medicine,
+              dose: dose,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
         children: [
           Container(
             width: 38,
@@ -1588,6 +1635,9 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ],
+      ),
+          ),
+        ),
       ),
     );
   }

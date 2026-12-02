@@ -27,6 +27,7 @@ class AddEditItemPage extends StatefulWidget {
   final ItemSubcategory? initialSubcategory;
   final String? initialTitle;
   final StorageLocation? initialStorageLocation;
+  final bool initialNoExpiry;
 
   const AddEditItemPage({
     super.key,
@@ -34,6 +35,7 @@ class AddEditItemPage extends StatefulWidget {
     this.initialSubcategory,
     this.initialTitle,
     this.initialStorageLocation,
+    this.initialNoExpiry = false,
   });
 
   @override
@@ -56,7 +58,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   DateTime? _selectedStartDate;
   StorageLocation _selectedStorage = StorageLocation.pantry;
   String _quantityUnit = 'units';
-  final String _billingCycle = 'monthly';
+  String _billingCycle = 'monthly';
+  late bool _noExpiryDate;
 
   final List<int> _reminderOffsets = [7, 1];
   final List<File> _attachedFiles = [];
@@ -110,6 +113,13 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
     _selectedTargetDate = item?.targetDate;
     _selectedStartDate = item?.startDate;
+    _billingCycle = item?.subscriptionDetails?.billingCycle ?? 'monthly';
+    _noExpiryDate = item != null
+        ? (item.subcategory == ItemSubcategory.document &&
+            item.targetDate == null)
+        : (widget.initialNoExpiry ||
+            (_selectedSubcategory == ItemSubcategory.document &&
+                _looksLikeNoExpiryTitle(_titleController.text)));
 
     if (item?.groceryDetails != null) {
       _selectedStorage =
@@ -342,12 +352,55 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     }
   }
 
+  bool _looksLikeNoExpiryTitle(String title) {
+    final lower = title.toLowerCase();
+    return lower.contains('aadhaar') ||
+        lower.contains('aadhar') ||
+        lower.contains('pan') ||
+        lower.contains('identity') ||
+        lower.contains('voter') ||
+        lower.contains('ration') ||
+        lower.contains('certificate');
+  }
+
+  bool get _isDateOptional =>
+      (_selectedSubcategory == ItemSubcategory.document && _noExpiryDate) ||
+      _selectedSubcategory == ItemSubcategory.purchase;
+
+  bool get _shouldShowVehicleField {
+    if (_selectedSubcategory == ItemSubcategory.insurance) return true;
+    if (_selectedSubcategory != ItemSubcategory.document) return false;
+    if (_vehicleNumberController.text.trim().isNotEmpty) return true;
+    if (_noExpiryDate) return false;
+    final t = _titleController.text.toLowerCase();
+    final isExplicitVehicleDoc = t.contains('vehicle') ||
+        t.contains('rc') ||
+        t.contains('puc') ||
+        t.contains('car') ||
+        t.contains('bike') ||
+        t.contains('motor');
+    if (isExplicitVehicleDoc) return true;
+    final isNonVehicleDoc = t.contains('driving licen') ||
+        t.contains('driver licen') ||
+        RegExp(r'\bdl\b').hasMatch(t) ||
+        t.contains('passport') ||
+        t.contains('visa') ||
+        _looksLikeNoExpiryTitle(t);
+    return !isNonVehicleDoc;
+  }
+
   String get _targetDateFieldLabel {
     switch (_selectedSubcategory) {
       case ItemSubcategory.bill:
         return AppStrings.paymentDueDateReq.trSafe();
       case ItemSubcategory.subscription:
         return AppStrings.nextPaymentDateReq.trSafe();
+      case ItemSubcategory.purchase:
+        return AppStrings.returnDeadlineOptional.trSafe();
+      case ItemSubcategory.document:
+        return _noExpiryDate
+            ? AppStrings.expiryDateOptional.trSafe()
+            : AppStrings.expiryDateReq.trSafe();
       default:
         return AppStrings.expiryDateReq.trSafe();
     }
@@ -404,6 +457,8 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   void _onSubcategoryChanged(ItemSubcategory sub) {
     setState(() {
       _selectedSubcategory = sub;
+      _noExpiryDate = sub == ItemSubcategory.document &&
+          _looksLikeNoExpiryTitle(_titleController.text);
       if (widget.existingItem == null) {
         _reminderOffsets.clear();
         _reminderOffsets.addAll(ReminderScheduler.getDefaultOffsets(sub));
@@ -574,14 +629,18 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
           _amountController.text =
               parsed.amount!.toStringAsFixed(parsed.amount! % 1 == 0 ? 0 : 2);
         }
-        if (parsed.expiryDate != null) {
+        if (parsed.detectedSubcategory != null) {
+          _selectedSubcategory = parsed.detectedSubcategory!;
+        }
+        if (parsed.noExpiryDocument) {
+          _noExpiryDate = true;
+          _selectedTargetDate = parsed.expiryDate;
+        } else if (parsed.expiryDate != null) {
+          _noExpiryDate = false;
           _selectedTargetDate = parsed.expiryDate;
         }
         if (parsed.startDate != null) {
           _selectedStartDate = parsed.startDate;
-        }
-        if (parsed.detectedSubcategory != null) {
-          _selectedSubcategory = parsed.detectedSubcategory!;
         }
         _isExtractingText = false;
       });
@@ -657,7 +716,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedTargetDate == null) {
+    if (_selectedTargetDate == null && !_isDateOptional) {
       showToast(
         context,
         AppStrings.selectExpiryOrDueToast.trSafe(),
@@ -674,7 +733,11 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
     final nowIso = DateTime.now().toUtc().toIso8601String();
     final itemId = widget.existingItem?.id ?? uuid.v4();
-    final targetDateStr = AppDateUtils.formatDateOnly(_selectedTargetDate!);
+    final targetDateStr = _selectedTargetDate != null
+        ? AppDateUtils.formatDateOnly(_selectedTargetDate!)
+        : null;
+    final offsetsToSave =
+        _selectedTargetDate != null ? _reminderOffsets : <int>[];
     final startDateStr = _selectedStartDate != null
         ? AppDateUtils.formatDateOnly(_selectedStartDate!)
         : null;
@@ -830,7 +893,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
         grocery: grocery,
         document: document,
         newDocuments: docCompanions,
-        reminderOffsets: _reminderOffsets,
+        reminderOffsets: offsetsToSave,
       );
     } else {
       await cubit.addItem(
@@ -843,7 +906,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
         grocery: grocery,
         document: document,
         documents: docCompanions,
-        reminderOffsets: _reminderOffsets,
+        reminderOffsets: offsetsToSave,
       );
     }
 
@@ -1083,87 +1146,175 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
               const SizedBox(height: 20),
 
-              // 4. Target Date (Due Date or Expiry Date)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      _targetDateFieldLabel,
-                      style: AppText.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              if (_selectedSubcategory == ItemSubcategory.document) ...[
+                Material(
+                  color: context.surfaceRaisedColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: context.cardBorderColor),
                   ),
-                  if (_selectedTargetDate != null) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        AppDateUtils.getRelativeTimeLabel(_selectedTargetDate),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: _categoryThemeColor,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13),
-                      ),
+                  clipBehavior: Clip.antiAlias,
+                  child: SwitchListTile(
+                    key: const Key('no_expiry_switch'),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    title: Text(
+                      AppStrings.noExpiryToggleTitle.trSafe(),
+                      style: AppText.label,
                     ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 6),
-              InkWell(
-                onTap: _pickDate,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
+                    subtitle: Text(
+                      AppStrings.noExpiryToggleDesc.trSafe(),
+                      style: AppText.bodySmall,
+                    ),
+                    activeTrackColor: _categoryThemeColor,
+                    value: _noExpiryDate,
+                    onChanged: (val) {
+                      setState(() {
+                        _noExpiryDate = val;
+                        if (val) {
+                          _selectedTargetDate = null;
+                        }
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              if (_selectedSubcategory == ItemSubcategory.document &&
+                  _noExpiryDate) ...[
+                Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: context.surfaceRaisedColor,
+                    color: AppColors.safeGreen.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: context.cardBorderColor),
+                    border: Border.all(
+                      color: AppColors.safeGreen.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_month_rounded,
-                          color: _categoryThemeColor),
-                      const SizedBox(width: 12),
+                      const Icon(
+                        Icons.verified_outlined,
+                        color: AppColors.safeGreen,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          _selectedTargetDate != null
-                              ? AppDateUtils.formatDisplay(_selectedTargetDate)
-                              : AppStrings.selectDateFromCalendar.trSafe(),
-                          style: AppText.bodyLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          AppStrings.lifetimeRecordHint.trSafe(),
+                          style: AppText.bodySmall.copyWith(
+                            color: AppColors.safeGreen,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_drop_down_rounded),
                     ],
                   ),
                 ),
-              ),
-
-              // Quick preset chips tailored to this subcategory
-              const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _quickDatePresets.map((preset) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ActionChip(
-                        label: Text(preset['label'] as String),
-                        onPressed: () =>
-                            _applyQuickDatePreset(preset['days'] as int),
+                const SizedBox(height: 20),
+              ] else ...[
+                // 4. Target Date (Due Date or Expiry Date)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _targetDateFieldLabel,
+                        style: AppText.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    );
-                  }).toList(),
+                    ),
+                    if (_isDateOptional && _selectedTargetDate != null)
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _selectedTargetDate = null),
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: Text(
+                          AppStrings.clear.trSafe(),
+                          style: TextStyle(
+                              fontSize: 12, color: AppColors.textMuted),
+                        ),
+                      )
+                    else if (_selectedTargetDate != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          AppDateUtils.getRelativeTimeLabel(_selectedTargetDate),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: _categoryThemeColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ),
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: _pickDate,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 15),
+                    decoration: BoxDecoration(
+                      color: context.surfaceRaisedColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: context.cardBorderColor),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.calendar_month_rounded,
+                            color: _categoryThemeColor),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _selectedTargetDate != null
+                                ? AppDateUtils.formatDisplay(
+                                    _selectedTargetDate)
+                                : (_isDateOptional
+                                    ? AppStrings.selectDateOptional.trSafe()
+                                    : AppStrings.selectDateFromCalendar
+                                        .trSafe()),
+                            style: AppText.bodyLarge,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_drop_down_rounded),
+                      ],
+                    ),
+                  ),
+                ),
 
-              const SizedBox(height: 20),
+                // Quick preset chips tailored to this subcategory
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: _quickDatePresets.map((preset) {
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ActionChip(
+                          label: Text(preset['label'] as String),
+                          onPressed: () =>
+                              _applyQuickDatePreset(preset['days'] as int),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+              ],
 
               // 5. Category-Specific Fields (Only relevant fields!)
               // Start / Purchase / Issue Date (NOT for grocery or subscription)
@@ -1301,8 +1452,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
               ],
 
               // Vehicle Registration Number (ONLY for Insurance & Vehicle Documents)
-              if (_selectedSubcategory == ItemSubcategory.insurance ||
-                  _selectedSubcategory == ItemSubcategory.document) ...[
+              if (_shouldShowVehicleField) ...[
                 Text(AppStrings.vehicleRegNumber.trSafe(), style: AppText.label),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -1345,6 +1495,34 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   decoration: InputDecoration(
                     hintText: AppStrings.hintAmountOptional.trSafe(),
                   ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Billing Cycle selector for Subscriptions
+              if (_selectedSubcategory == ItemSubcategory.subscription) ...[
+                Text(AppStrings.billingCycleLabel.trSafe(),
+                    style: AppText.label),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    ('monthly', AppStrings.billingCycleMonthly.trSafe()),
+                    ('yearly', AppStrings.billingCycleYearly.trSafe()),
+                    ('quarterly', AppStrings.billingCycleQuarterly.trSafe()),
+                    ('weekly', AppStrings.billingCycleWeekly.trSafe()),
+                  ].map((entry) {
+                    final isSelected = _billingCycle == entry.$1;
+                    return ChoiceChip(
+                      label: Text(entry.$2),
+                      selected: isSelected,
+                      selectedColor:
+                          _categoryThemeColor.withValues(alpha: 0.16),
+                      onSelected: (_) =>
+                          setState(() => _billingCycle = entry.$1),
+                    );
+                  }).toList(),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -1408,41 +1586,45 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                 const SizedBox(height: 16),
               ],
 
-              // 6. Automatic Reminder Preferences
-              Text(AppStrings.autoReminderAlerts.trSafe(),
-                  style: AppText.label),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: _availableReminderOffsets.map((days) {
-                  final isChecked = _reminderOffsets.contains(days);
-                  final label = days == 0
-                      ? (_selectedSubcategory == ItemSubcategory.bill
-                          ? AppStrings.onDueDate.trSafe()
-                          : AppStrings.onExpiryDay.trSafe())
-                      : AppStrings.daysBefore.trSafe({'days': '$days'});
-                  return FilterChip(
-                    label: Text(label),
-                    selected: isChecked,
-                    selectedColor: _categoryThemeColor.withValues(alpha: 0.15),
-                    labelStyle: TextStyle(
-                      color: isChecked
-                          ? _categoryThemeColor
-                          : AppColors.textPrimary,
-                      fontWeight: isChecked ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                    onSelected: (val) {
-                      setState(() {
-                        if (val) {
-                          _reminderOffsets.add(days);
-                        } else {
-                          _reminderOffsets.remove(days);
-                        }
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
+              // 6. Automatic Reminder Preferences (only when a target/expiry date is used)
+              if (_selectedTargetDate != null || !_isDateOptional) ...[
+                Text(AppStrings.autoReminderAlerts.trSafe(),
+                    style: AppText.label),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: _availableReminderOffsets.map((days) {
+                    final isChecked = _reminderOffsets.contains(days);
+                    final label = days == 0
+                        ? (_selectedSubcategory == ItemSubcategory.bill
+                            ? AppStrings.onDueDate.trSafe()
+                            : AppStrings.onExpiryDay.trSafe())
+                        : AppStrings.daysBefore.trSafe({'days': '$days'});
+                    return FilterChip(
+                      label: Text(label),
+                      selected: isChecked,
+                      selectedColor:
+                          _categoryThemeColor.withValues(alpha: 0.15),
+                      labelStyle: TextStyle(
+                        color: isChecked
+                            ? _categoryThemeColor
+                            : AppColors.textPrimary,
+                        fontWeight:
+                            isChecked ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                      onSelected: (val) {
+                        setState(() {
+                          if (val) {
+                            _reminderOffsets.add(days);
+                          } else {
+                            _reminderOffsets.remove(days);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
 
               const SizedBox(height: 32),
 

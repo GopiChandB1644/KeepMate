@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
-import '../../../../core/database/app_database.dart';
 import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
-import '../../../../core/storage/file_path_resolver.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/widgets/detail_components.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../cubit/items_cubit.dart';
 import '../domain/entities/tracked_item_entity.dart';
@@ -18,77 +17,22 @@ class ItemDetailPage extends StatelessWidget {
 
   const ItemDetailPage({super.key, required this.item});
 
-  Future<void> _openDocument(BuildContext context, ItemDocument doc) async {
-    try {
-      final file = await FilePathResolver.resolveRelativePath(doc.relativePath);
-      if (await file.exists()) {
-        if (!context.mounted) return;
-        await DocumentPreviewDialog.show(
-          context: context,
-          file: file,
-          document: doc,
-        );
-      } else {
-        if (!context.mounted) return;
-        showToast(
-          context,
-          AppStrings.docNotFoundDevice.trSafe(),
-          icon: Icons.error_outline_rounded,
-          type: ToastType.error,
-        );
-      }
-    } catch (e) {
-      if (!context.mounted) return;
-      showToast(
-        context,
-        AppStrings.errorOpeningFile.trSafe({'error': '$e'}),
-        icon: Icons.error_outline_rounded,
-        type: ToastType.error,
-      );
-    }
-  }
-
-  void _confirmDelete(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppStrings.deleteThisItem.trSafe()),
-        content: Text(AppStrings.deleteItemWarning.trSafe()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppStrings.cancel.trSafe()),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<ItemsCubit>().deleteItem(item.id);
-              showToast(
-                context,
-                AppStrings.itemDeletedToast.trSafe(),
-                icon: Icons.delete_sweep_rounded,
-                type: ToastType.info,
-              );
-              context.pop();
-            },
-            child: Text(
-              AppStrings.delete.trSafe(),
-              style: const TextStyle(color: AppColors.dangerRed),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final sub = item.subcategory;
+    final liveItem = resolveLiveTrackedItem(context, item);
+    final sub = liveItem.subcategory;
+    final hasDetails = liveItem.billDetails != null ||
+        liveItem.insuranceDetails != null ||
+        liveItem.groceryDetails != null ||
+        liveItem.warrantyDetails != null ||
+        liveItem.subscriptionDetails != null ||
+        liveItem.purchaseDetails != null ||
+        liveItem.documentDetails != null;
 
     return AppScaffold(
-      category: item.category,
+      category: liveItem.category,
       appBar: KeepRemindAppBar(
-        title: item.title,
+        title: liveItem.title,
         subtitle: AppStrings.typeDetailsSub.trSafe({'type': sub.localizedName}),
         showBack: true,
         actions: [
@@ -96,7 +40,7 @@ class ItemDetailPage extends StatelessWidget {
             icon: Icons.edit_outlined,
             size: 38,
             tooltip: AppStrings.editDetails.trSafe(),
-            onTap: () => context.push(AppRoutes.addItem, extra: item),
+            onTap: () => context.push(AppRoutes.addItem, extra: liveItem),
           ),
           const SizedBox(width: 8),
           CircleIconButton(
@@ -104,7 +48,11 @@ class ItemDetailPage extends StatelessWidget {
             size: 38,
             iconColor: AppColors.dangerRed,
             tooltip: AppStrings.delete.trSafe(),
-            onTap: () => _confirmDelete(context),
+            onTap: () => confirmDeleteTrackedItem(
+              context,
+              liveItem,
+              popOnDelete: true,
+            ),
           ),
         ],
       ),
@@ -137,15 +85,15 @@ class ItemDetailPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    StatusChip(status: item.status),
+                    StatusChip(status: liveItem.status),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(item.title, style: AppText.h1),
-                if (item.description != null &&
-                    item.description!.isNotEmpty) ...[
+                Text(liveItem.title, style: AppText.h1),
+                if (liveItem.description != null &&
+                    liveItem.description!.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text(item.description!, style: AppText.bodyMedium),
+                  Text(liveItem.description!, style: AppText.bodyMedium),
                 ],
                 const SizedBox(height: 20),
                 const Divider(),
@@ -160,39 +108,44 @@ class ItemDetailPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item.subcategory == ItemSubcategory.bill
+                            sub == ItemSubcategory.bill
                                 ? AppStrings.dueDateLabel.trSafe()
                                 : AppStrings.expiryDateLabel.trSafe(),
                             style: AppText.bodySmall,
                           ),
                           Text(
-                            item.targetDate != null
-                                ? AppDateUtils.formatDisplay(item.targetDate)
-                                : AppStrings.noDateSet.trSafe(),
+                            liveItem.targetDate != null
+                                ? AppDateUtils.formatDisplay(
+                                    liveItem.targetDate)
+                                : (sub == ItemSubcategory.document
+                                    ? AppStrings.noExpiryLifetime.trSafe()
+                                    : AppStrings.noDateSet.trSafe()),
                             style: AppText.h3,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          item.relativeTimeLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold),
+                    if (liveItem.targetDate != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            liveItem.relativeTimeLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ],
@@ -202,11 +155,7 @@ class ItemDetailPage extends StatelessWidget {
           const SizedBox(height: 20),
 
           // Category-Specific Details Card
-          if (item.billDetails != null ||
-              item.insuranceDetails != null ||
-              item.groceryDetails != null ||
-              item.warrantyDetails != null ||
-              item.subscriptionDetails != null) ...[
+          if (hasDetails) ...[
             Text(AppStrings.detailsLabel.trSafe(), style: AppText.label),
             const SizedBox(height: 10),
             Container(
@@ -218,66 +167,120 @@ class ItemDetailPage extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  if (item.billDetails != null) ...[
-                    _detailRow(AppStrings.providerLabel.trSafe(),
-                        item.billDetails!.providerName),
-                    if (item.billDetails!.accountNumber != null)
-                      _detailRow(AppStrings.accountNoLabel.trSafe(),
-                          item.billDetails!.accountNumber!),
-                    if (item.billDetails!.amount != null)
-                      _detailRow(AppStrings.amountDueLabel.trSafe(),
-                          '₹${item.billDetails!.amount!.toStringAsFixed(2)}'),
-                    _detailRow(
-                      AppStrings.paymentStatusLabel.trSafe(),
-                      item.billDetails!.paymentStatus.toLowerCase() == 'paid'
+                  if (liveItem.billDetails != null) ...[
+                    DetailInfoRow(
+                      label: AppStrings.providerLabel.trSafe(),
+                      value: liveItem.billDetails!.providerName,
+                    ),
+                    if (liveItem.billDetails!.accountNumber != null)
+                      DetailInfoRow(
+                        label: AppStrings.accountNoLabel.trSafe(),
+                        value: liveItem.billDetails!.accountNumber!,
+                      ),
+                    if (liveItem.billDetails!.amount != null)
+                      DetailInfoRow(
+                        label: AppStrings.amountDueLabel.trSafe(),
+                        value:
+                            '₹${liveItem.billDetails!.amount!.toStringAsFixed(2)}',
+                      ),
+                    DetailInfoRow(
+                      label: AppStrings.paymentStatusLabel.trSafe(),
+                      value: liveItem.billDetails!.paymentStatus.toLowerCase() ==
+                              'paid'
                           ? AppStrings.paymentStatusPaid.trSafe()
                           : AppStrings.pending.trSafe(),
                     ),
                   ],
-                  if (item.insuranceDetails != null) ...[
-                    _detailRow(AppStrings.insuranceCompanyLabel.trSafe(),
-                        item.insuranceDetails!.provider),
-                    if (item.insuranceDetails!.policyNumber != null)
-                      _detailRow(AppStrings.policyNumber.trSafe(),
-                          item.insuranceDetails!.policyNumber!),
-                    if (item.insuranceDetails!.vehicleNumber != null)
-                      _detailRow(AppStrings.vehicleRegNoLabel.trSafe(),
-                          item.insuranceDetails!.vehicleNumber!),
-                    if (item.insuranceDetails!.premiumAmount != null)
-                      _detailRow(AppStrings.premiumAmountLabel.trSafe(),
-                          '₹${item.insuranceDetails!.premiumAmount!.toStringAsFixed(2)}'),
-                  ],
-                  if (item.groceryDetails != null) ...[
-                    _detailRow(
-                        AppStrings.storageLocation.trSafe(),
-                        StorageLocation.fromCode(
-                                item.groceryDetails!.storageLocation)
-                            .localizedLabel),
-                    _detailRow(
-                      AppStrings.quantityRemainingLabel.trSafe(),
-                      '${item.groceryDetails!.quantityRemaining} ${item.groceryDetails!.quantityUnit == 'units' ? AppStrings.unitUnits.trSafe() : item.groceryDetails!.quantityUnit}',
+                  if (liveItem.insuranceDetails != null) ...[
+                    DetailInfoRow(
+                      label: AppStrings.insuranceCompanyLabel.trSafe(),
+                      value: liveItem.insuranceDetails!.provider,
                     ),
-                    if (item.groceryDetails!.batchNumber != null)
-                      _detailRow(AppStrings.batchNumberLabel.trSafe(),
-                          item.groceryDetails!.batchNumber!),
+                    if (liveItem.insuranceDetails!.policyNumber != null)
+                      DetailInfoRow(
+                        label: AppStrings.policyNumber.trSafe(),
+                        value: liveItem.insuranceDetails!.policyNumber!,
+                      ),
+                    if (liveItem.insuranceDetails!.vehicleNumber != null)
+                      DetailInfoRow(
+                        label: AppStrings.vehicleRegNoLabel.trSafe(),
+                        value: liveItem.insuranceDetails!.vehicleNumber!,
+                      ),
+                    if (liveItem.insuranceDetails!.premiumAmount != null)
+                      DetailInfoRow(
+                        label: AppStrings.premiumAmountLabel.trSafe(),
+                        value:
+                            '₹${liveItem.insuranceDetails!.premiumAmount!.toStringAsFixed(2)}',
+                      ),
                   ],
-                  if (item.warrantyDetails != null) ...[
-                    if (item.warrantyDetails!.seller != null)
-                      _detailRow(AppStrings.storeSellerLabel.trSafe(),
-                          item.warrantyDetails!.seller!),
-                    if (item.warrantyDetails!.purchaseAmount != null)
-                      _detailRow(AppStrings.purchasePriceLabel.trSafe(),
-                          '₹${item.warrantyDetails!.purchaseAmount!.toStringAsFixed(2)}'),
-                  ],
-                  if (item.subscriptionDetails != null) ...[
-                    _detailRow(
-                      AppStrings.billingCycleLabel.trSafe(),
-                      _localizedBillingCycle(
-                          item.subscriptionDetails!.billingCycle),
+                  if (liveItem.groceryDetails != null) ...[
+                    DetailInfoRow(
+                      label: AppStrings.storageLocation.trSafe(),
+                      value: StorageLocation.fromCode(
+                              liveItem.groceryDetails!.storageLocation)
+                          .localizedLabel,
                     ),
-                    if (item.subscriptionDetails!.amount != null)
-                      _detailRow(AppStrings.priceLabel.trSafe(),
-                          '₹${item.subscriptionDetails!.amount!.toStringAsFixed(2)}'),
+                    DetailInfoRow(
+                      label: AppStrings.quantityRemainingLabel.trSafe(),
+                      value:
+                          '${liveItem.groceryDetails!.quantityRemaining} ${liveItem.groceryDetails!.quantityUnit == 'units' ? AppStrings.unitUnits.trSafe() : liveItem.groceryDetails!.quantityUnit}',
+                    ),
+                    if (liveItem.groceryDetails!.batchNumber != null)
+                      DetailInfoRow(
+                        label: AppStrings.batchNumberLabel.trSafe(),
+                        value: liveItem.groceryDetails!.batchNumber!,
+                      ),
+                  ],
+                  if (liveItem.warrantyDetails != null) ...[
+                    if (liveItem.warrantyDetails!.seller != null)
+                      DetailInfoRow(
+                        label: AppStrings.storeSellerLabel.trSafe(),
+                        value: liveItem.warrantyDetails!.seller!,
+                      ),
+                    if (liveItem.warrantyDetails!.purchaseAmount != null)
+                      DetailInfoRow(
+                        label: AppStrings.purchasePriceLabel.trSafe(),
+                        value:
+                            '₹${liveItem.warrantyDetails!.purchaseAmount!.toStringAsFixed(2)}',
+                      ),
+                  ],
+                  if (liveItem.subscriptionDetails != null) ...[
+                    DetailInfoRow(
+                      label: AppStrings.billingCycleLabel.trSafe(),
+                      value: _localizedBillingCycle(
+                          liveItem.subscriptionDetails!.billingCycle),
+                    ),
+                    if (liveItem.subscriptionDetails!.amount != null)
+                      DetailInfoRow(
+                        label: AppStrings.priceLabel.trSafe(),
+                        value:
+                            '₹${liveItem.subscriptionDetails!.amount!.toStringAsFixed(2)}',
+                      ),
+                  ],
+                  if (liveItem.purchaseDetails != null) ...[
+                    if (liveItem.purchaseDetails!.seller != null)
+                      DetailInfoRow(
+                        label: AppStrings.storeSellerLabel.trSafe(),
+                        value: liveItem.purchaseDetails!.seller!,
+                      ),
+                    if (liveItem.purchaseDetails!.purchaseAmount != null)
+                      DetailInfoRow(
+                        label: AppStrings.purchasePriceLabel.trSafe(),
+                        value:
+                            '₹${liveItem.purchaseDetails!.purchaseAmount!.toStringAsFixed(2)}',
+                      ),
+                  ],
+                  if (liveItem.documentDetails != null) ...[
+                    if (liveItem.documentDetails!.documentNumber != null)
+                      DetailInfoRow(
+                        label: AppStrings.documentNumberLabel.trSafe(),
+                        value: liveItem.documentDetails!.documentNumber!,
+                      ),
+                    if (liveItem.documentDetails!.issuingAuthority != null)
+                      DetailInfoRow(
+                        label: AppStrings.issuingAuthority.trSafe(),
+                        value: liveItem.documentDetails!.issuingAuthority!,
+                      ),
                   ],
                 ],
               ),
@@ -285,122 +288,79 @@ class ItemDetailPage extends StatelessWidget {
             const SizedBox(height: 20),
           ],
 
-          // Quick Action Buttons
-          if (item.subcategory == ItemSubcategory.bill &&
-              item.status != ItemStatus.completed) ...[
-            ElevatedButton.icon(
-              onPressed: () {
-                context.read<ItemsCubit>().markPaid(item.id);
-                context.pop();
-              },
-              icon: const Icon(Icons.check_circle_rounded),
-              label: Text(AppStrings.markAsPaid.trSafe()),
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.safeGreen),
-            ),
-            const SizedBox(height: 12),
-          ],
-
-          if (item.subcategory == ItemSubcategory.grocery &&
-              item.status != ItemStatus.consumed &&
-              item.status != ItemStatus.discarded) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      context.read<ItemsCubit>().markConsumed(item.id);
-                      context.pop();
-                    },
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(
-                      AppStrings.usedConsumed.trSafe(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.safeGreen),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      context.read<ItemsCubit>().markDiscarded(item.id);
-                      context.pop();
-                    },
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    label: Text(
-                      AppStrings.discarded.trSafe(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+          // Quick Action Buttons ONLY when item is NOT completed/archived/consumed/discarded
+          if (!liveItem.isTerminalStatus) ...[
+            if (sub == ItemSubcategory.bill) ...[
+              ElevatedButton.icon(
+                onPressed: () {
+                  context.read<ItemsCubit>().markPaid(liveItem.id);
+                  context.pop();
+                },
+                icon: const Icon(Icons.check_circle_rounded),
+                label: Text(AppStrings.markAsPaid.trSafe()),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.safeGreen),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (sub == ItemSubcategory.grocery) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        context.read<ItemsCubit>().markConsumed(liveItem.id);
+                        context.pop();
+                      },
+                      icon: const Icon(Icons.check_rounded),
+                      label: Text(
+                        AppStrings.usedConsumed.trSafe(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.safeGreen),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-
-          if (item.subcategory == ItemSubcategory.insurance ||
-              item.subcategory == ItemSubcategory.warranty ||
-              item.subcategory == ItemSubcategory.document) ...[
-            ElevatedButton.icon(
-              onPressed: () => context.push(AppRoutes.renewal, extra: item),
-              icon: const Icon(Icons.autorenew_rounded),
-              label: Text(
-                AppStrings.renewPolicyDoc.trSafe(),
-                textAlign: TextAlign.center,
-              ),
-              style:
-                  ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            ),
-            const SizedBox(height: 20),
-          ],
-
-          // Documents section
-          Text(
-            AppStrings.attachedDocsCount
-                .trSafe({'count': '${item.documents.length}'}),
-            style: AppText.label,
-          ),
-          const SizedBox(height: 10),
-          if (item.documents.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: context.surfaceRaisedColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: context.cardBorderColor),
-              ),
-              child: Text(AppStrings.noFilesAttached.trSafe()),
-            )
-          else
-            ...item.documents.map((doc) {
-              return Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: context.surfaceColor,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: context.cardBorderColor),
-                ),
-                child: ListTile(
-                  leading: Icon(
-                    doc.fileName.toLowerCase().endsWith('.pdf')
-                        ? Icons.picture_as_pdf_rounded
-                        : Icons.image_rounded,
-                    color: AppColors.primary,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        context.read<ItemsCubit>().markDiscarded(liveItem.id);
+                        context.pop();
+                      },
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: Text(
+                        AppStrings.discarded.trSafe(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
-                  title: Text(doc.fileName,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle:
-                      Text('${(doc.fileSize / 1024).toStringAsFixed(1)} KB'),
-                  trailing: const Icon(Icons.visibility_rounded),
-                  onTap: () => _openDocument(context, doc),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (liveItem.targetDate != null &&
+                (sub == ItemSubcategory.insurance ||
+                    sub == ItemSubcategory.warranty ||
+                    sub == ItemSubcategory.document)) ...[
+              ElevatedButton.icon(
+                onPressed: () =>
+                    context.push(AppRoutes.renewal, extra: liveItem),
+                icon: const Icon(Icons.autorenew_rounded),
+                label: Text(
+                  AppStrings.renewPolicyDoc.trSafe(),
+                  textAlign: TextAlign.center,
                 ),
-              );
-            }),
+                style:
+                    ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ],
 
+          TrackedItemAttachmentsSection(documents: liveItem.documents),
           const SizedBox(height: 40),
         ],
       ),
@@ -420,32 +380,5 @@ class ItemDetailPage extends StatelessWidget {
       default:
         return cycle;
     }
-  }
-
-  Widget _detailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: AppText.bodyMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              value,
-              style: AppText.h3,
-              textAlign: TextAlign.end,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

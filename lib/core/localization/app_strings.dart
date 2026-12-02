@@ -1011,6 +1011,88 @@ class AppStrings {
   static const String callAlarmNotifText = '{phone} • Tap Call Now to dial';
   static const String callAlarmNotifActionCall = '📞 CALL NOW';
   static const String filterAll = 'All';
+
+  // Category Detail Pages
+  static const String callDetailsTitle = 'Call Alert Details';
+  static const String callDetailsSub = 'Scheduled call details & history';
+  static const String medicineDetailsTitle = 'Medicine Details';
+  static const String medicineDetailsSub = 'Prescription schedule & dose status';
+  static const String docDetailsSub = 'Document validity & renewal details';
+  static const String callTimeLabel = 'Call Time';
+  static const String phoneNumberLabel = 'Phone Number';
+  static const String lastCalledLabel = 'Last Called';
+  static const String notCalledYet = 'Not called yet';
+  static const String reminderModeLabel = 'Reminder Mode';
+  static const String notesLabel = 'Notes';
+  static const String holderNameLabel = 'Holder Name';
+  static const String documentNumberLabel = 'Document Number';
+  static const String scheduledStatusLabel = 'Scheduled';
+  static const String noExpiryLifetime = 'No expiry (Lifetime ID)';
+  static const String noExpiryToggleTitle = 'Permanent / No Expiry Date';
+  static const String noExpiryToggleDesc =
+      'Enable for Aadhaar, PAN, Voter ID & lifetime certificates';
+  static const String expiryDateOptional = 'Expiry Date (Optional)';
+  static const String returnDeadlineOptional =
+      'Return / Replacement Deadline (Optional)';
+  static const String lifetimeRecordHint =
+      'Saved as a permanent record without an expiry alarm.';
+
+  // Help & FAQ Page
+  static const String helpAndFaqSection = 'Help & Guide';
+  static const String faqTitle = 'FAQ & How KeepRemind Works';
+  static const String faqSubtitle =
+      'App purpose, categories guide & common questions';
+  static const String faqHeaderSubtitle =
+      'Everything you can manage with KeepRemind';
+  static const String faqHeroTitle = 'What is KeepRemind For?';
+  static const String faqHeroDesc =
+      'KeepRemind is an offline-first personal organizer that keeps your bills, warranties, official documents, scheduled phone calls, prescriptions, and document scans safely on your phone—and alerts you on time so nothing important slips through.';
+  static const String faqCategoriesHeading = 'Categories & How Each One Works';
+  static const String faqPurposeLabel = 'Purpose';
+  static const String faqHowItWorksLabel = 'How it works';
+
+  static const String faqLifePocketPurpose =
+      'Track recurring bills, product warranties, insurance policies, subscriptions, and purchase receipts in one place.';
+  static const String faqLifePocketHow =
+      'Add due or expiry dates and attach receipts. KeepRemind sends advance alerts (e.g. 30, 7, and 1 day before), lets you mark bills paid, and archives old cycles when renewed.';
+
+  static const String faqCallAlertPurpose =
+      'Remember important personal, family, doctor, or client phone calls at the exact time.';
+  static const String faqCallAlertHow =
+      'Save a contact name, phone number, and time as a One-Time or Daily Call in Notification or Alarm Mode. Tapping Call on the card, notification, or alarm screen opens your phone dialpad directly with that number.';
+
+  static const String faqDocAlertPurpose =
+      'Never let Driving Licences, Vehicle RC/PUC, Passports, Visas, Aadhaar, or PAN certificates expire unnoticed.';
+  static const String faqDocAlertHow =
+      'Scan or add official IDs to auto-fill numbers and dates, receive early renewal reminders to avoid penalties, and renew in one tap while keeping your past document history.';
+
+  static const String faqMedicineCarePurpose =
+      'Manage daily prescriptions, dose timings, and family caregiver safety alerts.';
+  static const String faqMedicineCareHow =
+      'Add medicines with dosage, meal instructions, and optional course end dates. Choose Notification Mode or continuous Alarm Mode with lock-screen Take, Snooze, and Stop controls—and share unconfirmed dose updates with caregivers.';
+
+  static const String faqVaultPurpose =
+      'Store private offline copies of bills, prescriptions, PDFs, and official ID scans.';
+  static const String faqVaultHow =
+      'Capture with Camera, pick from Gallery, or upload PDFs anytime. Files stay encrypted in local backups and their count & size update live under Device Storage in Settings.';
+
+  static const String faqCommonQuestionsHeading = 'Frequently Asked Questions';
+  static const String faqQ1 =
+      'What is the difference between Notification Mode and Alarm Mode?';
+  static const String faqA1 =
+      'Notification Mode sends a high-priority heads-up banner with quick actions (such as Call or Mark Taken). Alarm Mode triggers a continuous ringing full-screen lock-screen alarm with Snooze, Stop, and direct action buttons.';
+  static const String faqQ2 =
+      'Why do completed items disappear from the Home screen?';
+  static const String faqA2 =
+      'The Home screen stays focused on active and upcoming tasks so you only see what needs attention next. Paid bills, completed calls, renewed/archived documents, and finished doses remain accessible anytime in each category’s "View All" screen.';
+  static const String faqQ3 =
+      'Is my personal data or Document Vault uploaded to any server?';
+  static const String faqA3 =
+      'No. All tracked items, medicine schedules, call reminders, and Vault files stay strictly on your device in local SQLite & app-private storage. You can export an optional password-encrypted .kmb backup file whenever you want.';
+  static const String faqQ4 =
+      'How do I stop lingering alarms or switch the app language?';
+  static const String faqA4 =
+      'Every alarm stops automatically when completed, paused, deleted, or past its end date. You can also tap "Stop & Clear Background Alarms" in Settings anytime, or switch among 6 languages under Settings → Language.';
 }
 
 extension AppStringTr on String {

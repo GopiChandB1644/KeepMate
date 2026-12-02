@@ -6,6 +6,7 @@ import '../../../../core/design_system/app_colors.dart';
 import '../../../../core/design_system/app_text.dart';
 import '../../../../core/enums/item_enums.dart';
 import '../../../../core/localization/app_strings.dart';
+import '../../../../shared/widgets/detail_components.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../tracked_items/cubit/items_cubit.dart';
 import '../../tracked_items/cubit/items_state.dart';
@@ -204,11 +205,22 @@ class _DocAlertPageState extends State<DocAlertPage> {
                           final item = displayed[index];
                           return ItemSummaryCard(
                             item: item,
-                            onTap: () =>
-                                context.push(AppRoutes.itemDetail, extra: item),
-                            quickActionLabel: AppStrings.renew.trSafe(),
-                            onQuickAction: () =>
-                                context.push(AppRoutes.renewal, extra: item),
+                            onTap: () => context.push(
+                                AppRoutes.detailForItem(item),
+                                extra: item),
+                            onEdit: () =>
+                                context.push(AppRoutes.addItem, extra: item),
+                            onDelete: () =>
+                                confirmDeleteTrackedItem(context, item),
+                            quickActionLabel: !item.isTerminalStatus &&
+                                    item.targetDate != null
+                                ? AppStrings.renew.trSafe()
+                                : null,
+                            onQuickAction: !item.isTerminalStatus &&
+                                    item.targetDate != null
+                                ? () =>
+                                    context.push(AppRoutes.renewal, extra: item)
+                                : null,
                           );
                         },
                       ),

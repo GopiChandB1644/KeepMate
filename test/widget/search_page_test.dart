@@ -14,6 +14,7 @@ import 'package:keepremind/features/medicine_care/cubit/medicine_cubit.dart';
 import 'package:keepremind/features/medicine_care/data/repositories/medicine_repository_impl.dart';
 import 'package:keepremind/features/search/pages/search_page.dart';
 import 'package:keepremind/features/settings/cubit/settings_cubit.dart';
+import 'package:keepremind/features/settings/pages/faq_page.dart';
 import 'package:keepremind/features/settings/pages/settings_page.dart';
 import 'package:keepremind/features/tracked_items/cubit/items_cubit.dart';
 import 'package:keepremind/features/tracked_items/domain/entities/tracked_item_entity.dart';
@@ -459,6 +460,74 @@ void main() {
 
       urgentCubit.close();
       urgentRepo.dispose();
+      await settingsCubit.close();
+      await db.close();
+    });
+
+    testWidgets('SettingsPage navigates to FaqPage showing all category guides',
+        (tester) async {
+      final safeRepo = FakeItemRepository([]);
+      final safeCubit = ItemsCubit(repository: safeRepo);
+      final db = AppDatabase(NativeDatabase.memory());
+      final settingsCubit = SettingsCubit(
+        database: db,
+        fileStorage: LocalFileStorage(
+            integrityService: const DocumentIntegrityService()),
+      );
+
+      final router = GoRouter(
+        initialLocation: AppRoutes.settings,
+        routes: [
+          GoRoute(
+            path: AppRoutes.settings,
+            builder: (context, state) => const SettingsPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.faq,
+            builder: (context, state) => const FaqPage(),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ItemsCubit>.value(value: safeCubit),
+            BlocProvider<SettingsCubit>.value(value: settingsCubit),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('settings_faq_tile')),
+        250,
+      );
+      await tester.tap(find.byKey(const Key('settings_faq_tile')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('What is KeepRemind For?'), findsOneWidget);
+      expect(find.text('LifePocket'), findsOneWidget);
+      for (final categoryTitle in [
+        'CallAlert',
+        'DocAlert',
+        'MedicineCare',
+        'Document Vault',
+      ]) {
+        await tester.scrollUntilVisible(
+          find.text(categoryTitle),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(find.text(categoryTitle), findsOneWidget);
+      }
+
+      await safeCubit.close();
+      safeRepo.dispose();
       await settingsCubit.close();
       await db.close();
     });
